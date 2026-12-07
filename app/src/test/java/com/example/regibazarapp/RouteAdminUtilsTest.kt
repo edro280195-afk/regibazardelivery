@@ -16,12 +16,13 @@ class RouteAdminUtilsTest {
             order(id = 2, status = "Delivered"),
             order(id = 3, orderType = "PickUp"),
             order(id = 4, deliveryRouteId = 99),
-            order(id = 5, deliveryRouteId = 7)
+            order(id = 5, deliveryRouteId = 7),
+            order(id = 6, status = "NotDelivered", deliveryRouteId = 88)
         )
 
         val result = eligibleRouteOrders(orders, editingRouteId = 7)
 
-        assertEquals(listOf(1, 5), result.map { it.id })
+        assertEquals(listOf(1, 5, 6), result.map { it.id })
     }
 
     @Test

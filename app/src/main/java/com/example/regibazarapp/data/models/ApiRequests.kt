@@ -67,7 +67,8 @@ data class CreateRouteRequest(
     @SerializedName("preOptimized") val preOptimized: Boolean = false,
     @SerializedName("initialCash") val initialCash: Double? = null,
     @SerializedName("initialBreakdown") val initialBreakdown: CashDenominations? = null,
-    @SerializedName("initialExchangeRate") val initialExchangeRate: Double? = null
+    @SerializedName("initialExchangeRate") val initialExchangeRate: Double? = null,
+    @SerializedName("name") val name: String? = null
 )
 
 data class SetPackagesRequest(
@@ -79,12 +80,15 @@ data class PreviewRouteRequest(
     @SerializedName("orderIds") val orderIds: List<Int>,
     @SerializedName("tandaParticipantIds") val tandaParticipantIds: List<String>,
     @SerializedName("startLat") val startLat: Double? = null,
-    @SerializedName("startLng") val startLng: Double? = null
+    @SerializedName("startLng") val startLng: Double? = null,
+    @SerializedName("useRoadOptimizer") val useRoadOptimizer: Boolean = false
 )
 
 data class RecomposeRouteRequest(
     @SerializedName("orderIds") val orderIds: List<Int>,
-    @SerializedName("tandaParticipantIds") val tandaParticipantIds: List<String>
+    @SerializedName("tandaParticipantIds") val tandaParticipantIds: List<String>,
+    @SerializedName("orderedStopIds") val orderedStopIds: List<String>? = null,
+    @SerializedName("useRoadOptimizer") val useRoadOptimizer: Boolean = false
 )
 
 data class BulkGeocodeRequest(

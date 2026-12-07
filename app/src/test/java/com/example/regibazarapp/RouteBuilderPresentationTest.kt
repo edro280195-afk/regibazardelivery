@@ -5,13 +5,18 @@ import com.example.regibazarapp.data.models.OrderSummaryDto
 import com.example.regibazarapp.data.models.PreviewRouteResponse
 import com.example.regibazarapp.data.models.PreviewStopDto
 import com.example.regibazarapp.ui.screens.routebuilder.RouteBuilderPaymentTone
+import com.example.regibazarapp.ui.screens.routebuilder.RouteBuilderQuickFilter
 import com.example.regibazarapp.ui.screens.routebuilder.RouteBuilderUiState
+import com.example.regibazarapp.ui.screens.routebuilder.builderQuickFilterCounts
+import com.example.regibazarapp.ui.screens.routebuilder.filterBuilderOrders
 import com.example.regibazarapp.ui.screens.routebuilder.orderCandidatePaymentInfo
+import com.example.regibazarapp.ui.screens.routebuilder.orderShortAgeTag
 import com.example.regibazarapp.ui.screens.routebuilder.previewExpectedCollection
 import com.example.regibazarapp.ui.screens.routebuilder.previewStopPaymentLabel
 import com.example.regibazarapp.ui.screens.routebuilder.routeBuilderSelectionSummary
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import java.time.LocalDate
 
 class RouteBuilderPresentationTest {
     @Test
@@ -63,25 +68,60 @@ class RouteBuilderPresentationTest {
         assertEquals("Tanda LED · semana 4", previewStopPaymentLabel(preview.stops[1]))
     }
 
+    @Test
+    fun quickFilters_prioritizeFailedRetriesAndCountMissingBagsAndGps() {
+        val today = LocalDate.of(2026, 6, 30)
+        val regular = order(id = 1, createdAt = "2026-06-30T10:00:00Z", packagesConfirmed = true, hasCoordinates = true)
+        val failedRetry = order(
+            id = 2,
+            createdAt = "2026-06-25T10:00:00Z",
+            packagesConfirmed = false,
+            hasCoordinates = false,
+            failedAttemptsCount = 1,
+            lastFailureReason = "No estaba en casa"
+        )
+        val orders = listOf(regular, failedRetry)
+
+        val counts = builderQuickFilterCounts(orders, setOf(1), today)
+        assertEquals(2, counts[RouteBuilderQuickFilter.ALL])
+        assertEquals(1, counts[RouteBuilderQuickFilter.SELECTED])
+        assertEquals(1, counts[RouteBuilderQuickFilter.FAILED_RETRY])
+        assertEquals(1, counts[RouteBuilderQuickFilter.MISSING_BAGS])
+        assertEquals(1, counts[RouteBuilderQuickFilter.MISSING_GPS])
+
+        val allSorted = filterBuilderOrders(orders, setOf(1), RouteBuilderQuickFilter.ALL, today)
+        assertEquals(listOf(2, 1), allSorted.map { it.id })
+        assertEquals(listOf(2), filterBuilderOrders(orders, setOf(1), RouteBuilderQuickFilter.FAILED_RETRY, today).map { it.id })
+        assertEquals("Hoy", orderShortAgeTag(regular, today))
+        assertEquals("Hace 5d", orderShortAgeTag(failedRetry, today))
+    }
+
     private fun order(
         id: Int,
         total: Double = 100.0,
         balanceDue: Double = 0.0,
         amountPaid: Double = 0.0,
         paymentMethod: String? = null,
-        hasCoordinates: Boolean = true
+        hasCoordinates: Boolean = true,
+        createdAt: String = "2026-06-27T09:00:00",
+        packagesConfirmed: Boolean = true,
+        failedAttemptsCount: Int = 0,
+        lastFailureReason: String? = null
     ) = OrderSummaryDto(
         id = id,
         clientName = "Clienta $id",
         status = "Pending",
         total = total,
         orderType = "Delivery",
-        createdAt = "2026-06-27T09:00:00",
+        createdAt = createdAt,
         amountPaid = amountPaid,
         balanceDue = balanceDue,
         paymentMethod = paymentMethod,
         clientLatitude = if (hasCoordinates) 27.4 else null,
-        clientLongitude = if (hasCoordinates) -99.5 else null
+        clientLongitude = if (hasCoordinates) -99.5 else null,
+        packagesConfirmed = packagesConfirmed,
+        failedAttemptsCount = failedAttemptsCount,
+        lastFailureReason = lastFailureReason
     )
 
     private fun tanda(

@@ -415,15 +415,25 @@ fun AdminRouteScreen(
     }
 
     removeCandidate?.let { delivery ->
+        val isFailedStop = delivery.status.equals("NotDelivered", ignoreCase = true)
         AlertDialog(
             onDismissRequest = { removeCandidate = null },
             icon = { Icon(Icons.Rounded.DeleteOutline, contentDescription = null, tint = t.inkRose) },
             title = {
-                Text("Quitar parada", fontFamily = Poppins, fontWeight = FontWeight.Bold, color = t.ink)
+                Text(
+                    text = if (isFailedStop) "Quitar entrega fallida" else "Quitar parada",
+                    fontFamily = Poppins,
+                    fontWeight = FontWeight.Bold,
+                    color = t.ink
+                )
             },
             text = {
                 Text(
-                    "¿Retirar a ${delivery.clientName} de esta ruta? El pedido quedará disponible en el tablero.",
+                    text = if (isFailedStop) {
+                        "¿Quitar el intento fallido de ${delivery.clientName} de esta ruta? El pedido y sus bolsas volverán a quedar libres para agregarlo a otra ruta."
+                    } else {
+                        "¿Retirar a ${delivery.clientName} de esta ruta? El pedido quedará disponible en el tablero."
+                    },
                     fontFamily = Poppins,
                     fontSize = 13.sp,
                     color = t.inkSecondary
@@ -843,13 +853,13 @@ private fun AdminRouteDetailMain(
                                 ) { _, delivery ->
                                     val isExpanded = delivery.deliveryId in expandedStopIds
                                     val isNext = delivery.deliveryId == nextActiveId
+                                    val isFailedStop = delivery.status.equals("NotDelivered", true)
+                                    val isDeliveredStop = delivery.status.equals("Delivered", true)
                                     StopXRayCard(
                                         delivery = delivery,
                                         isNext = isNext,
                                         isExpanded = isExpanded,
-                                        canRemove = !isClosed &&
-                                            !delivery.status.equals("Delivered", true) &&
-                                            !delivery.status.equals("NotDelivered", true),
+                                        canRemove = !isDeliveredStop && (!isClosed || isFailedStop),
                                         isPrinterConfigured = uiState.directPrinterSettings.isConfigured,
                                         isDark = isDark,
                                         t = t,

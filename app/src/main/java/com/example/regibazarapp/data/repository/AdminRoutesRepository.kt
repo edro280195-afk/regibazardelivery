@@ -98,14 +98,16 @@ class AdminRoutesRepository(
         orderIds: List<Int>,
         tandaParticipantIds: List<String>,
         latitude: Double? = null,
-        longitude: Double? = null
+        longitude: Double? = null,
+        useRoadOptimizer: Boolean = false
     ): RepositoryResult<PreviewRouteResponse> = request {
         api.previewRoute(
             PreviewRouteRequest(
                 orderIds = orderIds,
                 tandaParticipantIds = tandaParticipantIds,
                 startLat = latitude,
-                startLng = longitude
+                startLng = longitude,
+                useRoadOptimizer = useRoadOptimizer
             )
         )
     }
@@ -113,17 +115,21 @@ class AdminRoutesRepository(
     suspend fun createRoute(
         orderIds: List<Int>,
         tandaParticipantIds: List<String>,
+        preOptimized: Boolean = false,
         initialCash: Double? = null,
         initialBreakdown: com.example.regibazarapp.data.models.CashDenominations? = null,
-        initialExchangeRate: Double? = null
+        initialExchangeRate: Double? = null,
+        name: String? = null
     ): RepositoryResult<CreateRouteResponse> = request {
         api.createRoute(
             CreateRouteRequest(
                 orderIds = orderIds,
                 tandaParticipantIds = tandaParticipantIds,
+                preOptimized = preOptimized,
                 initialCash = initialCash,
                 initialBreakdown = initialBreakdown,
-                initialExchangeRate = initialExchangeRate
+                initialExchangeRate = initialExchangeRate,
+                name = name?.trim()?.takeIf { it.isNotBlank() }
             )
         )
     }
@@ -139,11 +145,18 @@ class AdminRoutesRepository(
     suspend fun recomposeRoute(
         routeId: Int,
         orderIds: List<Int>,
-        tandaParticipantIds: List<String>
+        tandaParticipantIds: List<String>,
+        orderedStopIds: List<String>? = null,
+        useRoadOptimizer: Boolean = false
     ): RepositoryResult<RecomposeRouteResponse> = request {
         api.recomposeRoute(
             routeId,
-            RecomposeRouteRequest(orderIds, tandaParticipantIds)
+            RecomposeRouteRequest(
+                orderIds = orderIds,
+                tandaParticipantIds = tandaParticipantIds,
+                orderedStopIds = orderedStopIds,
+                useRoadOptimizer = useRoadOptimizer
+            )
         )
     }
 

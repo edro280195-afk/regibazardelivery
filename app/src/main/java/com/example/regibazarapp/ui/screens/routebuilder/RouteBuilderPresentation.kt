@@ -22,6 +22,84 @@ enum class OrderAgeFilter(val label: String) {
     MORE_THAN_30_DAYS("+30 días")
 }
 
+/** Filtros rápidos en una sola fila para el Armador de Rutas v2. */
+enum class RouteBuilderQuickFilter(val label: String) {
+    ALL("Todos"),
+    SELECTED("Elegidos"),
+    FAILED_RETRY("Reintentos"),
+    MISSING_BAGS("Sin bolsas"),
+    MISSING_GPS("Sin GPS"),
+    UP_TO_15_DAYS("0–15d"),
+    FROM_16_TO_30_DAYS("16–30d"),
+    MORE_THAN_30_DAYS("+30d")
+}
+
+fun filterBuilderOrders(
+    orders: List<OrderSummaryDto>,
+    selectedOrderIds: Set<Int>,
+    filter: RouteBuilderQuickFilter,
+    todayUtc: LocalDate = LocalDate.now(ZoneOffset.UTC)
+): List<OrderSummaryDto> {
+    val filtered = when (filter) {
+        RouteBuilderQuickFilter.ALL -> orders
+        RouteBuilderQuickFilter.SELECTED -> orders.filter { it.id in selectedOrderIds }
+        RouteBuilderQuickFilter.FAILED_RETRY -> orders.filter { it.isFailedRetry }
+        RouteBuilderQuickFilter.MISSING_BAGS -> orders.filter { !it.packagesConfirmed }
+        RouteBuilderQuickFilter.MISSING_GPS -> orders.filter { !it.hasCoordinates }
+        RouteBuilderQuickFilter.UP_TO_15_DAYS -> orders.filter { matchesOrderAgeFilter(it, OrderAgeFilter.UP_TO_15_DAYS, todayUtc) }
+        RouteBuilderQuickFilter.FROM_16_TO_30_DAYS -> orders.filter { matchesOrderAgeFilter(it, OrderAgeFilter.FROM_16_TO_30_DAYS, todayUtc) }
+        RouteBuilderQuickFilter.MORE_THAN_30_DAYS -> orders.filter { matchesOrderAgeFilter(it, OrderAgeFilter.MORE_THAN_30_DAYS, todayUtc) }
+    }
+    return filtered.sortedWith(
+        compareByDescending<OrderSummaryDto> { it.isFailedRetry }
+            .thenByDescending {
+                orderCreatedDateUtc(it.createdAt)
+                    ?.takeIf { createdDate -> !createdDate.isAfter(todayUtc) }
+                    ?.toEpochDay()
+                    ?: Long.MIN_VALUE
+            }
+            .thenByDescending { it.id }
+    )
+}
+
+fun builderQuickFilterCounts(
+    orders: List<OrderSummaryDto>,
+    selectedOrderIds: Set<Int>,
+    todayUtc: LocalDate = LocalDate.now(ZoneOffset.UTC)
+): Map<RouteBuilderQuickFilter, Int> = mapOf(
+    RouteBuilderQuickFilter.ALL to orders.size,
+    RouteBuilderQuickFilter.SELECTED to orders.count { it.id in selectedOrderIds },
+    RouteBuilderQuickFilter.FAILED_RETRY to orders.count { it.isFailedRetry },
+    RouteBuilderQuickFilter.MISSING_BAGS to orders.count { !it.packagesConfirmed },
+    RouteBuilderQuickFilter.MISSING_GPS to orders.count { !it.hasCoordinates },
+    RouteBuilderQuickFilter.UP_TO_15_DAYS to orders.count { matchesOrderAgeFilter(it, OrderAgeFilter.UP_TO_15_DAYS, todayUtc) },
+    RouteBuilderQuickFilter.FROM_16_TO_30_DAYS to orders.count { matchesOrderAgeFilter(it, OrderAgeFilter.FROM_16_TO_30_DAYS, todayUtc) },
+    RouteBuilderQuickFilter.MORE_THAN_30_DAYS to orders.count { matchesOrderAgeFilter(it, OrderAgeFilter.MORE_THAN_30_DAYS, todayUtc) }
+)
+
+fun orderShortAgeTag(
+    order: OrderSummaryDto,
+    todayUtc: LocalDate = LocalDate.now(ZoneOffset.UTC)
+): String {
+    val createdDate = orderCreatedDateUtc(order.createdAt) ?: return "Fecha ?"
+    val ageInDays = ChronoUnit.DAYS.between(createdDate, todayUtc)
+    return when {
+        ageInDays < 0 -> "Fecha ?"
+        ageInDays == 0L -> "Hoy"
+        ageInDays == 1L -> "Ayer"
+        else -> "Hace ${ageInDays}d"
+    }
+}
+
+fun previewOptimizerLabel(preview: PreviewRouteResponse): String = when (preview.optimizerSource) {
+    "ors-vroom" -> "ORS · Calles reales"
+    "google-routes-v2" -> "Google · Calles reales"
+    "distance-matrix+2opt", "haversine+2opt" -> "Local · Línea recta"
+    "haversine-fallback" -> "Respaldo local"
+    "no-coords" -> "Sin coordenadas"
+    else -> preview.optimizerSource.ifBlank { "Optimizado" }
+}
+
 /** Filtra pedidos por antigüedad y coloca primero los más recientes. */
 fun filterOrdersByAge(
     orders: List<OrderSummaryDto>,
@@ -123,7 +201,9 @@ data class RouteBuilderSelectionSummary(
     val selectedTandas: Int,
     val selectedStops: Int,
     val missingCoordinates: Int,
-    val expectedCollection: Double
+    val expectedCollection: Double,
+    val missingBags: Int = 0,
+    val failedRetriesSelected: Int = 0
 )
 
 fun orderCandidatePaymentInfo(order: OrderSummaryDto): RouteBuilderPaymentInfo {
@@ -172,7 +252,9 @@ fun routeBuilderSelectionSummary(state: RouteBuilderUiState): RouteBuilderSelect
         selectedTandas = selectedTandas.size,
         selectedStops = selectedOrders.size + selectedTandas.size,
         missingCoordinates = selectedOrders.count { !it.hasCoordinates } + selectedTandas.count { !it.hasCoordinates },
-        expectedCollection = selectedOrders.sumOf { orderCandidatePaymentInfo(it).amount }
+        expectedCollection = selectedOrders.sumOf { orderCandidatePaymentInfo(it).amount },
+        missingBags = selectedOrders.count { !it.packagesConfirmed },
+        failedRetriesSelected = selectedOrders.count { it.isFailedRetry }
     )
 }
 

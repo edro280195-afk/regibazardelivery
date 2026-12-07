@@ -31,9 +31,12 @@ data class RouteBuilderUiState(
     val isPreviewing: Boolean = false,
     val isSaving: Boolean = false,
     val isSavingPackages: Boolean = false,
+    val updatingBagOrderId: Int? = null,
     val isGeocoding: Boolean = false,
     val isApplyingAi: Boolean = false,
     val editingRouteId: Int? = null,
+    val routeName: String = "",
+    val useRoadOptimizer: Boolean = false,
     val orders: List<OrderSummaryDto> = emptyList(),
     val tandas: List<AvailableTandaDto> = emptyList(),
     val selectedOrderIds: Set<Int> = emptySet(),
@@ -167,6 +170,7 @@ class RouteBuilderViewModel(application: Application) : AndroidViewModel(applica
                 _uiState.update {
                     it.copy(
                         isLoading = false,
+                        routeName = route?.name.orEmpty(),
                         orders = orders,
                         tandas = mergedTandas,
                         selectedOrderIds = currentOrderIds,
@@ -175,6 +179,53 @@ class RouteBuilderViewModel(application: Application) : AndroidViewModel(applica
                             .toSet(),
                         error = null
                     )
+                }
+            }
+        }
+    }
+
+    fun updateRouteName(name: String) {
+        _uiState.update { it.copy(routeName = name.take(100)) }
+    }
+
+    fun toggleRoadOptimizer() {
+        val next = !_uiState.value.useRoadOptimizer
+        _uiState.update { it.copy(useRoadOptimizer = next) }
+        if (_uiState.value.preview != null && _uiState.value.selectedCount > 0) {
+            previewRoute()
+        }
+    }
+
+    fun updateOrderBags(orderId: Int, totalPackages: Int) {
+        val safeCount = totalPackages.coerceIn(0, 50)
+        if (_uiState.value.updatingBagOrderId != null) return
+
+        viewModelScope.launch {
+            _uiState.update { it.copy(updatingBagOrderId = orderId, error = null, message = null) }
+            when (val result = repository.setPackages(orderId, safeCount, confirmed = true)) {
+                is RepositoryResult.Success -> _uiState.update { state ->
+                    state.copy(
+                        updatingBagOrderId = null,
+                        orders = state.orders.map { current ->
+                            if (current.id == orderId) {
+                                current.copy(
+                                    totalPackages = result.value.totalPackages ?: safeCount,
+                                    packagesConfirmed = true
+                                )
+                            } else {
+                                current
+                            }
+                        },
+                        message = if (safeCount == 0) {
+                            "Pedido #$orderId marcado sin bolsas"
+                        } else {
+                            "Pedido #$orderId confirmado con $safeCount ${if (safeCount == 1) "bolsa" else "bolsas"}"
+                        }
+                    )
+                }
+
+                is RepositoryResult.Error -> _uiState.update {
+                    it.copy(updatingBagOrderId = null, error = result.message)
                 }
             }
         }
@@ -250,7 +301,8 @@ class RouteBuilderViewModel(application: Application) : AndroidViewModel(applica
                     state.selectedOrderIds.toList(),
                     state.selectedTandaIds.toList(),
                     latitude = location?.latitude,
-                    longitude = location?.longitude
+                    longitude = location?.longitude,
+                    useRoadOptimizer = state.useRoadOptimizer
                 )
             ) {
                 is RepositoryResult.Success -> _uiState.update {
@@ -513,17 +565,48 @@ class RouteBuilderViewModel(application: Application) : AndroidViewModel(applica
 
         viewModelScope.launch {
             _uiState.update { it.copy(isSaving = true, error = null, message = null) }
+
+            val previewStops = state.preview?.stops.orEmpty().sortedBy { it.sortOrder }
+            val hasConfirmedPreviewOrder = previewStops.isNotEmpty()
+            val orderedOrderIds = if (hasConfirmedPreviewOrder) {
+                val fromPreview = previewStops.mapNotNull { it.orderId }.filter { it in state.selectedOrderIds }
+                (fromPreview + state.selectedOrderIds.filterNot { it in fromPreview }).distinct()
+            } else {
+                state.selectedOrderIds.toList()
+            }
+            val orderedTandaIds = if (hasConfirmedPreviewOrder) {
+                val fromPreview = previewStops.mapNotNull { it.tandaParticipantId }.filter { it in state.selectedTandaIds }
+                (fromPreview + state.selectedTandaIds.filterNot { it in fromPreview }).distinct()
+            } else {
+                state.selectedTandaIds.toList()
+            }
+            val orderedStopIds = if (hasConfirmedPreviewOrder) {
+                previewStops.mapNotNull { stop ->
+                    when {
+                        stop.kind.equals("Tanda", ignoreCase = true) && !stop.tandaParticipantId.isNullOrBlank() ->
+                            "tanda:${stop.tandaParticipantId}"
+                        stop.orderId != null -> "order:${stop.orderId}"
+                        else -> null
+                    }
+                }.takeIf { it.isNotEmpty() }
+            } else {
+                null
+            }
+
             val result = state.editingRouteId?.let { routeId ->
                 repository.recomposeRoute(
-                    routeId,
-                    state.selectedOrderIds.toList(),
-                    state.selectedTandaIds.toList()
+                    routeId = routeId,
+                    orderIds = orderedOrderIds,
+                    tandaParticipantIds = orderedTandaIds,
+                    orderedStopIds = orderedStopIds,
+                    useRoadOptimizer = state.useRoadOptimizer
                 )
             }
 
             if (result != null) {
                 when (result) {
                     is RepositoryResult.Success -> {
+                        pendingFundRequest = null
                         SyncManager.triggerRefresh()
                         _uiState.update {
                             it.copy(
@@ -541,14 +624,17 @@ class RouteBuilderViewModel(application: Application) : AndroidViewModel(applica
             } else {
                 when (
                     val createResult = repository.createRoute(
-                        orderIds = state.selectedOrderIds.toList(),
-                        tandaParticipantIds = state.selectedTandaIds.toList(),
+                        orderIds = orderedOrderIds,
+                        tandaParticipantIds = orderedTandaIds,
+                        preOptimized = hasConfirmedPreviewOrder,
                         initialCash = fundReq?.initialCash ?: fundReq?.breakdown?.totalInMxn,
                         initialBreakdown = fundReq?.breakdown,
-                        initialExchangeRate = fundReq?.exchangeRate ?: fundReq?.breakdown?.exchangeRate
+                        initialExchangeRate = fundReq?.exchangeRate ?: fundReq?.breakdown?.exchangeRate,
+                        name = state.routeName.trim().takeIf { it.isNotBlank() }
                     )
                 ) {
                     is RepositoryResult.Success -> {
+                        pendingFundRequest = null
                         SyncManager.triggerRefresh()
                         _uiState.update {
                             it.copy(
@@ -607,11 +693,19 @@ class RouteBuilderViewModel(application: Application) : AndroidViewModel(applica
                 }
             }
 
-            _uiState.update {
-                it.copy(
+            _uiState.update { state ->
+                state.copy(
                     isSavingPackages = false,
                     packageRequirements = emptyList(),
-                    message = "Bolsas confirmadas. Ya puedes crear la ruta."
+                    orders = state.orders.map { order ->
+                        val updatedCount = counts[order.id]
+                        if (updatedCount != null) {
+                            order.copy(totalPackages = updatedCount, packagesConfirmed = true)
+                        } else {
+                            order
+                        }
+                    },
+                    message = "Bolsas confirmadas. Creando ruta..."
                 )
             }
             saveRoute(pendingFundRequest)

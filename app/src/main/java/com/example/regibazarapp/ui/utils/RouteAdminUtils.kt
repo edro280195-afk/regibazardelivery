@@ -13,7 +13,7 @@ fun eligibleRouteOrders(
     order.status != "Canceled"
         && order.status != "Delivered"
         && order.orderType != "PickUp"
-        && (order.deliveryRouteId == null || order.deliveryRouteId == editingRouteId)
+        && (order.deliveryRouteId == null || order.deliveryRouteId == editingRouteId || order.status == "NotDelivered")
 }
 
 fun filterRouteOrders(
@@ -28,6 +28,7 @@ fun filterRouteOrders(
             || order.clientName.lowercase().contains(normalized)
             || order.clientPhone.orEmpty().contains(normalized)
             || order.effectiveAddress.orEmpty().lowercase().contains(normalized)
+            || order.lastFailureReason.orEmpty().lowercase().contains(normalized)
             || order.items.any { it.productName.lowercase().contains(normalized) }
     }
 }

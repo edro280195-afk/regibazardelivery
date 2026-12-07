@@ -392,7 +392,9 @@ data class OrderSummaryDto(
     @SerializedName("clientPoints") val clientPoints: Int? = null,
     @SerializedName("deliveredWithoutPayment") val deliveredWithoutPayment: Boolean = false,
     @SerializedName("unpaidDeliveryReason") val unpaidDeliveryReason: String? = null,
-    @SerializedName("deliveredWithoutPaymentAt") val deliveredWithoutPaymentAt: String? = null
+    @SerializedName("deliveredWithoutPaymentAt") val deliveredWithoutPaymentAt: String? = null,
+    @SerializedName("failedAttemptsCount") val failedAttemptsCount: Int = 0,
+    @SerializedName("lastFailureReason") val lastFailureReason: String? = null
 ) {
     val effectiveAddress: String?
         get() = alternativeAddress?.takeIf { it.isNotBlank() }
@@ -400,6 +402,9 @@ data class OrderSummaryDto(
 
     val hasCoordinates: Boolean
         get() = clientLatitude != null && clientLongitude != null
+
+    val isFailedRetry: Boolean
+        get() = failedAttemptsCount > 0 || status.equals("NotDelivered", ignoreCase = true)
 }
 
 data class AvailableTandaDto(
@@ -453,7 +458,8 @@ data class PreviewRouteResponse(
     @SerializedName("stopsWithoutCoords") val stopsWithoutCoords: Int,
     @SerializedName("polylineEncoded") val polylineEncoded: String? = null,
     @SerializedName("depotLatitude") val depotLatitude: Double? = null,
-    @SerializedName("depotLongitude") val depotLongitude: Double? = null
+    @SerializedName("depotLongitude") val depotLongitude: Double? = null,
+    @SerializedName("optimizerMessage") val optimizerMessage: String? = null
 )
 
 data class CreateRouteResponse(

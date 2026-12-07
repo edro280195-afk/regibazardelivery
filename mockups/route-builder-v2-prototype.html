@@ -1,0 +1,977 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fffbf8">
+  <title>Regi Bazar · Armador de Rutas v2</title>
+  <style>
+    @font-face { font-family: "Poppins"; src: url("../app/src/main/res/font/poppins_regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+    @font-face { font-family: "Poppins"; src: url("../app/src/main/res/font/poppins_medium.ttf") format("truetype"); font-weight: 500; font-display: swap; }
+    @font-face { font-family: "Poppins"; src: url("../app/src/main/res/font/poppins_semibold.ttf") format("truetype"); font-weight: 600; font-display: swap; }
+    @font-face { font-family: "Poppins"; src: url("../app/src/main/res/font/poppins_bold.ttf") format("truetype"); font-weight: 700; font-display: swap; }
+
+    :root {
+      --baby-pink: #ff99c8;
+      --lemon-chiffon: #fcf6bd;
+      --frosted-mint: #d0f4de;
+      --icy-blue: #a9def9;
+      --mauve: #e4c1f9;
+      --ink: #342a3d;
+      --ink-sec: #6c5e78;
+      --ink-muted: #92849e;
+      --ink-mint: #1d4434;
+      --ink-amber: #6e5114;
+      --ink-blue: #23536d;
+      --ink-plum: #5b326c;
+      --ink-rose: #9d3458;
+      --font: "Poppins", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; min-height: 100%; font-family: var(--font); -webkit-font-smoothing: antialiased; }
+
+    body {
+      display: flex; align-items: center; justify-content: center; min-height: 100svh; padding: 20px 18px; color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 16%, rgba(255,153,200,0.22), transparent 36%),
+        radial-gradient(circle at 86% 18%, rgba(169,222,249,0.24), transparent 38%),
+        radial-gradient(circle at 50% 92%, rgba(228,193,249,0.22), transparent 42%),
+        radial-gradient(circle at 84% 82%, rgba(208,244,222,0.25), transparent 34%),
+        #f7f3f9;
+      transition: background 0.35s var(--ease-out);
+    }
+    body.studio-dark {
+      background:
+        radial-gradient(circle at 12% 16%, rgba(255,153,200,0.10), transparent 36%),
+        radial-gradient(circle at 86% 18%, rgba(169,222,249,0.10), transparent 38%),
+        radial-gradient(circle at 50% 92%, rgba(228,193,249,0.12), transparent 42%),
+        #18141d;
+      color: #f3edf7;
+    }
+
+    .studio-layout { display: flex; align-items: center; justify-content: center; gap: 34px; width: 100%; max-width: 940px; }
+    .studio-panel {
+      display: flex; flex-direction: column; gap: 13px; width: 290px; padding: 20px; border-radius: 26px;
+      background: rgba(255,253,250,0.84); border: 1.5px solid rgba(255,255,255,0.94);
+      box-shadow: 0 18px 40px rgba(84,62,102,0.08), inset 0 2px 0 rgba(255,255,255,0.95); backdrop-filter: blur(16px);
+    }
+    body.studio-dark .studio-panel { background: rgba(44,37,52,0.86); border-color: rgba(255,255,255,0.10); box-shadow: 0 20px 44px rgba(0,0,0,0.35); }
+    .studio-eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #8f6b9f; }
+    body.studio-dark .studio-eyebrow { color: var(--mauve); }
+    .studio-title { margin: 2px 0 0; font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
+    .studio-sub { margin: 4px 0 0; font-size: 12px; line-height: 1.45; color: var(--ink-sec); }
+    body.studio-dark .studio-sub { color: #bfb3ca; }
+    .studio-group { display: flex; flex-direction: column; gap: 6px; }
+    .studio-group-label { font-size: 11.5px; font-weight: 700; color: var(--ink-sec); }
+    body.studio-dark .studio-group-label { color: #b7aac4; }
+    .studio-segment { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; padding: 4px; border-radius: 14px; background: rgba(112,88,134,0.07); }
+    body.studio-dark .studio-segment { background: rgba(0,0,0,0.28); }
+    .studio-seg-btn { height: 32px; border: 0; border-radius: 10px; background: transparent; color: var(--ink-sec); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+    body.studio-dark .studio-seg-btn { color: #bfb3ca; }
+    .studio-seg-btn.active { background: #fff; color: var(--ink); font-weight: 700; box-shadow: 0 3px 10px rgba(74,52,92,0.10); }
+    body.studio-dark .studio-seg-btn.active { background: #483d55; color: #fffafd; }
+    .studio-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .studio-chip {
+      display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 5px 8px;
+      border: 1.5px solid rgba(114,88,136,0.12); border-radius: 13px; background: rgba(255,255,255,0.90);
+      color: var(--ink); font: inherit; font-size: 11.5px; font-weight: 600; cursor: pointer;
+    }
+    .studio-chip.active { background: linear-gradient(135deg, rgba(228,193,249,0.60), rgba(169,222,249,0.52)); border-color: rgba(154,112,185,0.44); font-weight: 700; }
+    .studio-chip.span-2 { grid-column: span 2; background: linear-gradient(135deg, rgba(208,244,222,0.82), rgba(169,222,249,0.62)); border-color: rgba(94,166,131,0.34); font-weight: 700; color: var(--ink-mint); }
+    body.studio-dark .studio-chip { background: rgba(255,255,255,0.07); border-color: rgba(255,255,255,0.10); color: #f4eef8; }
+    body.studio-dark .studio-chip.span-2 { background: rgba(208,244,222,0.22); color: var(--frosted-mint); }
+    .studio-list { margin: 0; padding: 10px 12px; list-style: none; border-radius: 15px; background: rgba(228,193,249,0.14); display: flex; flex-direction: column; gap: 6px; font-size: 11.5px; line-height: 1.38; color: var(--ink-sec); }
+    body.studio-dark .studio-list { background: rgba(255,255,255,0.05); color: #c9bed4; }
+    .studio-list li { display: flex; gap: 6px; }
+    .studio-list li span.dot { color: #b04f82; font-weight: 700; }
+
+    /* Marco Pixel 9 Pro XL */
+    .phone-frame {
+      position: relative; width: 396px; height: 844px; padding: 11px; border-radius: 54px;
+      background: linear-gradient(155deg, #f3eef6 0%, #c8c0cf 26%, #ebe6ef 55%, #b1a8ba 100%);
+      box-shadow: 0 34px 70px rgba(58,43,74,0.22), 0 10px 24px rgba(58,43,74,0.12), inset 0 2px 2px rgba(255,255,255,0.95);
+      flex-shrink: 0; transition: width 0.36s var(--ease-out), height 0.36s var(--ease-out), border-radius 0.36s var(--ease-out);
+    }
+    body.studio-dark .phone-frame { background: linear-gradient(155deg, #544d5d 0%, #2c2633 32%, #443d4d 62%, #211c27 100%); box-shadow: 0 36px 76px rgba(0,0,0,0.55); }
+    .phone-frame.compact { width: 360px; height: 744px; border-radius: 48px; }
+    .phone-frame::before, .phone-frame::after { content: ""; position: absolute; right: -3.5px; width: 3.5px; border-radius: 0 3px 3px 0; background: linear-gradient(180deg, #dcd5e3, #a99fb4); }
+    .phone-frame::before { top: 158px; height: 48px; }
+    .phone-frame::after { top: 224px; height: 78px; }
+    .phone-bezel-inner { position: relative; width: 100%; height: 100%; padding: 3px; border-radius: 44px; background: #1b171f; overflow: hidden; }
+    .phone-frame.compact .phone-bezel-inner { border-radius: 38px; }
+
+    .app-screen {
+      position: relative; display: flex; flex-direction: column; width: 100%; height: 100%;
+      border-radius: 41px; overflow: hidden; background: #fffbf8; color: var(--ink); isolation: isolate;
+      transition: background 0.32s ease, color 0.32s ease;
+    }
+    .phone-frame.compact .app-screen { border-radius: 35px; }
+
+    .sky-bg { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; background: #fffbf8; }
+    .aurora { position: absolute; border-radius: 50%; filter: blur(48px); }
+    .au-pink { top: -90px; left: -65px; width: 255px; height: 245px; background: radial-gradient(circle, rgba(255,153,200,0.40), transparent 72%); }
+    .au-blue { top: -75px; right: -75px; width: 265px; height: 250px; background: radial-gradient(circle, rgba(169,222,249,0.46), transparent 72%); }
+    .au-mauve { top: 80px; left: 48%; width: 270px; height: 220px; transform: translateX(-50%); background: radial-gradient(circle, rgba(228,193,249,0.34), transparent 72%); }
+    .au-lemon { top: 240px; left: -55px; width: 250px; height: 220px; background: radial-gradient(circle, rgba(252,246,189,0.46), transparent 72%); }
+    .au-mint { bottom: 70px; right: -60px; width: 240px; height: 220px; background: radial-gradient(circle, rgba(208,244,222,0.42), transparent 72%); }
+
+    .android-status { position: relative; z-index: 10; display: flex; align-items: center; justify-content: space-between; height: 40px; padding: 9px 22px 0; flex-shrink: 0; font-size: 13px; font-weight: 700; color: #463a52; user-select: none; }
+    .camera-dot { position: absolute; top: 11px; left: 50%; width: 17px; height: 17px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(circle at 38% 36%, #393442 0%, #16131a 55%, #0c0a0f 100%); }
+    .status-icons { display: flex; align-items: center; gap: 6px; }
+
+    /* Header compacto */
+    .builder-header { position: relative; z-index: 10; display: flex; align-items: center; gap: 10px; padding: 6px 16px 8px; flex-shrink: 0; }
+    .tactile-icon-btn {
+      position: relative; display: flex; align-items: center; justify-content: center; width: 42px; height: 42px; flex-shrink: 0;
+      border: 1.5px solid rgba(255,255,255,0.94); border-radius: 15px; background: linear-gradient(180deg, #fff 0%, #f9f5fc 100%);
+      color: var(--ink); cursor: pointer;
+      box-shadow: 0 3px 0 rgba(182,154,204,0.34), 0 7px 14px rgba(130,102,155,0.12), inset 0 2px 1px rgba(255,255,255,0.96);
+      transition: transform 0.14s var(--ease-spring);
+    }
+    .tactile-icon-btn:active { transform: translateY(2.5px); }
+    .tactile-icon-btn svg { width: 19px; height: 19px; }
+
+    /* Botón IA C.A.M.I. destacado en header */
+    .cami-pill-btn {
+      display: inline-flex; align-items: center; gap: 5px; height: 42px; padding: 0 12px; flex-shrink: 0;
+      border: 1.4px solid rgba(255,255,255,0.94); border-radius: 15px;
+      background: linear-gradient(145deg, #ffd9ec 0%, #e4c1f9 100%);
+      color: var(--ink-plum); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
+      box-shadow: 0 3px 0 rgba(186,126,196,0.48), 0 8px 16px rgba(164,108,186,0.18), inset 0 1.5px 1px #fff;
+      transition: transform 0.14s var(--ease-spring);
+    }
+    .cami-pill-btn:active { transform: translateY(2.5px); }
+    .header-center { flex: 1 1 auto; min-width: 0; }
+    .header-title { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .header-sub { margin-top: 1px; font-size: 11px; font-weight: 600; color: var(--ink-sec); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Controles compactos fijos (buscador + segmentado + filtros en 1 tira) */
+    .builder-controls { position: relative; z-index: 8; display: flex; flex-direction: column; gap: 8px; padding: 0 16px 8px; flex-shrink: 0; }
+    .seg-track {
+      position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 4px; height: 44px; border-radius: 16px;
+      background: #f3edf8; border: 1.1px solid rgba(190,160,212,0.22);
+      box-shadow: inset 0 2px 5px rgba(96,70,120,0.08);
+    }
+    .seg-thumb {
+      position: absolute; top: 4px; left: 4px; width: calc(50% - 4px); height: calc(100% - 8px); border-radius: 12px;
+      background: #fff; box-shadow: 0 3px 10px rgba(114,82,144,0.14); transition: transform 0.25s var(--ease-spring);
+    }
+    .seg-track.tandas .seg-thumb { transform: translateX(100%); }
+    .seg-btn {
+      position: relative; z-index: 2; border: 0; background: transparent; font: inherit; font-size: 12.5px; font-weight: 600;
+      color: var(--ink-sec); display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer;
+    }
+    .seg-btn.active { color: var(--ink); font-weight: 700; }
+    .seg-cnt { padding: 1px 6.5px; border-radius: 999px; background: rgba(228,193,249,0.45); color: var(--ink-plum); font-size: 10.5px; font-weight: 700; }
+
+    .search-well {
+      display: flex; align-items: center; gap: 8px; height: 42px; padding: 0 10px 0 12px; border-radius: 15px;
+      border: 1.3px solid rgba(190,160,212,0.28); background: rgba(255,255,255,0.92);
+      box-shadow: inset 0 2px 5px rgba(96,70,120,0.07);
+    }
+    .search-well input { flex: 1 1 auto; min-width: 0; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: 12.5px; font-weight: 600; outline: none; }
+    .search-well input::placeholder { color: var(--ink-muted); font-weight: 500; }
+
+    .filter-strip { display: flex; align-items: center; gap: 6px; overflow-x: auto; padding: 1px 0 3px; scrollbar-width: none; }
+    .filter-strip::-webkit-scrollbar { display: none; }
+    .filter-pill {
+      display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; height: 31px; padding: 0 10px; border-radius: 11px;
+      border: 1.2px solid rgba(190,160,212,0.26); background: rgba(255,255,255,0.88);
+      color: var(--ink-sec); font: inherit; font-size: 11px; font-weight: 600; cursor: pointer;
+      box-shadow: 0 2px 0 rgba(182,158,204,0.20);
+    }
+    .filter-pill.active { background: linear-gradient(145deg, #dff3fe, #a9def9); border-color: rgba(255,255,255,0.94); color: var(--ink-blue); font-weight: 700; box-shadow: 0 2.5px 0 rgba(114,178,214,0.44); }
+    .filter-pill.warn.active { background: linear-gradient(145deg, #fffbe2, #fcf6bd); color: var(--ink-amber); box-shadow: 0 2.5px 0 rgba(204,185,112,0.46); }
+    .filter-pill.sel.active { background: linear-gradient(145deg, #f3dcfe, #e4c1f9); color: var(--ink-plum); box-shadow: 0 2.5px 0 rgba(176,132,206,0.46); }
+
+    .quick-action-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 2px; }
+    .qa-link {
+      display: inline-flex; align-items: center; gap: 4px; border: 0; background: transparent; padding: 2px 4px;
+      font: inherit; font-size: 11.5px; font-weight: 700; color: var(--ink-plum); cursor: pointer;
+    }
+    .qa-link.muted { color: var(--ink-sec); }
+
+    /* Alerta compacta de ubicaciones faltantes */
+    .geo-banner {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 11px; border-radius: 15px; flex-shrink: 0;
+      background: linear-gradient(135deg, rgba(252,246,189,0.92), rgba(255,226,240,0.60));
+      border: 1.2px solid rgba(212,182,102,0.40);
+      font-size: 11.5px; font-weight: 600; color: var(--ink-amber);
+    }
+    .geo-btn {
+      border: 0; border-radius: 10px; padding: 5px 10px; background: #fff; color: var(--ink-amber);
+      font: inherit; font-size: 11px; font-weight: 700; cursor: pointer; box-shadow: 0 2px 0 rgba(190,160,82,0.34);
+      flex-shrink: 0;
+    }
+
+    /* Scroll de candidatas */
+    .screen-scroll { position: relative; z-index: 2; flex: 1 1 auto; overflow-y: auto; overflow-x: hidden; padding: 2px 16px 132px; display: flex; flex-direction: column; gap: 9px; scrollbar-width: none; }
+    .screen-scroll::-webkit-scrollbar { display: none; }
+
+    /* =====================================================================
+       TARJETA LIMPIA Y TÁCTIL DE PEDIDO / TANDA (SIN EXPLOSIÓN DE CHIPS!)
+       ===================================================================== */
+    .cand-card {
+      flex-shrink: 0; border-radius: 22px;
+      background: linear-gradient(180deg, rgba(255,254,252,0.99) 0%, #fcf8ff 100%);
+      border: 1.4px solid rgba(255,255,255,0.96);
+      box-shadow: 0 3.5px 0 rgba(190,166,208,0.26), 0 10px 20px rgba(126,96,152,0.09), inset 0 2px 1px #fff;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, transform 0.14s var(--ease-spring);
+      overflow: hidden;
+    }
+    .cand-card.selected {
+      background: linear-gradient(135deg, #ffffff 0%, #f5ecff 52%, #eefbf4 100%);
+      border-color: rgba(194,142,232,0.92);
+      box-shadow: 0 4px 0 rgba(176,124,214,0.44), 0 12px 24px rgba(146,100,184,0.16);
+    }
+    .cand-top { display: flex; align-items: flex-start; gap: 10px; padding: 11px 12px; cursor: pointer; }
+
+    /* Check burbuja 3D */
+    .check-orb {
+      display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; margin-top: 2px; flex-shrink: 0;
+      border-radius: 11px; border: 1.5px solid rgba(182,154,204,0.42); background: #f6f0fa;
+      box-shadow: inset 0 2px 4px rgba(96,70,120,0.09);
+      transition: transform 0.16s var(--ease-spring), background 0.18s ease;
+    }
+    .cand-card.selected .check-orb {
+      background: linear-gradient(145deg, #d7f8e6 0%, #9ce5be 100%);
+      border-color: rgba(255,255,255,0.92);
+      box-shadow: 0 2.5px 0 rgba(96,178,134,0.46);
+      transform: scale(1.04);
+    }
+
+    .cand-body { flex: 1 1 auto; min-width: 0; }
+    .cand-name-row { display: flex; align-items: center; gap: 5px; }
+    .cand-name { margin: 0; font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .age-tag { padding: 1px 6px; border-radius: 6px; font-size: 9.5px; font-weight: 700; flex-shrink: 0; background: rgba(169,222,249,0.38); color: var(--ink-blue); }
+    .age-tag.old { background: rgba(255,153,200,0.34); color: var(--ink-rose); }
+    .cand-addr { margin-top: 2px; font-size: 11.5px; color: var(--ink-sec); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cand-addr.missing { color: #b5681d; font-weight: 600; }
+
+    /* Fila compacta de meta-acciones: Rayos-X + Bolsas 1-toque + GPS */
+    .cand-meta-row { display: flex; align-items: center; gap: 6px; margin-top: 7px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+    .cand-meta-row::-webkit-scrollbar { display: none; }
+    .meta-chip {
+      display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0;
+      padding: 3.5px 8px; border-radius: 9px; border: 0; font: inherit; font-size: 10.5px; font-weight: 700; cursor: pointer;
+    }
+    .meta-chip.xray { background: #f3edf8; color: var(--ink-plum); }
+    .meta-chip.bags-ok { background: rgba(208,244,222,0.78); color: var(--ink-mint); }
+    .meta-chip.bags-ask { background: rgba(252,246,189,0.96); color: var(--ink-amber); border: 1px dashed rgba(180,136,42,0.45); }
+    .meta-chip.gps-ask { background: rgba(255,153,200,0.30); color: var(--ink-rose); }
+
+    .cand-right { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex-shrink: 0; }
+    .money-pill { padding: 3.5px 8px; border-radius: 10px; font-size: 11.5px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .money-pill.due { background: rgba(252,246,189,0.92); color: var(--ink-amber); }
+    .money-pill.paid { background: rgba(208,244,222,0.82); color: var(--ink-mint); }
+    .money-pill.tanda { background: rgba(228,193,249,0.52); color: var(--ink-plum); }
+    .pin-mini-btn {
+      display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border: 0;
+      border-radius: 9px; background: #f4eef9; color: var(--ink-sec); cursor: pointer;
+    }
+    .pin-mini-btn.warn { background: rgba(255,153,200,0.30); color: var(--ink-rose); }
+
+    /* Mini cajón Rayos-X desplegable en la candidata */
+    .xray-box {
+      display: none; margin: 0 12px 11px; padding: 9px 11px; border-radius: 14px;
+      background: #f6f1fa; border: 1px solid rgba(190,160,212,0.20);
+      font-size: 11.5px; flex-direction: column; gap: 5px;
+    }
+    .cand-card.xray-open .xray-box { display: flex; }
+    .xray-line { display: flex; justify-content: space-between; gap: 8px; font-weight: 600; }
+
+    /* =====================================================================
+       MODO PREVIEW CON MAPA + CALLES REALES + NOMBRE + ORDEN AJUSTABLE
+       ===================================================================== */
+    .selection-view { display: flex; flex-direction: column; gap: 9px; flex-shrink: 0; }
+    .preview-view { display: none; flex-direction: column; gap: 10px; flex-shrink: 0; }
+    .app-screen.preview-mode .builder-controls,
+    .app-screen.preview-mode .selection-view { display: none; }
+    .app-screen.preview-mode .preview-view { display: flex; }
+
+    .map-card {
+      position: relative; height: 205px; border-radius: 24px; overflow: hidden; flex-shrink: 0;
+      border: 1.5px solid rgba(255,255,255,0.96);
+      box-shadow: 0 5px 0 rgba(190,166,208,0.32), 0 14px 28px rgba(126,96,152,0.14);
+      background:
+        radial-gradient(circle at 22% 24%, rgba(208,244,222,0.75), transparent 36%),
+        radial-gradient(circle at 78% 72%, rgba(169,222,249,0.58), transparent 40%),
+        linear-gradient(135deg, #f3f7fa 0%, #eef4f1 55%, #f5f0fb 100%);
+    }
+    .map-grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(130,114,158,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(130,114,158,0.08) 1px, transparent 1px); background-size: 28px 28px; }
+    .map-roads-pill {
+      position: absolute; top: 10px; right: 10px; z-index: 4;
+      display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 12px;
+      border: 1.2px solid rgba(255,255,255,0.95); background: rgba(255,255,255,0.92);
+      font: inherit; font-size: 11px; font-weight: 700; color: var(--ink-plum); cursor: pointer;
+      box-shadow: 0 4px 12px rgba(74,52,92,0.14);
+    }
+    .map-roads-pill.on { background: linear-gradient(135deg, #e4c1f9, #a9def9); }
+    .map-badge-left {
+      position: absolute; bottom: 10px; left: 10px; z-index: 4;
+      padding: 4px 9px; border-radius: 10px; background: rgba(52,42,61,0.82); color: #fff;
+      font-size: 10.5px; font-weight: 700; backdrop-filter: blur(8px);
+    }
+
+    .stats-well {
+      display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; padding: 10px 8px; border-radius: 18px;
+      background: #f7f2fb; border: 1px solid rgba(190,160,212,0.20);
+      box-shadow: inset 0 2.5px 6px rgba(96,70,120,0.075); text-align: center; flex-shrink: 0;
+    }
+    .st-lbl { font-size: 10px; font-weight: 600; color: var(--ink-sec); }
+    .st-val { font-size: 15px; font-weight: 700; }
+
+    .route-name-well {
+      display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-radius: 16px;
+      background: rgba(255,255,255,0.92); border: 1.3px solid rgba(190,160,212,0.28);
+      box-shadow: inset 0 2px 5px rgba(96,70,120,0.06);
+    }
+    .route-name-well input { flex: 1; border: 0; background: transparent; font: inherit; font-size: 13px; font-weight: 700; color: var(--ink); outline: none; }
+
+    .prev-stop-row {
+      display: flex; align-items: center; gap: 10px; padding: 9px 11px; border-radius: 18px;
+      background: linear-gradient(180deg, #fff, #fcf8ff); border: 1.3px solid #fff;
+      box-shadow: 0 3px 0 rgba(190,166,208,0.26), 0 8px 16px rgba(126,96,152,0.08);
+    }
+    .prev-num {
+      display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; flex-shrink: 0;
+      border-radius: 12px; background: linear-gradient(145deg, #f3dcfe, #e4c1f9); color: var(--ink-plum);
+      font-size: 13px; font-weight: 700; box-shadow: 0 2.5px 0 rgba(176,132,206,0.44);
+    }
+
+    /* Dock inferior flotante con resumen tappable + 2 botones 3D */
+    .bottom-dock {
+      position: absolute; left: 0; right: 0; bottom: 0; z-index: 15;
+      padding: 10px 16px 20px;
+      background: linear-gradient(180deg, rgba(255,251,248,0) 0%, rgba(255,251,248,0.95) 22%, #fffbf8 100%);
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .selection-bar {
+      display: flex; align-items: center; justify-content: space-between; padding: 7px 12px; border-radius: 14px;
+      background: rgba(255,255,255,0.94); border: 1.2px solid rgba(190,160,212,0.28);
+      box-shadow: 0 6px 16px rgba(114,82,144,0.10); cursor: pointer;
+    }
+    .sel-bar-left { font-size: 12px; font-weight: 700; }
+    .sel-bar-right { font-size: 11px; font-weight: 700; color: var(--ink-plum); }
+    .dock-btns { display: grid; grid-template-columns: 0.85fr 1.25fr; gap: 9px; align-items: end; }
+    .bubble-wrap { position: relative; padding-bottom: 4.5px; }
+    .bubble-ped { position: absolute; left: 0; right: 0; bottom: 0; height: 48px; border-radius: 18px; }
+    .bubble-ped.mint { background: linear-gradient(90deg, #74c29a, #69ba90); box-shadow: 0 10px 22px rgba(88,172,128,0.32); }
+    .bubble-ped.blue { background: linear-gradient(90deg, #78b7da, #6aaed4); box-shadow: 0 10px 20px rgba(100,166,204,0.26); }
+    .bubble-btn {
+      position: relative; z-index: 2; width: 100%; height: 48px; padding: 0 12px; border-radius: 18px;
+      font: inherit; font-size: 13.5px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 6px;
+      cursor: pointer; transition: transform 0.14s var(--ease-spring);
+    }
+    .bubble-btn:active { transform: translateY(4px); }
+    .bubble-btn.mint {
+      border: 1.4px solid rgba(132,204,166,0.52); color: var(--ink-mint);
+      background: linear-gradient(180deg, #def9ea 0%, #c8f2da 50%, #a6e6c4 100%);
+      box-shadow: inset 0 2px 1px rgba(255,255,255,0.92);
+    }
+    .bubble-btn.blue {
+      border: 1.4px solid rgba(255,255,255,0.92); color: var(--ink-blue);
+      background: linear-gradient(180deg, #e5f5fe 0%, #a9def9 100%);
+      box-shadow: inset 0 2px 1px rgba(255,255,255,0.92);
+    }
+
+    /* Bottom Sheets (C.A.M.I., Bolsas rápidas, Tu selección) */
+    .sheet-scrim { position: absolute; inset: 0; z-index: 30; background: rgba(34,24,44,0.38); backdrop-filter: blur(4px); display: flex; align-items: flex-end; opacity: 0; pointer-events: none; transition: opacity 0.24s ease; }
+    .sheet-scrim.open { opacity: 1; pointer-events: auto; }
+    .bottom-sheet {
+      width: 100%; padding: 12px 18px 24px; border-radius: 34px 34px 0 0;
+      background: linear-gradient(180deg, #fffefc 0%, #fcf8ff 100%); border-top: 2px solid #fff;
+      box-shadow: 0 -18px 42px rgba(56,38,74,0.22); transform: translateY(100%);
+      transition: transform 0.30s var(--ease-out); max-height: 82%; overflow-y: auto;
+    }
+    .sheet-scrim.open .bottom-sheet { transform: translateY(0); }
+    .sheet-handle { width: 40px; height: 4.5px; margin: 0 auto 12px; border-radius: 999px; background: rgba(132,108,154,0.26); }
+    .sheet-title { margin: 0 0 2px; font-size: 17px; font-weight: 700; }
+    .sheet-sub { margin: 0 0 13px; font-size: 12px; color: var(--ink-sec); }
+
+    .prompt-grid { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+    .prompt-pill {
+      padding: 6px 10px; border-radius: 12px; border: 1.2px solid rgba(190,160,212,0.30);
+      background: #f6effb; color: var(--ink-plum); font: inherit; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .cami-textarea {
+      width: 100%; min-height: 76px; padding: 11px 12px; border-radius: 16px; margin-bottom: 12px;
+      border: 1.4px solid rgba(190,160,212,0.34); background: #f8f4fb; color: var(--ink);
+      font: inherit; font-size: 13px; font-weight: 600; resize: none; outline: none;
+    }
+    .bags-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    .bag-opt {
+      height: 46px; border-radius: 14px; border: 1.4px solid rgba(190,160,212,0.28);
+      background: #f7f2fb; color: var(--ink); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .bag-opt.active { background: linear-gradient(145deg, #dcf8e8, #a6e6c4); border-color: #fff; color: var(--ink-mint); box-shadow: 0 3px 0 rgba(98,176,144,0.46); }
+
+    .nav-pill { position: absolute; left: 0; right: 0; bottom: 6px; z-index: 16; display: flex; justify-content: center; pointer-events: none; }
+    .nav-pill span { width: 112px; height: 4.5px; border-radius: 999px; background: rgba(68,54,82,0.22); }
+    .app-toast { position: absolute; left: 16px; right: 16px; bottom: 134px; z-index: 40; padding: 9px 13px; border-radius: 14px; background: #342a3d; color: #fffafd; font-size: 12px; font-weight: 600; box-shadow: 0 12px 28px rgba(34,24,44,0.28); opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity 0.22s ease, transform 0.24s var(--ease-out); }
+    .app-toast.show { opacity: 1; transform: translateY(0); }
+
+    /* Dark mode */
+    .app-screen.theme-dark { background: #251f2b; color: #fffafd; }
+    .app-screen.theme-dark .sky-bg { background: #251f2b; }
+    .app-screen.theme-dark .au-pink { background: radial-gradient(circle, rgba(255,153,200,0.16), transparent 72%); }
+    .app-screen.theme-dark .au-blue { background: radial-gradient(circle, rgba(169,222,249,0.16), transparent 72%); }
+    .app-screen.theme-dark .au-mauve { background: radial-gradient(circle, rgba(228,193,249,0.18), transparent 72%); }
+    .app-screen.theme-dark .au-lemon { background: radial-gradient(circle, rgba(252,246,189,0.08), transparent 72%); }
+    .app-screen.theme-dark .au-mint { background: radial-gradient(circle, rgba(208,244,222,0.10), transparent 72%); }
+    .app-screen.theme-dark .android-status { color: #ece4f4; }
+    .app-screen.theme-dark .tactile-icon-btn { background: linear-gradient(180deg, #3b3346, #312a3a); border-color: rgba(255,255,255,0.12); color: #fffafd; box-shadow: 0 3px 0 rgba(16,12,22,0.58); }
+    .app-screen.theme-dark .header-sub, .app-screen.theme-dark .cand-addr, .app-screen.theme-dark .sheet-sub, .app-screen.theme-dark .st-lbl { color: #c4b7d2; }
+    .app-screen.theme-dark .seg-track, .app-screen.theme-dark .search-well, .app-screen.theme-dark .stats-well, .app-screen.theme-dark .route-name-well, .app-screen.theme-dark .xray-box, .app-screen.theme-dark .cami-textarea { background: #2d2536; border-color: rgba(255,255,255,0.11); color: #fffafd; }
+    .app-screen.theme-dark .seg-thumb { background: #473c56; }
+    .app-screen.theme-dark .seg-btn { color: #bfb2cc; }
+    .app-screen.theme-dark .seg-btn.active { color: #fffafd; }
+    .app-screen.theme-dark .search-well input, .app-screen.theme-dark .route-name-well input { color: #fffafd; }
+    .app-screen.theme-dark .filter-pill { background: #342c3e; border-color: rgba(255,255,255,0.10); color: #cec2db; }
+    .app-screen.theme-dark .filter-pill.active { background: #334a5d; color: #dcf3ff; }
+    .app-screen.theme-dark .cand-card, .app-screen.theme-dark .prev-stop-row { background: linear-gradient(180deg, #362e40, #2f2738); border-color: rgba(255,255,255,0.11); box-shadow: 0 3.5px 0 rgba(12,8,18,0.55); }
+    .app-screen.theme-dark .cand-card.selected { background: linear-gradient(135deg, #3f314f, #2c3e3b); border-color: rgba(228,193,249,0.54); }
+    .app-screen.theme-dark .check-orb { background: #261f2e; border-color: rgba(255,255,255,0.16); }
+    .app-screen.theme-dark .cand-card.selected .check-orb { background: linear-gradient(145deg, #d7f8e6 0%, #9ce5be 100%); border-color: rgba(255,255,255,0.85); box-shadow: 0 2.5px 0 rgba(86,158,121,0.55); }
+    .app-screen.theme-dark .geo-banner { background: rgba(252,246,189,0.16); border-color: rgba(252,246,189,0.34); color: #fff4b8; }
+    .app-screen.theme-dark .cand-addr.missing { color: #ffdca2; }
+    .app-screen.theme-dark .geo-btn { background: #473d2c; color: #fff4b8; box-shadow: 0 2px 0 rgba(0,0,0,0.45); }
+    .app-screen.theme-dark .meta-chip.gps-ask { background: rgba(255,153,200,0.24); color: #ffd8ea; }
+    .app-screen.theme-dark .meta-chip.bags-ok { background: rgba(208,244,222,0.22); color: var(--frosted-mint); }
+    .app-screen.theme-dark .meta-chip.bags-ask { background: rgba(252,246,189,0.22); color: #fff4b8; border-color: rgba(252,246,189,0.40); }
+    .app-screen.theme-dark .age-tag { background: rgba(169,222,249,0.22); color: #d9f3ff; }
+    .app-screen.theme-dark .age-tag.old { background: rgba(255,153,200,0.24); color: #ffd8ea; }
+    .app-screen.theme-dark .meta-chip.xray, .app-screen.theme-dark .pin-mini-btn, .app-screen.theme-dark .prompt-pill, .app-screen.theme-dark .bag-opt { background: #2a2233; color: #ded3eb; }
+    .app-screen.theme-dark .selection-bar { background: #342c3e; border-color: rgba(255,255,255,0.12); color: #fffafd; }
+    .app-screen.theme-dark .sel-bar-right, .app-screen.theme-dark .qa-link { color: var(--mauve); }
+    .app-screen.theme-dark .bottom-dock { background: linear-gradient(180deg, rgba(37,31,43,0) 0%, rgba(37,31,43,0.95) 24%, #251f2b 100%); }
+    .app-screen.theme-dark .bottom-sheet { background: linear-gradient(180deg, #362e40, #2c2534); border-top-color: rgba(255,255,255,0.14); color: #fffafd; }
+    .app-screen.theme-dark .nav-pill span { background: rgba(255,250,254,0.28); }
+
+    @media (max-width: 820px) { .studio-layout { flex-direction: column-reverse; gap: 18px; } .studio-panel { width: min(100%, 396px); } }
+  </style>
+</head>
+<body>
+  <div class="studio-layout">
+    <main class="phone-frame" id="phoneFrame" aria-label="Vista previa interactiva del Armador de Rutas v2">
+      <div class="phone-bezel-inner">
+        <div class="app-screen" id="appScreen">
+          <div class="sky-bg" aria-hidden="true">
+            <div class="aurora au-pink"></div><div class="aurora au-blue"></div>
+            <div class="aurora au-mauve"></div><div class="aurora au-lemon"></div><div class="aurora au-mint"></div>
+          </div>
+
+          <div class="android-status" aria-hidden="true">
+            <span>13:52</span><div class="camera-dot"></div>
+            <div class="status-icons">
+              <svg width="15" height="12" viewBox="0 0 15 12" fill="currentColor"><rect x="0" y="7" width="2.4" height="5" rx="1"/><rect x="4" y="5" width="2.4" height="7" rx="1"/><rect x="8" y="2.5" width="2.4" height="9.5" rx="1"/><rect x="12" y="0" width="2.4" height="12" rx="1"/></svg>
+              <svg width="15" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M1.5 4.2a9.8 9.8 0 0 1 13 0"/><path d="M4.3 7.1a5.8 5.8 0 0 1 7.4 0"/><circle cx="8" cy="10.2" r="1.2" fill="currentColor" stroke="none"/></svg>
+              <svg width="21" height="11" viewBox="0 0 22 12" fill="none"><rect x="0.8" y="1.2" width="18" height="9.6" rx="3" stroke="currentColor" stroke-width="1.5"/><rect x="2.8" y="3.2" width="13.2" height="5.6" rx="1.4" fill="currentColor"/><path d="M20.5 4.2v3.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            </div>
+          </div>
+
+          <!-- Header compacto -->
+          <header class="builder-header">
+            <button type="button" class="tactile-icon-btn" id="backBtn" aria-label="Regresar">
+              <svg id="backSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <div class="header-center">
+              <h1 class="header-title" id="headerTitle">Nueva ruta</h1>
+              <div class="header-sub" id="headerSub">12 pedidos · 3 tandas disponibles</div>
+            </div>
+            <button type="button" class="cami-pill-btn" id="openCamiBtn">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4L12 2Z"/></svg>
+              <span>C.A.M.I.</span>
+            </button>
+          </header>
+
+          <!-- Controles ultra-compactos (cero desperdicio vertical!) -->
+          <div class="builder-controls">
+            <div class="seg-track" id="segTrack">
+              <div class="seg-thumb"></div>
+              <button type="button" class="seg-btn active" id="tabOrders">Pedidos <span class="seg-cnt" id="ordersCnt">6</span></button>
+              <button type="button" class="seg-btn" id="tabTandas">Tandas <span class="seg-cnt" id="tandasCnt">3</span></button>
+            </div>
+
+            <div class="search-well">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8b7d99" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <input id="searchInput" type="search" placeholder="Busca clienta, colonia, #pedido o producto…">
+            </div>
+
+            <div class="filter-strip" id="filterStrip">
+              <button type="button" class="filter-pill active" data-filter="all">Todos</button>
+              <button type="button" class="filter-pill sel" data-filter="selected" id="selFilterPill">Elegidos (3)</button>
+              <button type="button" class="filter-pill" data-filter="0-15">0–15d</button>
+              <button type="button" class="filter-pill" data-filter="16-30">16–30d</button>
+              <button type="button" class="filter-pill warn" data-filter="nobags">Sin bolsas</button>
+              <button type="button" class="filter-pill warn" data-filter="nogps">Sin GPS</button>
+            </div>
+
+            <div class="quick-action-bar">
+              <button type="button" class="qa-link" id="selectLocatedBtn">✓ Agregar ubicadas</button>
+              <button type="button" class="qa-link muted" id="clearSelBtn">Limpiar selección</button>
+            </div>
+          </div>
+
+          <div class="screen-scroll" id="screenScroll">
+            <!-- Vista de Selección -->
+            <div class="selection-view" id="selectionView"></div>
+
+            <!-- Vista de Preview con Mapa + Calles reales + Nombre -->
+            <div class="preview-view" id="previewView">
+              <div class="map-card">
+                <div class="map-grid"></div>
+                <svg viewBox="0 0 360 205" style="position:absolute;inset:0;width:100%;height:100%">
+                  <path d="M54 152 C 94 128, 114 70, 162 72 C 216 74, 232 132, 286 102 C 314 86, 322 52, 328 42" fill="none" stroke="#b67ae8" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="1 0"/>
+                  <!-- Salida -->
+                  <circle cx="54" cy="152" r="13" fill="#342a3d" stroke="#fff" stroke-width="2.5"/>
+                  <text x="54" y="156" text-anchor="middle" fill="#fff" font-size="10" font-weight="700" font-family="Poppins">S</text>
+                  <!-- #1 -->
+                  <circle cx="114" cy="96" r="13" fill="#ff99c8" stroke="#fff" stroke-width="2.5"/>
+                  <text x="114" y="100" text-anchor="middle" fill="#5b2240" font-size="11" font-weight="700" font-family="Poppins">1</text>
+                  <!-- #2 -->
+                  <circle cx="176" cy="74" r="13" fill="#a9def9" stroke="#fff" stroke-width="2.5"/>
+                  <text x="176" y="78" text-anchor="middle" fill="#1d445a" font-size="11" font-weight="700" font-family="Poppins">2</text>
+                  <!-- #3 -->
+                  <circle cx="256" cy="112" r="13" fill="#d0f4de" stroke="#fff" stroke-width="2.5"/>
+                  <text x="256" y="116" text-anchor="middle" fill="#1d4434" font-size="11" font-weight="700" font-family="Poppins">3</text>
+                  <!-- #4 -->
+                  <circle cx="322" cy="48" r="13" fill="#e4c1f9" stroke="#fff" stroke-width="2.5"/>
+                  <text x="322" y="52" text-anchor="middle" fill="#5b326c" font-size="11" font-weight="700" font-family="Poppins">4</text>
+                </svg>
+                <button type="button" class="map-roads-pill on" id="roadsToggleBtn">🛣 Calles reales: ON</button>
+                <div class="map-badge-left">Optimizada desde tu ubicación</div>
+              </div>
+
+              <div class="stats-well">
+                <div><div class="st-lbl">Distancia</div><div class="st-val">9.4 km</div></div>
+                <div><div class="st-lbl">Tiempo est.</div><div class="st-val" style="color:var(--ink-plum)">26 min</div></div>
+                <div><div class="st-lbl">Por cobrar</div><div class="st-val" id="prevMoney" style="color:var(--ink-mint)">$2,160</div></div>
+              </div>
+
+              <div class="route-name-well">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8f6b9f" stroke-width="2.2" stroke-linecap="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                <input id="routeNameInput" type="text" value="Ruta Norte · Tarde" placeholder="Nombre de la ruta (opcional)">
+              </div>
+
+              <div id="previewStopsList" style="display:flex;flex-direction:column;gap:8px"></div>
+            </div>
+          </div>
+
+          <!-- Dock inferior inteligente -->
+          <div class="bottom-dock" id="bottomDock">
+            <div class="selection-bar" id="openSelectionSheetBtn">
+              <span class="sel-bar-left" id="dockSummaryText">3 paradas · $1,680</span>
+              <span class="sel-bar-right" id="dockSubText">Ver elegidas ⌃</span>
+            </div>
+            <div class="dock-btns">
+              <div class="bubble-wrap">
+                <div class="bubble-ped blue"></div>
+                <button type="button" class="bubble-btn blue" id="previewToggleBtn">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20Z"/></svg>
+                  <span id="previewBtnLabel">Preview</span>
+                </button>
+              </div>
+              <div class="bubble-wrap">
+                <div class="bubble-ped mint"></div>
+                <button type="button" class="bubble-btn mint" id="createRouteBtn">
+                  <span id="createBtnLabel">Crear ruta →</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="app-toast" id="appToast" role="status"></div>
+          <div class="sheet-scrim" id="sheetScrim"><div class="bottom-sheet" id="bottomSheet" role="dialog" aria-modal="true"></div></div>
+          <div class="nav-pill" aria-hidden="true"><span></span></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Panel externo de pruebas -->
+    <aside class="studio-panel" aria-label="Controles del prototipo Armador de Rutas">
+      <div>
+        <span class="studio-eyebrow">Armador de Rutas · Rediseño v2</span>
+        <h2 class="studio-title">Rápido, limpio y sin fricción</h2>
+        <p class="studio-sub">Eliminamos el 65% de ruido superior: ahora ves tus pedidos de inmediato, confirmas bolsas en 1 toque y previsualizas la ruta con mapa antes de crearla.</p>
+      </div>
+
+      <div class="studio-group">
+        <span class="studio-group-label">Dispositivo</span>
+        <div class="studio-segment">
+          <button type="button" class="studio-seg-btn active" id="sizePixel">Pixel 9 Pro XL</button>
+          <button type="button" class="studio-seg-btn" id="sizeCompact">Compacto 360</button>
+        </div>
+      </div>
+
+      <div class="studio-group">
+        <span class="studio-group-label">Tema</span>
+        <div class="studio-segment">
+          <button type="button" class="studio-seg-btn active" id="themeLight">Claro</button>
+          <button type="button" class="studio-seg-btn" id="themeDark">Oscuro</button>
+        </div>
+      </div>
+
+      <div class="studio-group">
+        <span class="studio-group-label">Explorar vistas clave</span>
+        <div class="studio-actions">
+          <button type="button" class="studio-chip span-2" id="demoPreviewBtn">Ver Mapa + Preview optimizado</button>
+          <button type="button" class="studio-chip" id="demoCamiBtn">Hoja C.A.M.I. IA</button>
+          <button type="button" class="studio-chip" id="demoBagsBtn">Bolsas en 1 toque</button>
+        </div>
+      </div>
+
+      <div class="studio-group">
+        <span class="studio-group-label">Mejoras clave vs el anterior</span>
+        <ul class="studio-list">
+          <li><span class="dot">1.</span><span><strong>Tarjetas limpias con Rayos-X</strong>: toca <em>2 art. ▾</em> para ver qué trae cada pedido antes de subirlo a la camioneta.</span></li>
+          <li><span class="dot">2.</span><span><strong>Bolsas en 1 toque</strong>: confirma <em>Falta bolsa</em> directo en la tarjeta sin frenarte con errores al final.</span></li>
+          <li><span class="dot">3.</span><span><strong>C.A.M.I. IA + Preview con nombre</strong>: dicta o elige sugerencias rápidas, revisa el mapa con calles reales y ponle nombre antes de crear.</span></li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    const orders = [
+      { id: 412, client: 'María Guadalupe López', addr: 'Col. Centro · Mina 1820', ageDays: 0, ageLabel: 'Hoy', due: 450, paid: 0, hasGps: true, bags: 2, bagsConfirmed: true, items: [['2×', 'Bolsa Crossbody Café', 360], ['1×', 'Labial Matte Rosa', 90]] },
+      { id: 411, client: 'Karla Patricia Vega', addr: 'Col. Jardín · Colón 904', ageDays: 2, ageLabel: 'Hace 2d', due: 890, paid: 200, hasGps: true, bags: null, bagsConfirmed: false, items: [['1×', 'Tenis Plataforma #24', 690], ['2×', 'Set Brochas Pastel', 400]] },
+      { id: 408, client: 'Verónica Salas', addr: 'Col. Campestre · Tulipanes 301', ageDays: 5, ageLabel: 'Hace 5d', due: 340, paid: 0, hasGps: false, bags: 1, bagsConfirmed: true, items: [['1×', 'Vestido Floral M', 340]] },
+      { id: 405, client: 'Brenda Esquivel', addr: 'Col. Reservas Territoriales · Sur 18', ageDays: 18, ageLabel: 'Hace 18d', due: 0, paid: 520, hasGps: true, bags: 1, bagsConfirmed: true, items: [['1×', 'Perfume Vainilla 100ml', 520]] },
+      { id: 398, client: 'Patricia Luna', addr: 'Col. Centro · Av. Matamoros 308', ageDays: 34, ageLabel: '+34d', due: 620, paid: 0, hasGps: true, bags: null, bagsConfirmed: false, items: [['3×', 'Blusa Satinada', 620]] },
+      { id: 394, client: 'Lucía Hernández', addr: 'Sin dirección capturada', ageDays: 4, ageLabel: 'Hace 4d', due: 480, paid: 0, hasGps: false, bags: 0, bagsConfirmed: true, items: [['2×', 'Cartera Mini Lila', 480]] }
+    ];
+
+    const tandas = [
+      { id: 't1', client: 'Ana Rosa Treviño', addr: 'Col. Viveros · Nogal 12', name: 'Tanda Espejo LED', week: 'Sem 4/10', hasGps: true, product: 'Espejo Hollywood Blanco' },
+      { id: 't2', client: 'Diana Garza', addr: 'Col. Hidalgo · Bravo 88', name: 'Tanda Vajilla Pastel', week: 'Sem 7/12', hasGps: true, product: 'Vajilla 16 pzs Rosa' },
+      { id: 't3', client: 'Nadia Flores', addr: 'Sin dirección capturada', name: 'Tanda Perfumes', week: 'Sem 2/8', hasGps: false, product: 'Set 2 Fragancias' }
+    ];
+
+    let selectedOrders = new Set([412, 411, 408]);
+    let selectedTandas = new Set(['t1']);
+    let openXrayIds = new Set();
+    let showTandas = false;
+    let activeFilter = 'all';
+    let searchQuery = '';
+    let previewMode = false;
+    let useRoads = true;
+
+    const appScreen = document.getElementById('appScreen');
+    const phoneFrame = document.getElementById('phoneFrame');
+    const segTrack = document.getElementById('segTrack');
+    const selectionView = document.getElementById('selectionView');
+    const previewStopsList = document.getElementById('previewStopsList');
+    const sheetScrim = document.getElementById('sheetScrim');
+    const bottomSheet = document.getElementById('bottomSheet');
+    const appToast = document.getElementById('appToast');
+
+    let toastTimer = null;
+    const showToast = (msg) => {
+      appToast.textContent = msg;
+      appToast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => appToast.classList.remove('show'), 2300);
+    };
+    const money = (n) => '$' + n.toLocaleString('es-MX');
+
+    const getSummary = () => {
+      const selO = orders.filter(o => selectedOrders.has(o.id));
+      const selT = tandas.filter(t => selectedTandas.has(t.id));
+      const missingGps = selO.filter(o => !o.hasGps).length + selT.filter(t => !t.hasGps).length;
+      const missingBags = selO.filter(o => !o.bagsConfirmed).length;
+      const expected = selO.reduce((a, o) => a + o.due, 0);
+      return { selO, selT, totalStops: selO.length + selT.length, missingGps, missingBags, expected };
+    };
+
+    const render = () => {
+      const s = getSummary();
+      document.getElementById('ordersCnt').textContent = orders.length;
+      document.getElementById('tandasCnt').textContent = tandas.length;
+      document.getElementById('selFilterPill').textContent = `Elegidos (${s.totalStops})`;
+      document.getElementById('dockSummaryText').textContent = s.totalStops
+        ? `${s.totalStops} paradas · ${money(s.expected)}`
+        : 'Selecciona pedidos o tandas';
+      document.getElementById('dockSubText').textContent = s.missingBags > 0
+        ? `${s.missingBags} sin bolsas · Revisar ⌃`
+        : 'Ver elegidas ⌃';
+      document.getElementById('prevMoney').textContent = money(s.expected);
+
+      if (previewMode) {
+        document.getElementById('headerTitle').textContent = 'Preview de ruta';
+        document.getElementById('headerSub').textContent = `${s.totalStops} paradas listas para guardar`;
+        document.getElementById('previewBtnLabel').textContent = 'Editar lista';
+        document.getElementById('createBtnLabel').textContent = 'Confirmar y crear →';
+        renderPreview(s);
+        return;
+      }
+
+      document.getElementById('headerTitle').textContent = 'Nueva ruta';
+      document.getElementById('headerSub').textContent = `${orders.length} pedidos · ${tandas.length} tandas disponibles`;
+      document.getElementById('previewBtnLabel').textContent = 'Preview';
+      document.getElementById('createBtnLabel').textContent = 'Crear ruta →';
+
+      const q = searchQuery.trim().toLowerCase();
+      let html = '';
+
+      if (s.missingGps > 0) {
+        html += `
+          <div class="geo-banner">
+            <span>📍 ${s.missingGps} parada(s) elegida(s) sin GPS</span>
+            <button type="button" class="geo-btn" id="bulkGeoBtn">Resolver GPS</button>
+          </div>
+        `;
+      }
+
+      if (!showTandas) {
+        const list = orders.filter(o => {
+          if (q && !String(o.id).includes(q) && !o.client.toLowerCase().includes(q) && !o.addr.toLowerCase().includes(q)) return false;
+          if (activeFilter === 'selected') return selectedOrders.has(o.id);
+          if (activeFilter === '0-15') return o.ageDays <= 15;
+          if (activeFilter === '16-30') return o.ageDays >= 16 && o.ageDays <= 30;
+          if (activeFilter === 'nobags') return !o.bagsConfirmed;
+          if (activeFilter === 'nogps') return !o.hasGps;
+          return true;
+        });
+
+        html += list.map(o => {
+          const isSel = selectedOrders.has(o.id);
+          const isXray = openXrayIds.has(o.id);
+          const totalArt = o.items.reduce((acc, it) => acc + parseInt(it[0], 10), 0);
+          const bagText = o.bagsConfirmed ? (o.bags === 0 ? 'Sin bolsas' : `🛍 ${o.bags} bolsa${o.bags > 1 ? 's' : ''}`) : '🛍 Falta bolsa';
+          return `
+            <article class="cand-card ${isSel ? 'selected' : ''} ${isXray ? 'xray-open' : ''}">
+              <div class="cand-top" data-toggle-order="${o.id}">
+                <div class="check-orb">
+                  ${isSel ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1d4434" stroke-width="3" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg>` : ''}
+                </div>
+                <div class="cand-body">
+                  <div class="cand-name-row">
+                    <h3 class="cand-name">${o.client}</h3>
+                    <span class="age-tag ${o.ageDays > 30 ? 'old' : ''}">${o.ageLabel}</span>
+                  </div>
+                  <div class="cand-addr ${o.hasGps ? '' : 'missing'}">${o.addr}</div>
+                  <div class="cand-meta-row">
+                    <button type="button" class="meta-chip xray" data-xray="${o.id}">${totalArt} art. ${isXray ? '▴' : '▾'}</button>
+                    <button type="button" class="meta-chip ${o.bagsConfirmed ? 'bags-ok' : 'bags-ask'}" data-bag="${o.id}">${bagText}</button>
+                    ${!o.hasGps ? `<button type="button" class="meta-chip gps-ask" data-gps="${o.id}">📍 Ubicar</button>` : ''}
+                  </div>
+                </div>
+                <div class="cand-right">
+                  <span class="money-pill ${o.due ? 'due' : 'paid'}">${o.due ? money(o.due) : 'Pagado'}</span>
+                  <button type="button" class="pin-mini-btn ${o.hasGps ? '' : 'warn'}" data-gps="${o.id}" title="Editar dirección">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 21s7-5.7 7-11a7 7 0 1 0-14 0c0 5.3 7 11 7 11Z"/><circle cx="12" cy="10" r="2.3"/></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="xray-box">
+                ${o.items.map(it => `<div class="xray-line"><span>${it[0]} ${it[1]}</span><span>${money(it[2])}</span></div>`).join('')}
+              </div>
+            </article>
+          `;
+        }).join('');
+      } else {
+        html += tandas.filter(t => !q || t.client.toLowerCase().includes(q) || t.name.toLowerCase().includes(q)).map(t => {
+          const isSel = selectedTandas.has(t.id);
+          return `
+            <article class="cand-card ${isSel ? 'selected' : ''}">
+              <div class="cand-top" data-toggle-tanda="${t.id}">
+                <div class="check-orb">
+                  ${isSel ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1d4434" stroke-width="3" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg>` : ''}
+                </div>
+                <div class="cand-body">
+                  <div class="cand-name-row"><h3 class="cand-name">${t.client}</h3><span class="age-tag">${t.week}</span></div>
+                  <div class="cand-addr ${t.hasGps ? '' : 'missing'}">${t.addr}</div>
+                  <div class="cand-meta-row">
+                    <span class="meta-chip xray">${t.product}</span>
+                    ${!t.hasGps ? `<span class="meta-chip gps-ask">📍 Sin GPS</span>` : ''}
+                  </div>
+                </div>
+                <div class="cand-right">
+                  <span class="money-pill tanda">Tanda</span>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      selectionView.innerHTML = html;
+
+      selectionView.querySelectorAll('[data-toggle-order]').forEach(el => el.addEventListener('click', (e) => {
+        if (e.target.closest('[data-xray], [data-bag], [data-gps]')) return;
+        const id = Number(el.dataset.toggleOrder);
+        if (selectedOrders.has(id)) selectedOrders.delete(id); else selectedOrders.add(id);
+        render();
+      }));
+      selectionView.querySelectorAll('[data-toggle-tanda]').forEach(el => el.addEventListener('click', () => {
+        const id = el.dataset.toggleTanda;
+        if (selectedTandas.has(id)) selectedTandas.delete(id); else selectedTandas.add(id);
+        render();
+      }));
+      selectionView.querySelectorAll('[data-xray]').forEach(btn => btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const id = Number(btn.dataset.xray);
+        if (openXrayIds.has(id)) openXrayIds.delete(id); else openXrayIds.add(id);
+        render();
+      }));
+      selectionView.querySelectorAll('[data-bag]').forEach(btn => btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openBagsSheet(Number(btn.dataset.bag));
+      }));
+      selectionView.querySelectorAll('[data-gps]').forEach(btn => btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const o = orders.find(x => x.id === Number(btn.dataset.gps));
+        if (o) { o.hasGps = true; if (o.addr.includes('Sin dirección')) o.addr = 'Col. Juárez · Reforma 220'; render(); showToast(`Ubicación guardada para ${o.client}`); }
+      }));
+      const bulkBtn = document.getElementById('bulkGeoBtn');
+      if (bulkBtn) bulkBtn.addEventListener('click', () => {
+        orders.forEach(o => { if (selectedOrders.has(o.id) && !o.hasGps) o.hasGps = true; });
+        render(); showToast('Ubicaciones resueltas automáticamente');
+      });
+    };
+
+    const renderPreview = (s) => {
+      const combined = [
+        ...s.selO.map(o => ({ client: o.client, addr: o.addr, pay: o.due ? money(o.due) : 'Pagado', isTanda: false })),
+        ...s.selT.map(t => ({ client: t.client, addr: t.addr, pay: t.week, isTanda: true }))
+      ];
+      previewStopsList.innerHTML = combined.map((st, idx) => `
+        <div class="prev-stop-row">
+          <div class="prev-num">#${idx + 1}</div>
+          <div style="flex:1;min-width:0">
+            <div style="font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${st.client}</div>
+            <div style="font-size:11px;color:var(--ink-sec);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${st.addr}</div>
+          </div>
+          <span class="money-pill ${st.isTanda ? 'tanda' : 'due'}">${st.pay}</span>
+        </div>
+      `).join('');
+    };
+
+    const openBagsSheet = (orderId) => {
+      const o = orders.find(x => x.id === orderId);
+      if (!o) return;
+      bottomSheet.innerHTML = `
+        <div class="sheet-handle"></div>
+        <h3 class="sheet-title">Bolsas para ${o.client}</h3>
+        <p class="sheet-sub">Pedido #${o.id} · Confirma en 1 toque sin frenarte al crear la ruta</p>
+        <div class="bags-grid">
+          ${[0, 1, 2, 3, 4, 5].map(n => `
+            <button type="button" class="bag-opt ${o.bagsConfirmed && o.bags === n ? 'active' : ''}" data-setbag="${n}">
+              ${n === 0 ? 'Sin bolsas' : `${n} bolsa${n > 1 ? 's' : ''}`}
+            </button>
+          `).join('')}
+        </div>
+      `;
+      sheetScrim.classList.add('open');
+      bottomSheet.querySelectorAll('[data-setbag]').forEach(b => b.addEventListener('click', () => {
+        o.bags = Number(b.dataset.setbag);
+        o.bagsConfirmed = true;
+        sheetScrim.classList.remove('open');
+        render();
+        showToast(`${o.client}: ${o.bags === 0 ? 'Sin bolsas' : o.bags + ' bolsa(s)'} confirmado`);
+      }));
+    };
+
+    const openCamiSheet = () => {
+      bottomSheet.innerHTML = `
+        <div class="sheet-handle"></div>
+        <h3 class="sheet-title">Armar ruta con C.A.M.I. IA</h3>
+        <p class="sheet-sub">Dicta con tu voz o toca un atajo inteligente para seleccionar pedidos</p>
+        <div class="prompt-grid">
+          <button type="button" class="prompt-pill" data-p="Todas las de hoy con ubicación lista">✨ Hoy con GPS</button>
+          <button type="button" class="prompt-pill" data-p="Las del Centro y Jardín con cobro pendiente">📍 Zona Centro</button>
+          <button type="button" class="prompt-pill" data-p="Las que deben más de 400 pesos">💵 Cobro +$400</button>
+        </div>
+        <textarea class="cami-textarea" id="camiInput" placeholder="Ej. Las del Centro y las que deben más de $400…">Las del Centro y Jardín con cobro pendiente</textarea>
+        <div style="display:grid;grid-template-columns:auto 1fr;gap:9px;align-items:end">
+          <div class="bubble-wrap"><div class="bubble-ped blue"></div><button type="button" class="bubble-btn blue" id="micBtn" style="padding:0 16px">🎙 Voz</button></div>
+          <div class="bubble-wrap"><div class="bubble-ped mint"></div><button type="button" class="bubble-btn mint" id="applyCamiBtn">Aplicar con C.A.M.I. →</button></div>
+        </div>
+      `;
+      sheetScrim.classList.add('open');
+      bottomSheet.querySelectorAll('[data-p]').forEach(p => p.addEventListener('click', () => {
+        document.getElementById('camiInput').value = p.dataset.p;
+      }));
+      document.getElementById('micBtn').addEventListener('click', () => showToast('Escuchando instrucción de voz…'));
+      document.getElementById('applyCamiBtn').addEventListener('click', () => {
+        selectedOrders = new Set([412, 411, 398]);
+        sheetScrim.classList.remove('open');
+        render();
+        showToast('C.A.M.I. seleccionó 3 pedidos de Centro y Jardín');
+      });
+    };
+
+    const openSelectionSheet = () => {
+      const s = getSummary();
+      bottomSheet.innerHTML = `
+        <div class="sheet-handle"></div>
+        <h3 class="sheet-title">Tu selección (${s.totalStops} paradas)</h3>
+        <p class="sheet-sub">Por cobrar estimado: ${money(s.expected)} · Toca × para quitar</p>
+        <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:14px">
+          ${s.selO.map(o => `<div class="prev-stop-row"><div class="prev-num">#${o.id}</div><div style="flex:1;min-width:0"><strong style="font-size:13px">${o.client}</strong><div style="font-size:11px;color:var(--ink-sec)">${o.due ? money(o.due) : 'Pagado'} · ${o.bagsConfirmed ? (o.bags + ' bolsa(s)') : 'Falta bolsa'}</div></div></div>`).join('')}
+          ${s.selT.map(t => `<div class="prev-stop-row"><div class="prev-num">T</div><div style="flex:1;min-width:0"><strong style="font-size:13px">${t.client}</strong><div style="font-size:11px;color:var(--ink-sec)">${t.name} · ${t.week}</div></div></div>`).join('')}
+        </div>
+      `;
+      sheetScrim.classList.add('open');
+    };
+
+    const setPreview = (on) => {
+      previewMode = on;
+      appScreen.classList.toggle('preview-mode', on);
+      render();
+    };
+
+    document.getElementById('tabOrders').addEventListener('click', () => { showTandas = false; segTrack.classList.remove('tandas'); document.getElementById('tabOrders').classList.add('active'); document.getElementById('tabTandas').classList.remove('active'); render(); });
+    document.getElementById('tabTandas').addEventListener('click', () => { showTandas = true; segTrack.classList.add('tandas'); document.getElementById('tabTandas').classList.add('active'); document.getElementById('tabOrders').classList.remove('active'); render(); });
+    document.getElementById('searchInput').addEventListener('input', e => { searchQuery = e.target.value; render(); });
+    document.getElementById('filterStrip').querySelectorAll('.filter-pill').forEach(p => p.addEventListener('click', () => {
+      activeFilter = p.dataset.filter;
+      document.getElementById('filterStrip').querySelectorAll('.filter-pill').forEach(x => x.classList.toggle('active', x === p));
+      render();
+    }));
+    document.getElementById('selectLocatedBtn').addEventListener('click', () => { orders.forEach(o => { if (o.hasGps) selectedOrders.add(o.id); }); render(); showToast('Pedidos con ubicación agregados'); });
+    document.getElementById('clearSelBtn').addEventListener('click', () => { selectedOrders.clear(); selectedTandas.clear(); render(); showToast('Selección limpiada'); });
+    document.getElementById('openCamiBtn').addEventListener('click', openCamiSheet);
+    document.getElementById('openSelectionSheetBtn').addEventListener('click', openSelectionSheet);
+    document.getElementById('previewToggleBtn').addEventListener('click', () => setPreview(!previewMode));
+    document.getElementById('backBtn').addEventListener('click', () => { if (previewMode) setPreview(false); else showToast('Regresando a Lista de Rutas'); });
+    document.getElementById('roadsToggleBtn').addEventListener('click', e => {
+      useRoads = !useRoads;
+      e.target.classList.toggle('on', useRoads);
+      e.target.textContent = useRoads ? '🛣 Calles reales: ON' : '🛣 Optimización rápida';
+    });
+    document.getElementById('createRouteBtn').addEventListener('click', () => {
+      const s = getSummary();
+      if (s.missingBags > 0) {
+        const firstMissing = s.selO.find(o => !o.bagsConfirmed);
+        openBagsSheet(firstMissing.id);
+        return;
+      }
+      showToast(`Ruta «${document.getElementById('routeNameInput').value || 'Nueva ruta'}» lista con ${s.totalStops} paradas`);
+    });
+    sheetScrim.addEventListener('click', e => { if (e.target === sheetScrim) sheetScrim.classList.remove('open'); });
+
+    // Studio Controls
+    document.getElementById('sizePixel').addEventListener('click', e => { phoneFrame.classList.remove('compact'); e.target.classList.add('active'); document.getElementById('sizeCompact').classList.remove('active'); });
+    document.getElementById('sizeCompact').addEventListener('click', e => { phoneFrame.classList.add('compact'); e.target.classList.add('active'); document.getElementById('sizePixel').classList.remove('active'); });
+    document.getElementById('themeLight').addEventListener('click', e => { appScreen.classList.remove('theme-dark'); document.body.classList.remove('studio-dark'); e.target.classList.add('active'); document.getElementById('themeDark').classList.remove('active'); });
+    document.getElementById('themeDark').addEventListener('click', e => { appScreen.classList.add('theme-dark'); document.body.classList.add('studio-dark'); e.target.classList.add('active'); document.getElementById('themeLight').classList.remove('active'); });
+    document.getElementById('demoPreviewBtn').addEventListener('click', () => { sheetScrim.classList.remove('open'); setPreview(true); });
+    document.getElementById('demoCamiBtn').addEventListener('click', () => { setPreview(false); openCamiSheet(); });
+    document.getElementById('demoBagsBtn').addEventListener('click', () => { setPreview(false); openBagsSheet(411); });
+
+    render();
+
+    const hash = window.location.hash.replace('#', '');
+    if (hash === 'xray') { openXrayIds.add(412); render(); }
+    else if (hash === 'preview') { setPreview(true); }
+    else if (hash === 'cami') { openCamiSheet(); }
+    else if (hash === 'dark') { document.getElementById('themeDark').click(); openXrayIds.add(412); render(); }
+  </script>
+</body>
+</html>
