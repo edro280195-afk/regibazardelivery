@@ -47,15 +47,15 @@ class DeliveryWidget : GlanceAppWidget() {
 }
 
 // ── Colores hard-coded para Glance (no soporta MaterialTheme) ──
-private val ColorInk         = ColorProvider(Color(0xFF12110F))
-private val ColorAccent      = ColorProvider(Color(0xFF8F3D56))
-private val ColorAction      = ColorProvider(Color(0xFF416F5A))
-private val ColorTextPrimary = ColorProvider(Color(0xFFF2EEE8))
-private val ColorTextMuted   = ColorProvider(Color(0xFF91877C))
-private val ColorTextSecond  = ColorProvider(Color(0xFFC9BFB4))
-private val ColorSurface     = ColorProvider(Color(0xFF191713))
-private val ColorAccentBg    = ColorProvider(Color(0xFF241A1D))
-private val ColorDivider     = ColorProvider(Color(0xFF2B2721))
+private val ColorInk         = ColorProvider(Color(0xFF3D3345))
+private val ColorAccent      = ColorProvider(Color(0xFF80608F))
+private val ColorAction      = ColorProvider(Color(0xFF4E785E))
+private val ColorTextPrimary = ColorProvider(Color(0xFFFFFAFE))
+private val ColorTextMuted   = ColorProvider(Color(0xFFB5A8BE))
+private val ColorTextSecond  = ColorProvider(Color(0xFFD8CDDF))
+private val ColorSurface     = ColorProvider(Color(0xFF362F3D))
+private val ColorAccentBg    = ColorProvider(Color(0xFF51415E))
+private val ColorDivider     = ColorProvider(Color(0xFF574D60))
 
 @Composable
 private fun WidgetContent(

@@ -138,7 +138,7 @@ fun DirectPackageLabelPrintCard(
                 shape = RoundedCornerShape(14.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = palette.accent,
-                    contentColor = Color(0xFFF8FAFF),
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
                     disabledContainerColor = palette.accentSoft,
                     disabledContentColor = palette.textSecondary
                 )
@@ -146,7 +146,7 @@ fun DirectPackageLabelPrintCard(
                 if (isPrinting) {
                     CircularProgressIndicator(
                         modifier = Modifier.height(20.dp),
-                        color = Color(0xFFF8FAFF),
+                        color = MaterialTheme.colorScheme.onPrimary,
                         strokeWidth = 2.dp
                     )
                     Spacer(Modifier.width(8.dp))

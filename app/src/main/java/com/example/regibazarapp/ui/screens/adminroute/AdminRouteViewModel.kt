@@ -433,6 +433,112 @@ class AdminRouteViewModel(application: Application) : AndroidViewModel(applicati
         }
     }
 
+    /** Guarda un reordenamiento completo en lote con una sola llamada al servidor. */
+    fun saveBatchReorder(
+        orderedDeliveryIds: List<Int>,
+        onSuccess: () -> Unit = {}
+    ) {
+        val route = _uiState.value.route ?: return
+        if (_uiState.value.isWorking || orderedDeliveryIds.isEmpty()) return
+
+        val byId = route.deliveries.associateBy { it.deliveryId }
+        val reordered = orderedDeliveryIds.mapIndexedNotNull { index, id ->
+            byId[id]?.copy(sortOrder = index + 1)
+        }
+        if (reordered.size != route.deliveries.size) return
+
+        _uiState.update {
+            it.copy(
+                route = route.copy(deliveries = reordered, expenses = route.expenses.orEmpty()),
+                isWorking = true,
+                error = null,
+                message = null
+            )
+        }
+
+        viewModelScope.launch {
+            when (val result = repository.reorderRoute(route.id, orderedDeliveryIds)) {
+                is RepositoryResult.Success -> {
+                    SyncManager.triggerRefresh()
+                    _uiState.update {
+                        it.copy(
+                            isWorking = false,
+                            message = "Orden de ${reordered.size} paradas guardado"
+                        )
+                    }
+                    onSuccess()
+                }
+                is RepositoryResult.Error -> {
+                    _uiState.update {
+                        it.copy(
+                            isWorking = false,
+                            route = route,
+                            error = result.message
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    /** Edita la nota operativa de una entrega para que la vea el repartidor en vivo. */
+    fun updateDeliveryNotes(deliveryId: Int, rawNotes: String) {
+        val route = _uiState.value.route ?: return
+        val normalized = rawNotes.trim().takeIf { it.isNotEmpty() }
+
+        viewModelScope.launch {
+            _uiState.update { it.copy(isWorking = true, error = null, message = null) }
+            when (val result = repository.updateDeliveryNotes(route.id, deliveryId, normalized)) {
+                is RepositoryResult.Success -> {
+                    SyncManager.triggerRefresh()
+                    _uiState.update { current ->
+                        val updatedDeliveries = current.route?.deliveries.orEmpty().map { d ->
+                            if (d.deliveryId == deliveryId) d.copy(notes = normalized) else d
+                        }
+                        current.copy(
+                            isWorking = false,
+                            route = current.route?.copy(deliveries = updatedDeliveries),
+                            message = if (normalized == null) "Nota eliminada" else "Nota actualizada para el reparto"
+                        )
+                    }
+                }
+                is RepositoryResult.Error -> {
+                    _uiState.update {
+                        it.copy(isWorking = false, error = result.message)
+                    }
+                }
+            }
+        }
+    }
+
+    /** Renombra la ruta inline desde el menú del detalle. */
+    fun renameRoute(newName: String) {
+        val route = _uiState.value.route ?: return
+        val trimmed = newName.trim()
+        if (trimmed.isEmpty()) return
+
+        viewModelScope.launch {
+            _uiState.update { it.copy(isWorking = true, error = null, message = null) }
+            when (val result = repository.renameRoute(route.id, trimmed)) {
+                is RepositoryResult.Success -> {
+                    SyncManager.triggerRefresh()
+                    _uiState.update { current ->
+                        current.copy(
+                            isWorking = false,
+                            route = current.route?.copy(name = result.value.name),
+                            message = "Ruta renombrada a «${result.value.name}»"
+                        )
+                    }
+                }
+                is RepositoryResult.Error -> {
+                    _uiState.update {
+                        it.copy(isWorking = false, error = result.message)
+                    }
+                }
+            }
+        }
+    }
+
     fun removeDelivery(delivery: RouteDeliveryDto) {
         val id = routeId ?: return
         viewModelScope.launch {

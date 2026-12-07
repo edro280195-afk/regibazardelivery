@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fcf6bd">
+  <title>Regi Bazar · Acceso Admin</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --baby-pink: #ff99c8ff;
+      --lemon-chiffon: #fcf6bdff;
+      --frosted-mint: #d0f4deff;
+      --icy-blue: #a9def9ff;
+      --mauve: #e4c1f9ff;
+      --ink: #3d3345;
+      --ink-soft: #695c70;
+      --white: #fffdf7;
+      --font: "Poppins", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { min-height: 100%; background: var(--lemon-chiffon); }
+    body {
+      display: grid;
+      min-height: 100svh;
+      margin: 0;
+      padding: 16px 12px;
+      place-items: center;
+      overflow-x: hidden;
+      color: var(--ink);
+      font-family: var(--font);
+      -webkit-font-smoothing: antialiased;
+      background:
+        radial-gradient(ellipse at 8% 12%, rgba(208, 244, 222, .88), transparent 31rem),
+        radial-gradient(ellipse at 95% 80%, rgba(169, 222, 249, .76), transparent 30rem),
+        var(--lemon-chiffon);
+    }
+
+    .login-page {
+      display: grid;
+      width: min(100%, 430px);
+      min-height: clamp(560px, calc(100svh - 32px), 840px);
+      padding: 9px;
+      border: 1px solid rgba(255, 255, 255, .8);
+      border-radius: 54px;
+      background: linear-gradient(145deg, #f9f8fa 0%, #bcb5c2 28%, #eeeaf0 57%, #a9a2af 100%);
+      box-shadow:
+        0 12px 0 #928a98,
+        0 28px 50px rgba(67, 55, 74, .2),
+        inset 0 2px 0 rgba(255,255,255,.95);
+    }
+    .phone-screen {
+      position: relative;
+      display: grid;
+      min-height: 540px;
+      padding: max(44px, calc(22px + env(safe-area-inset-top))) 20px max(24px, env(safe-area-inset-bottom));
+      place-items: center;
+      overflow-x: hidden;
+      overflow-y: auto;
+      overscroll-behavior-y: contain;
+      border: 2px solid rgba(255,255,255,.85);
+      border-radius: 46px;
+      background:
+        radial-gradient(ellipse at 7% 10%, rgba(208, 244, 222, .82), transparent 22rem),
+        radial-gradient(ellipse at 97% 88%, rgba(169, 222, 249, .72), transparent 23rem),
+        var(--lemon-chiffon);
+      scrollbar-width: none;
+    }
+    .phone-screen::-webkit-scrollbar { display: none; }
+    .device-notch {
+      position: absolute;
+      z-index: 2;
+      top: 12px;
+      left: 50%;
+      width: 88px;
+      height: 20px;
+      transform: translateX(-50%);
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 999px;
+      background: linear-gradient(180deg, #302a34, #514a56);
+      box-shadow: inset 0 1px 2px rgba(0,0,0,.35), 0 1px 2px rgba(60,48,68,.18);
+    }
+    .login-content { width: min(100%, 410px); }
+    .brand {
+      display: grid;
+      justify-items: center;
+      margin-bottom: 22px;
+      text-align: center;
+    }
+    .brand-logo {
+      display: block;
+      width: min(100%, 360px);
+      height: auto;
+      margin: 0 auto;
+    }
+    .login-card {
+      padding: 23px 21px 22px;
+      border: 1px solid rgba(143, 111, 153, .16);
+      border-radius: 30px;
+      background: rgba(255, 253, 247, .82);
+      box-shadow:
+        0 7px 0 rgba(125, 96, 139, .14),
+        0 18px 38px rgba(69, 54, 81, .13),
+        inset 0 2px 0 rgba(255,255,255,.96);
+      backdrop-filter: blur(8px);
+    }
+    .form { display: grid; gap: 17px; }
+    .field { display: grid; gap: 7px; }
+    .field label {
+      padding-left: 4px;
+      color: #514459;
+      font-size: 13px;
+      font-weight: 780;
+      letter-spacing: -.01em;
+    }
+    .input-shell {
+      padding: 4px;
+      border: 2px solid rgba(255,255,255,.94);
+      border-radius: 22px;
+      box-shadow: 0 5px 0 rgba(86, 69, 101, .15), inset 0 1px 0 rgba(255,255,255,.95);
+      transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease;
+    }
+    .input-shell.email {
+      background: linear-gradient(135deg, rgba(255,153,200,.8), rgba(228,193,249,.78));
+    }
+    .input-shell.password {
+      background: linear-gradient(135deg, rgba(169,222,249,.9), rgba(208,244,222,.88));
+    }
+    .input-shell:focus-within {
+      transform: translateY(-2px);
+      border-color: #fff;
+      box-shadow: 0 7px 0 rgba(86, 69, 101, .12), 0 0 0 4px rgba(142, 110, 162, .18), inset 0 1px 0 #fff;
+    }
+    .input-shell input {
+      display: block;
+      width: 100%;
+      min-height: 57px;
+      padding: 0 17px;
+      border: 1px solid rgba(255,255,255,.8);
+      border-radius: 17px;
+      background: rgba(255, 253, 250, .93);
+      color: var(--ink);
+      font: inherit;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: .005em;
+      box-shadow: inset 0 2px 5px rgba(73, 56, 87, .06);
+      transition: background .16s ease;
+    }
+    .input-shell input::placeholder { color: #877a8d; font-weight: 500; opacity: .92; }
+    .input-shell input:focus { background: #fffefa; outline: none; }
+    .input-shell input:-webkit-autofill {
+      -webkit-box-shadow: 0 0 0 100px #fffefa inset, inset 0 2px 5px rgba(73, 56, 87, .06);
+      -webkit-text-fill-color: var(--ink);
+    }
+
+    .submit-button {
+      min-height: 60px;
+      margin-top: 5px;
+      border: 2px solid rgba(255,255,255,.9);
+      border-radius: 21px;
+      background: linear-gradient(150deg, #c9f1d8, var(--frosted-mint) 58%, #b9e8d1);
+      box-shadow:
+        0 6px 0 #91c7a8,
+        0 12px 18px rgba(74, 116, 91, .18),
+        inset 0 2px 0 rgba(255,255,255,.92);
+      color: #314b3c;
+      font: inherit;
+      font-size: 16px;
+      font-weight: 850;
+      letter-spacing: -.01em;
+      cursor: pointer;
+      transition: transform .14s ease, box-shadow .14s ease, filter .14s ease;
+    }
+    .submit-button:hover { filter: saturate(1.08); transform: translateY(-1px); }
+    .submit-button:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #91c7a8, 0 5px 9px rgba(74, 116, 91, .14), inset 0 2px 0 rgba(255,255,255,.7);
+    }
+    .submit-button:focus-visible, .input-shell input:focus-visible {
+      outline: 3px solid #80628f;
+      outline-offset: 3px;
+    }
+
+    @media (max-width: 360px) {
+      .login-page { border-radius: 48px; }
+      .phone-screen { padding-right: 14px; padding-left: 14px; border-radius: 40px; }
+      .brand-logo { width: min(100%, 320px); }
+      .login-card { padding: 20px 16px; }
+    }
+    @media (max-height: 650px) {
+      .phone-screen { place-items: start center; }
+      .brand { margin-bottom: 15px; }
+      .brand-logo { width: min(100%, 320px); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="login-page" aria-label="Vista previa del acceso en teléfono">
+    <div class="phone-screen">
+      <div class="device-notch" aria-hidden="true"></div>
+      <div class="login-content">
+      <header class="brand">
+        <img class="brand-logo" src="assets/regibazar-logo-lockup-transparent.png" alt="Regi Bazar">
+      </header>
+
+      <section class="login-card" aria-label="Inicio de sesión de administración">
+        <form class="form" id="loginForm">
+          <div class="field">
+            <label for="email">Correo</label>
+            <div class="input-shell email">
+              <input id="email" name="email" type="email" autocomplete="username" inputmode="email" placeholder="Tu correo electrónico" required>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="password">Contraseña</label>
+            <div class="input-shell password">
+              <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Tu contraseña" required>
+            </div>
+          </div>
+
+          <button class="submit-button" id="submitButton" type="submit">Entrar</button>
+        </form>
+      </section>
+      </div>
+    </div>
+  </main>
+  <script>
+    const loginForm = document.getElementById('loginForm');
+    const submitButton = document.getElementById('submitButton');
+
+    loginForm.addEventListener('submit', event => {
+      event.preventDefault();
+      if (!loginForm.reportValidity()) return;
+
+      submitButton.disabled = true;
+      submitButton.textContent = 'Entrando…';
+      window.setTimeout(() => {
+        submitButton.disabled = false;
+        submitButton.textContent = 'Entrar';
+      }, 650);
+    });
+  </script>
+</body>
+</html>

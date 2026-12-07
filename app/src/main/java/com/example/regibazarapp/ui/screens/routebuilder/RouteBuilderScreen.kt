@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
@@ -82,6 +83,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -121,6 +123,8 @@ import com.google.maps.android.compose.Marker
 import com.google.maps.android.compose.MarkerState
 import com.google.maps.android.compose.Polyline
 import com.google.maps.android.compose.rememberCameraPositionState
+import java.time.LocalDate
+import java.time.ZoneOffset
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -135,6 +139,25 @@ fun RouteBuilderScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current
     val selectionSummary = remember(uiState) { routeBuilderSelectionSummary(uiState) }
+    var selectedOrderAgeFilterName by rememberSaveable {
+        mutableStateOf(OrderAgeFilter.ALL.name)
+    }
+    val selectedOrderAgeFilter = OrderAgeFilter.entries.firstOrNull {
+        it.name == selectedOrderAgeFilterName
+    } ?: OrderAgeFilter.ALL
+    val todayUtc = LocalDate.now(ZoneOffset.UTC)
+    val searchedOrders = remember(uiState.orders, uiState.searchQuery) {
+        filterRouteOrders(uiState.orders, uiState.searchQuery)
+    }
+    val filteredOrders = remember(searchedOrders, selectedOrderAgeFilter, todayUtc) {
+        filterOrdersByAge(searchedOrders, selectedOrderAgeFilter, todayUtc)
+    }
+    val orderAgeCounts = remember(searchedOrders, todayUtc) {
+        orderAgeFilterCounts(searchedOrders, todayUtc)
+    }
+    val ordersNeedingDateReview = remember(searchedOrders, todayUtc) {
+        searchedOrders.count { order -> orderNeedsDateReview(order, todayUtc) }
+    }
     var editingAddressFor by remember { mutableStateOf<OrderSummaryDto?>(null) }
     var editingTandaFor by remember { mutableStateOf<AvailableTandaDto?>(null) }
     var showCamiDialog by remember { mutableStateOf(false) }
@@ -323,9 +346,6 @@ fun RouteBuilderScreen(
                     )
                 }
                 else -> {
-                    val filteredOrders = remember(uiState.orders, uiState.searchQuery) {
-                        filterRouteOrders(uiState.orders, uiState.searchQuery)
-                    }
                     val filteredTandas = remember(uiState.tandas, uiState.searchQuery) {
                         filterAvailableTandas(uiState.tandas, uiState.searchQuery)
                     }
@@ -335,10 +355,25 @@ fun RouteBuilderScreen(
                         selectionSummary = selectionSummary,
                         filteredOrders = filteredOrders,
                         filteredTandas = filteredTandas,
+                        orderAgeFilter = selectedOrderAgeFilter,
+                        orderAgeCounts = orderAgeCounts,
+                        ordersNeedingDateReview = ordersNeedingDateReview,
+                        todayUtc = todayUtc,
                         palette = palette,
                         onSearch = viewModel::updateSearch,
                         onShowTandas = viewModel::showTandas,
-                        onSelectAll = viewModel::selectAllOrdersWithCoordinates,
+                        onSelectAll = {
+                            viewModel.addVisibleOrdersWithCoordinates(
+                                filteredOrders
+                                    .filter { order -> order.hasCoordinates }
+                                    .map { order -> order.id }
+                                    .toSet()
+                            )
+                        },
+                        canSelectVisible = filteredOrders.any { order -> order.hasCoordinates },
+                        onOrderAgeFilterChange = { filter ->
+                            selectedOrderAgeFilterName = filter.name
+                        },
                         onClear = viewModel::clearSelection,
                         onGeocode = viewModel::bulkGeocodeSelected,
                         onOpenCami = { showCamiDialog = true },
@@ -435,10 +470,16 @@ private fun RouteBuilderSelectionContent(
     selectionSummary: RouteBuilderSelectionSummary,
     filteredOrders: List<OrderSummaryDto>,
     filteredTandas: List<AvailableTandaDto>,
+    orderAgeFilter: OrderAgeFilter,
+    orderAgeCounts: Map<OrderAgeFilter, Int>,
+    ordersNeedingDateReview: Int,
+    todayUtc: LocalDate,
     palette: RegiBazar2026Palette,
     onSearch: (String) -> Unit,
     onShowTandas: (Boolean) -> Unit,
     onSelectAll: () -> Unit,
+    canSelectVisible: Boolean,
+    onOrderAgeFilterChange: (OrderAgeFilter) -> Unit,
     onClear: () -> Unit,
     onGeocode: () -> Unit,
     onOpenCami: () -> Unit,
@@ -475,8 +516,21 @@ private fun RouteBuilderSelectionContent(
                 onSearch = onSearch,
                 onShowTandas = onShowTandas,
                 onSelectAll = onSelectAll,
+                canSelectVisible = canSelectVisible,
                 onClear = onClear
             )
+        }
+
+        if (!uiState.showTandas) {
+            item(key = "order-age-filter") {
+                OrderAgeFilterControl(
+                    selectedFilter = orderAgeFilter,
+                    filterCounts = orderAgeCounts,
+                    ordersNeedingDateReview = ordersNeedingDateReview,
+                    palette = palette,
+                    onFilterSelected = onOrderAgeFilterChange
+                )
+            }
         }
 
         if (selectionSummary.missingCoordinates > 0) {
@@ -523,7 +577,7 @@ private fun RouteBuilderSelectionContent(
                 item(key = "empty-orders") {
                     EmptyCandidates(
                         title = "No hay pedidos con ese filtro",
-                        message = "Busca por clienta, teléfono, pedido o producto.",
+                        message = "Cambia el periodo o ajusta la búsqueda para encontrar pedidos.",
                         palette = palette
                     )
                 }
@@ -532,6 +586,7 @@ private fun RouteBuilderSelectionContent(
                     OrderCandidateRow(
                         order = order,
                         selected = order.id in uiState.selectedOrderIds,
+                        todayUtc = todayUtc,
                         palette = palette,
                         onToggle = { onToggleOrder(order.id) },
                         onEditAddress = { onEditOrderAddress(order) }
@@ -563,7 +618,9 @@ private fun BuilderSummaryPanel(
                     modifier = Modifier
                         .size(42.dp)
                         .background(
-                            Brush.linearGradient(listOf(palette.accent, Color(0xFF3E7BFF))),
+                            Brush.linearGradient(
+                                listOf(palette.accentSoft, palette.accentSoft.copy(alpha = 0.72f))
+                            ),
                             RoundedCornerShape(13.dp)
                         ),
                     contentAlignment = Alignment.Center
@@ -571,7 +628,7 @@ private fun BuilderSummaryPanel(
                     Icon(
                         Icons.Rounded.Route,
                         contentDescription = null,
-                        tint = Color(0xFFF8FAFF),
+                        tint = palette.textPrimary,
                         modifier = Modifier.size(23.dp)
                     )
                 }
@@ -679,6 +736,7 @@ private fun SummaryValue(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun BuilderModeAndSearch(
     uiState: RouteBuilderUiState,
@@ -686,6 +744,7 @@ private fun BuilderModeAndSearch(
     onSearch: (String) -> Unit,
     onShowTandas: (Boolean) -> Unit,
     onSelectAll: () -> Unit,
+    canSelectVisible: Boolean,
     onClear: () -> Unit
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -732,27 +791,113 @@ private fun BuilderModeAndSearch(
             )
         )
 
-        Row(
+        FlowRow(
             modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             if (!uiState.showTandas) {
                 TextButton(
                     onClick = onSelectAll,
+                    enabled = canSelectVisible,
                     colors = ButtonDefaults.textButtonColors(contentColor = palette.accent)
                 ) {
                     Icon(Icons.Rounded.SelectAll, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("Todas con ubicación", fontWeight = FontWeight.Bold)
+                    Text("Agregar ubicadas", fontWeight = FontWeight.Bold)
                 }
             }
-            Spacer(Modifier.weight(1f))
             if (uiState.selectedCount > 0) {
                 TextButton(
                     onClick = onClear,
                     colors = ButtonDefaults.textButtonColors(contentColor = palette.textSecondary)
                 ) {
                     Text("Limpiar selección")
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun OrderAgeFilterControl(
+    selectedFilter: OrderAgeFilter,
+    filterCounts: Map<OrderAgeFilter, Int>,
+    ordersNeedingDateReview: Int,
+    palette: RegiBazar2026Palette,
+    onFilterSelected: (OrderAgeFilter) -> Unit
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+        Text(
+            "Antigüedad del pedido",
+            style = MaterialTheme.typography.labelMedium,
+            color = palette.textSecondary,
+            fontWeight = FontWeight.Bold
+        )
+
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(7.dp),
+            verticalArrangement = Arrangement.spacedBy(7.dp)
+        ) {
+            OrderAgeFilter.entries.forEach { filter ->
+                val isSelected = filter == selectedFilter
+                Surface(
+                    onClick = { onFilterSelected(filter) },
+                    shape = RoundedCornerShape(RegiBazar2026Tokens.TagRadius),
+                    color = if (isSelected) palette.infoSoft else palette.surface,
+                    contentColor = palette.textPrimary,
+                    border = BorderStroke(
+                        1.dp,
+                        if (isSelected) palette.info else palette.divider
+                    ),
+                    modifier = Modifier.heightIn(min = RegiBazar2026Tokens.TouchTarget)
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            filter.label,
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            text = (filterCounts[filter] ?: 0).toString(),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = if (isSelected) palette.info else palette.textSecondary,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
+            }
+        }
+
+        if (ordersNeedingDateReview > 0 && selectedFilter != OrderAgeFilter.ALL) {
+            Surface(
+                onClick = { onFilterSelected(OrderAgeFilter.ALL) },
+                shape = RoundedCornerShape(14.dp),
+                color = palette.warningSoft,
+                contentColor = palette.textPrimary,
+                border = BorderStroke(1.dp, palette.warning.copy(alpha = 0.28f))
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        Icons.Rounded.ErrorOutline,
+                        contentDescription = null,
+                        tint = palette.warning,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        "$ordersNeedingDateReview pedidos tienen fecha por revisar · Ver en Todos",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = palette.textPrimary
+                    )
                 }
             }
         }
@@ -905,6 +1050,7 @@ private fun SectionLabel(
 private fun OrderCandidateRow(
     order: OrderSummaryDto,
     selected: Boolean,
+    todayUtc: LocalDate,
     palette: RegiBazar2026Palette,
     onToggle: () -> Unit,
     onEditAddress: () -> Unit
@@ -947,6 +1093,16 @@ private fun OrderCandidateRow(
                         modifier = Modifier.weight(1f)
                     )
                 }
+                Text(
+                    orderCreationLabel(order, todayUtc),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = if (orderNeedsDateReview(order, todayUtc)) {
+                        palette.warning
+                    } else {
+                        palette.info
+                    },
+                    fontWeight = FontWeight.SemiBold
+                )
                 Spacer(Modifier.height(5.dp))
                 Text(
                     order.effectiveAddress ?: "Sin dirección capturada",
@@ -1108,7 +1264,7 @@ private fun SelectionDot(selected: Boolean, palette: RegiBazar2026Palette) {
             Icon(
                 Icons.Rounded.Check,
                 contentDescription = null,
-                tint = Color(0xFFF8FAFF),
+                tint = MaterialTheme.colorScheme.onPrimary,
                 modifier = Modifier.size(18.dp)
             )
         }
@@ -1440,12 +1596,12 @@ private fun PreviewStopRow(
             Box(
                 modifier = Modifier
                     .size(38.dp)
-                    .background(mainColor, CircleShape),
+                    .background(mainColor.copy(alpha = 0.18f), CircleShape),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     "${stop.sortOrder}",
-                    color = Color(0xFFF8FAFF),
+                    color = mainColor,
                     fontWeight = FontWeight.ExtraBold
                 )
             }
@@ -1566,7 +1722,7 @@ private fun BuilderBottomBar(
                     shape = RoundedCornerShape(RegiBazar2026Tokens.ControlRadius),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = palette.accent,
-                        contentColor = Color(0xFFF8FAFF),
+                        contentColor = MaterialTheme.colorScheme.onPrimary,
                         disabledContainerColor = palette.accentSoft,
                         disabledContentColor = palette.textSecondary
                     )
@@ -1574,7 +1730,7 @@ private fun BuilderBottomBar(
                     if (isSaving) {
                         CircularProgressIndicator(
                             modifier = Modifier.size(18.dp),
-                            color = Color(0xFFF8FAFF),
+                            color = MaterialTheme.colorScheme.onPrimary,
                             strokeWidth = 2.dp
                         )
                     } else {
@@ -1690,13 +1846,13 @@ private fun PackageRequirementsDialog(
                 enabled = allResolved && !isSaving,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = palette.accent,
-                    contentColor = Color(0xFFF8FAFF)
+                    contentColor = MaterialTheme.colorScheme.onPrimary
                 )
             ) {
                 if (isSaving) {
                     CircularProgressIndicator(
                         modifier = Modifier.size(18.dp),
-                        color = Color(0xFFF8FAFF),
+                        color = MaterialTheme.colorScheme.onPrimary,
                         strokeWidth = 2.dp
                     )
                 } else {
@@ -1767,7 +1923,7 @@ private fun AddressCaptureDialog(
                 enabled = address.isNotBlank() && !isSaving,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = palette.accent,
-                    contentColor = Color(0xFFF8FAFF)
+                    contentColor = MaterialTheme.colorScheme.onPrimary
                 )
             ) {
                 Text(if (isSaving) "Ubicando" else "Guardar y ubicar")
@@ -1836,7 +1992,7 @@ private fun CamiSelectionDialog(
                 enabled = command.isNotBlank() && !isProcessing,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = palette.accent,
-                    contentColor = Color(0xFFF8FAFF)
+                    contentColor = MaterialTheme.colorScheme.onPrimary
                 )
             ) {
                 Text(if (isProcessing) "Analizando" else "Aplicar selección")

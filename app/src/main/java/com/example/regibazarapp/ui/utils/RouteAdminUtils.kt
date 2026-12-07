@@ -54,10 +54,12 @@ fun filterRoutes(routes: List<RouteListDto>, query: String, status: String?): Li
             && (
                 normalized.isBlank()
                     || route.id.toString() == normalized.removePrefix("#")
+                    || route.displayName.lowercase().contains(normalized)
                     || route.deliveries.any { delivery ->
                         delivery.clientName.lowercase().contains(normalized)
                             || delivery.clientPhone.orEmpty().contains(normalized)
-                            || delivery.clientAddress.orEmpty().lowercase().contains(normalized)
+                            || delivery.displayAddress.orEmpty().lowercase().contains(normalized)
+                            || delivery.items.orEmpty().any { it.productName.lowercase().contains(normalized) }
                     }
                 )
     }

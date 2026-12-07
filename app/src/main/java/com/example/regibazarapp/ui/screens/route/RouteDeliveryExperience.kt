@@ -322,10 +322,10 @@ fun RouteDeliveryExperience(
                         .padding(horizontal = 16.dp)
                         .padding(bottom = 350.dp),
                     containerColor = palette.error,
-                    contentColor = Color(0xFFF8FAFF),
+                    contentColor = MaterialTheme.colorScheme.onError,
                     dismissAction = {
                         TextButton(onClick = onClearError) {
-                            Text("Cerrar", color = Color(0xFFF8FAFF))
+                            Text("Cerrar", color = MaterialTheme.colorScheme.onError)
                         }
                     }
                 ) {
@@ -636,7 +636,7 @@ private fun StartRoutePanel(
             shape = RoundedCornerShape(16.dp),
             colors = ButtonDefaults.buttonColors(
                 containerColor = palette.accent,
-                contentColor = Color(0xFFF8FAFF)
+                contentColor = MaterialTheme.colorScheme.onPrimary
             )
         ) {
             Icon(Icons.Rounded.PlayArrow, contentDescription = null)

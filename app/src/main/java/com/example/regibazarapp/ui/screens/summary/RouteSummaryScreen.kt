@@ -751,7 +751,7 @@ private fun SummaryBottomBar(
                 shape = RoundedCornerShape(RegiBazar2026Tokens.ControlRadius),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = palette.accent,
-                    contentColor = Color(0xFFF8FAFF)
+                    contentColor = MaterialTheme.colorScheme.onPrimary
                 )
             ) {
                 Text("Finalizar jornada", fontWeight = FontWeight.ExtraBold)

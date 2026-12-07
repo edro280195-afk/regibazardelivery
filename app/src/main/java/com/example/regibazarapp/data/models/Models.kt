@@ -67,7 +67,13 @@ data class RouteDeliveryDto(
     @SerializedName("clientId") val clientId: Int? = null,
     @SerializedName("activeTandas") val activeTandas: List<ActiveTandaInfoDto>? = null,
     @SerializedName("deliveredWithoutPayment") val deliveredWithoutPayment: Boolean = false,
-    @SerializedName("unpaidReason") val unpaidReason: String? = null
+    @SerializedName("unpaidReason") val unpaidReason: String? = null,
+    @SerializedName("scheduledDeliveryDate") val scheduledDeliveryDate: String? = null,
+    @SerializedName("deliveryTime") val deliveryTime: String? = null,
+    @SerializedName("consolidationId") val consolidationId: Int? = null,
+    @SerializedName("consolidationOwnerName") val consolidationOwnerName: String? = null,
+    @SerializedName("consolidationPrimaryClientName") val consolidationPrimaryClientName: String? = null,
+    @SerializedName("isConsolidationPrimaryOrder") val isConsolidationPrimaryOrder: Boolean = false
 ) {
     val displayAddress: String?
         get() = alternativeAddress?.takeIf { it.isNotBlank() }
@@ -256,6 +262,14 @@ data class CompleteInventoryCountDto(
     @SerializedName("note") val note: String?
 )
 
+// ── Pulso operativo de Rutas (Admin) ──
+data class RoutesOverviewDto(
+    @SerializedName("readyOrdersCount") val readyOrdersCount: Int = 0,
+    @SerializedName("readyOrdersWithoutCoords") val readyOrdersWithoutCoords: Int = 0,
+    @SerializedName("readyTandasCount") val readyTandasCount: Int = 0,
+    @SerializedName("unsettledCompletedRoutesCount") val unsettledCompletedRoutesCount: Int = 0
+)
+
 // ── Lista de Rutas (Admin) ──
 data class RouteListDto(
     @SerializedName("id") val id: Int,
@@ -268,7 +282,20 @@ data class RouteListDto(
     @SerializedName("expenses") val expenses: List<DriverExpenseDto>? = emptyList(),
     @SerializedName("initialCash") val initialCash: Double? = null,
     @SerializedName("initialExchangeRate") val initialExchangeRate: Double? = null,
-    @SerializedName("dailyExchangeRate") val dailyExchangeRate: Double? = null
+    @SerializedName("dailyExchangeRate") val dailyExchangeRate: Double? = null,
+    @SerializedName("name") val name: String? = null,
+    @SerializedName("completedAt") val completedAt: String? = null,
+    @SerializedName("settledAt") val settledAt: String? = null,
+    @SerializedName("settlementDifference") val settlementDifference: Double? = null,
+    @SerializedName("settlementStatus") val settlementStatus: String? = null,
+    @SerializedName("lastLocationUpdate") val lastLocationUpdate: String? = null,
+    @SerializedName("collectedTotal") val collectedTotal: Double? = null,
+    @SerializedName("cashCollected") val cashCollected: Double? = null,
+    @SerializedName("transferCollected") val transferCollected: Double? = null,
+    @SerializedName("expensesTotal") val expensesTotal: Double? = null,
+    @SerializedName("totalPackages") val totalPackages: Int? = null,
+    @SerializedName("chatMessagesCount") val chatMessagesCount: Int? = null,
+    @SerializedName("unpaidDeliveredCount") val unpaidDeliveredCount: Int? = null
 ) {
     val safeExpenses: List<DriverExpenseDto> get() = expenses.orEmpty()
     val deliveredCount: Int get() = deliveries.count { it.status == "Delivered" }
@@ -276,6 +303,40 @@ data class RouteListDto(
     val pendingCount: Int get() = deliveries.count { it.status == "Pending" || it.status == "InTransit" }
     val totalCount: Int get() = deliveries.size
     val totalAmount: Double get() = deliveries.sumOf { it.total }
+    val displayName: String get() = name?.takeIf { it.isNotBlank() } ?: "Ruta #$id"
+    val resolvedInitialCash: Double get() = initialCash ?: 0.0
+    val resolvedExpensesTotal: Double get() = expensesTotal ?: safeExpenses.sumOf { it.amount }
+    val resolvedCashCollected: Double
+        get() = cashCollected ?: deliveries
+            .flatMap { it.payments.orEmpty() }
+            .filter { it.method.contains("efectivo", ignoreCase = true) }
+            .sumOf { it.amount }
+    val resolvedTransferCollected: Double
+        get() = transferCollected ?: deliveries
+            .flatMap { it.payments.orEmpty() }
+            .filterNot { it.method.contains("efectivo", ignoreCase = true) }
+            .sumOf { it.amount }
+    val resolvedCollectedTotal: Double
+        get() = collectedTotal
+            ?: (resolvedCashCollected + resolvedTransferCollected).takeIf { it > 0.0 }
+            ?: deliveries.sumOf { it.amountPaid.coerceAtLeast(0.0) }
+    val resolvedTotalPackages: Int
+        get() = totalPackages ?: deliveries.sumOf { it.packages?.size ?: 0 }
+    val resolvedUnpaidDeliveredCount: Int
+        get() = unpaidDeliveredCount ?: deliveries.count {
+            !it.isTandaDelivery && it.status.equals("Delivered", ignoreCase = true) && it.balanceDue > 0.01
+        }
+    val resolvedChatCount: Int get() = chatMessagesCount ?: 0
+    val resolvedSettlementStatus: String
+        get() = settlementStatus?.takeIf { it.isNotBlank() }
+            ?: if (settledAt != null) "Cuadrado" else "Pendiente"
+    val isSettled: Boolean
+        get() = settledAt != null ||
+            resolvedSettlementStatus.equals("Cuadrado", ignoreCase = true) ||
+            resolvedSettlementStatus.equals("Sobrante", ignoreCase = true) ||
+            resolvedSettlementStatus.equals("Faltante", ignoreCase = true)
+    val expectedCashInHand: Double
+        get() = (resolvedInitialCash + resolvedCashCollected - resolvedExpensesTotal).coerceAtLeast(0.0)
 }
 
 data class DriverExpenseDto(

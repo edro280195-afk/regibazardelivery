@@ -1,12 +1,31 @@
 # Sistema visual Regi Bazar 2026
 
+## Dirección visual aprobada — 7 de diciembre de 2026
+
+Esta dirección visual fue aprobada para el rediseño de Regi Bazar y prevalece sobre las decisiones
+de color o estilo anteriores que sigan apareciendo en este documento.
+
+- Fundamentos de composición y componentes: Material Design 3.
+- Personalidad: Cute Tactile 3D + Soft Neumorphism, con botones de acabado burbuja, relieves suaves
+  y tarjetas bento sólo donde ayuden a encontrar acciones o información.
+- Paleta aprobada: --baby-pink #ff99c8ff, --lemon-chiffon #fcf6bdff, --frosted-mint #d0f4deff,
+  --icy-blue #a9def9ff y --mauve #e4c1f9ff.
+- Las microanimaciones táctiles del prototipo están aprobadas. Mantenerlas breves, claras y
+  respetar prefers-reduced-motion.
+- Los mockups interactivos se presentan dentro de un marco de teléfono, priorizando anchos de
+  320–430 px. El marco y la muesca son sólo presentación del mockup; no forman parte de la app.
+- El acceso contiene solamente logotipo, correo, contraseña y botón «Entrar». Es un acceso de
+  administrador, sin selector de rol ni elementos auxiliares.
+- El lockup transparente `mockups/assets/regibazar-logo-lockup-transparent.png` integra el icono de
+  casa + ruta y el wordmark Regi Bazar; está integrado en el mockup y en el recurso de login Android.
+- El símbolo independiente `mockups/assets/regibazar-app-icon.png` alimenta los iconos launcher.
+
 ## Estado de migración
 
-Esta guía es la fuente de verdad para el rediseño 2026. La migración se hará vista por vista para
-evitar una mezcla accidental de componentes nuevos y anteriores. Las vistas migradas son
-`LoginScreen`, `RoutesListScreen`, `AdminRouteScreen`, `RouteBuilderScreen`, `RouteScreen`,
-`ChatScreen` y `RouteSummaryScreen`. Los tokens reutilizables están en
-`ui/theme/RegiBazar2026.kt`.
+Esta guía es la fuente de verdad para el rediseño 2026. La paleta y sus tokens están implementados
+en `ui/theme/RegiBazar2026.kt` y ya se usan en Login, Rutas, Armar ruta, Administración de ruta,
+Reparto, Reordenamiento, Chat, Inventario y Resumen. Cada pantalla sigue en revisión para retirar
+acentos heredados y mejorar su jerarquía sin cambiar las tareas que ya resuelve.
 
 ## Escena de uso
 
@@ -17,29 +36,24 @@ jerarquía para trabajo nocturno, pero el tema claro es la referencia principal.
 
 ## Personalidad
 
-Directa, cálida y operativa. El azul comunica acción y navegación; el naranja se reserva para
-dinero; verde, ámbar y rojo comunican estado. La decoración nunca compite con la información de
-entregas.
+Tierna, juguetona, clara y fácil de usar con una mano. Material Design 3 da estructura y
+accesibilidad; Cute Tactile 3D y Soft Neumorphism aportan superficies suaves, relieve y botones
+tipo burbuja. Las composiciones bento se usan con moderación para agrupar tareas, nunca para
+recargar las pantallas.
 
 ## Paleta
 
-| Token | Claro | Uso |
+| Token | Valor | Uso principal |
 |---|---:|---|
-| `background` | `#F1F4F9` | Fondo general |
-| `surface` | `#FCFDFF` | Tarjetas y controles elevados |
-| `surfaceMuted` | `#E4E9F1` | Controles segmentados y skeletons |
-| `textPrimary` | `#111827` | Títulos y datos principales |
-| `textSecondary` | `#6B7280` | Metadatos y ayuda |
-| `divider` | `#EAEEF4` | Separadores |
-| `accent` | `#0B5FFF` | Acción primaria, selección y navegación |
-| `accentPressed` | `#0A4FD6` | Estado presionado |
-| `money` | `#FF7A00` | Cobros e importes |
-| `success` | `#16A34A` | Entregas y rutas completadas |
-| `warning` | `#B7791F` | Pendientes y modo offline |
-| `error` | `#DC2626` | Fallas, cancelación y ubicación faltante |
+| --baby-pink | #ff99c8ff | Acentos cálidos y detalles de marca |
+| --lemon-chiffon | #fcf6bdff | Fondos cálidos y avisos suaves |
+| --frosted-mint | #d0f4deff | Acción principal y estados positivos |
+| --icy-blue | #a9def9ff | Navegación, selección e información |
+| --mauve | #e4c1f9ff | Superficies secundarias y acentos |
 
-Cada color semántico tiene una superficie suave. La variante oscura equivalente está definida en
-el mismo archivo de tokens. No se usan negro o blanco puros.
+La paleta define la identidad visual de la app. Mantener texto en tinta oscura para facilitar la
+lectura y comprobar contraste en cada combinación. No sustituir estos tonos por colores
+corporativos saturados.
 
 ## Tipografía
 
@@ -50,13 +64,11 @@ peso 800. La jerarquía se consigue con tamaño y peso, no con efectos.
 ## Espaciado y forma
 
 - Escala base: 4, 8, 10, 12, 14, 16, 20 y 24 dp.
-- Margen horizontal de pantalla: 16 dp; encabezado: 20 dp.
-- Objetivo táctil mínimo: 48 dp.
-- Radio de tarjeta: 18 dp.
-- Radio de control: 14 dp.
-- Radio de etiqueta: 9 dp; estados cortos pueden usar forma de píldora.
-- Elevación: 3 dp para controles y tarjetas; 1 dp al presionar.
-
+- Margen horizontal en móvil: 16–20 dp; objetivo táctil mínimo: 48 dp.
+- Tarjetas: radio base de 24 dp; formulario de acceso: 30 dp.
+- Controles: radio base de 20 dp; campos táctiles: borde exterior de 23 dp y campo interior de 17 dp.
+- Etiquetas compactas: radio de 14 dp.
+- Relieve: 4 dp en superficies, 6 dp en la acción principal, 2 dp al presionar y desplazamiento máximo de 4 dp.
 ## Componentes base
 
 ### Encabezado
@@ -67,23 +79,25 @@ secundaria para no saturar la lista.
 
 ### Control segmentado
 
-Dos opciones sobre superficie gris azulada, con indicador claro deslizante. Transición de 220 ms.
+Dos opciones sobre una superficie suave de la paleta aprobada, con indicador deslizante y transición
+breve de 220 ms.
 El texto seleccionado usa color primario de tinta, no solamente el color de acento.
 
 ### Banner operativo
 
-Resume el volumen real de la pestaña actual. Azul para trabajo pendiente y verde para completado.
+Resume el volumen real de la pestaña actual. Icy-blue comunica trabajo pendiente y frosted-mint,
+trabajo completado.
 Debe mostrar datos reales, nunca mensajes genéricos desconectados del estado.
 
 ### Login
 
-El login es una puerta de operación, no una landing de marca. Usa fondo claro con una acentuación
-azul suave, marca centrada y tarjeta principal con selector Reparto/Admin, correo, contraseña,
-error inline y acción primaria. La biometría aparece sólo cuando hay credenciales guardadas.
+El acceso es sólo para administración. La pantalla muestra únicamente el logotipo, el campo de
+correo, el campo de contraseña y el botón «Entrar». No lleva selector de rol, badges, enlaces,
+biometría ni tarjetas informativas. Los campos conservan etiquetas y objetivos táctiles amplios,
+con superficies pastel y relieve suave para que se entiendan y se sientan interactivos.
 
-No usa movimiento decorativo, gradientes animados ni texto espaciado artificialmente. El cambio de
-modo conserva los mismos campos porque ambos roles autentican con credenciales; la diferencia es de
-contexto y destino operativo.
+El mockup utiliza el lockup transparente `mockups/assets/regibazar-logo-lockup-transparent.png`.
+El símbolo independiente `mockups/assets/regibazar-app-icon.png` es la base del icono de la app.
 
 ### Tarjeta de ruta
 
@@ -114,10 +128,13 @@ hay paradas seleccionadas. La acción primaria es crear o guardar; preview es se
 para validar mapa, distancia, tiempo y cobro antes de confirmar. C.A.M.I. vive como acción compacta
 en el resumen superior para ayudar sin desplazar la selección manual.
 
-Cada candidato muestra selección, clienta, dirección, condición de cobro, producto y estado de
-ubicación. Pedidos y tandas comparten el mismo vocabulario visual, pero las tandas no suman cobro
-esperado. El naranja se usa sólo en importes por cobrar; azul para selección, transferencias y
-tandas; verde para ubicaciones listas o pagos cubiertos; ámbar para ubicaciones faltantes.
+Cada candidato muestra selección, clienta, dirección, fecha de creación, condición de cobro,
+producto y estado de ubicación. Los pedidos se filtran por todos, 0–15, 16–30 y más de 30 días;
+fechas ausentes o futuras se marcan para revisión. La selección de pedidos ubicados respeta búsqueda
+y periodo, y conserva las selecciones previas. Pedidos y tandas comparten el mismo vocabulario visual,
+pero las tandas no suman cobro esperado. Lemon-chiffon destaca importes; icy-blue identifica la
+selección y el trabajo reciente; frosted-mint comunica ubicaciones listas o pagos cubiertos; mauve
+señala información que requiere revisión.
 
 El preview adopta composición mapa + lista de orden propuesto. Si faltan coordenadas, el aviso
 explica que esas paradas quedan al final. Las paradas omitidas se muestran como alerta compacta,
@@ -131,8 +148,8 @@ muestra paradas procesadas, cobro acumulado y progreso real sin convertirse en u
 métricas.
 
 La jerarquía de la parada es fija: posición, clienta, dirección, condición de cobro, contexto,
-acciones de llegada, pago y confirmación. El naranja se reserva para dinero por cobrar; azul para
-navegación y transferencia; verde para pagos cubiertos y confirmaciones.
+acciones de llegada, pago y confirmación. Lemon-chiffon destaca dinero por cobrar; icy-blue se usa
+para navegación y transferencia; frosted-mint comunica pagos cubiertos y confirmaciones.
 
 La entrega requiere deslizar al menos 82% del control. El gesto evita activaciones accidentales,
 usa transición de 180–220 ms sin rebote y muestra estado ocupado mientras se envía o encola. Al
@@ -172,18 +189,26 @@ persistente. El texto compartido usa español directo y montos formateados para 
 - Vacío global: explica qué hacer y ofrece crear ruta.
 - Sin resultados: explica cómo cambiar búsqueda o pestaña.
 - Error: mensaje claro y acción de reintento.
-- Offline: aviso ámbar sin bloquear la información guardada.
+- Offline: aviso lemon-chiffon sin bloquear la información guardada.
 
 ## Movimiento y accesibilidad
 
-Las transiciones de estado duran entre 150 y 250 ms y no animan propiedades de layout de forma
-continua. No hay entradas escalonadas ni movimiento decorativo. Todos los iconos interactivos
-tienen descripción, el estado no depende sólo del color y los objetivos táctiles miden al menos
-48 dp.
+Las microanimaciones táctiles aprobadas dan respuesta al foco y a la presión del botón con
+transiciones cortas, sin retrasar la tarea. Conservar esa sensación en los mockups y en la futura
+implementación. Respetar prefers-reduced-motion, mantener etiquetas legibles, comunicar estados
+con texto además de color y usar objetivos táctiles de al menos 48 dp.
+
+## Presentación de mockups interactivos
+
+Presentar cada pantalla dentro de un marco de teléfono reconocible, con muesca y bordes visibles,
+para que se entienda su escala real. Diseñar primero para 320–430 px, respetar áreas seguras,
+evitar desbordamiento horizontal y considerar el espacio que ocupa el teclado. El marco es parte
+de la vista previa; dentro de la pantalla del teléfono sólo aparecen elementos que pertenecerían a
+la app.
 
 ## Navegación inferior
 
 El prototipo contempla Rutas, Mapa, Gastos, Historial y Perfil. No debe incorporarse hasta que
 existan destinos reales para las cinco opciones; una navegación con botones sin función rompe la
 confianza del usuario. Cuando se implementen esos módulos se usará fondo de superficie, indicador
-superior azul de 3 dp e icono con etiqueta.
+superior icy-blue de 3 dp, relieve sutil e icono con etiqueta.

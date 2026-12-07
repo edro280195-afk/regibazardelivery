@@ -83,6 +83,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.example.regibazarapp.data.models.RouteDeliveryDto
+import com.example.regibazarapp.ui.theme.BrandInk
 import com.example.regibazarapp.ui.theme.RegiBazar2026Palette
 import com.example.regibazarapp.ui.theme.RegiBazar2026Tokens
 import com.example.regibazarapp.ui.theme.regiBazar2026Palette
@@ -384,7 +385,7 @@ private fun ReorderTopBar(
             onClick = onOptimize,
             shape = RoundedCornerShape(14.dp),
             color = palette.accent,
-            contentColor = Color(0xFFF8FAFF),
+            contentColor = MaterialTheme.colorScheme.onPrimary,
             modifier = Modifier.height(44.dp)
         ) {
             Row(
@@ -668,7 +669,7 @@ private fun ReorderMapMarker(
         ) {
             Text(
                 number.toString(),
-                color = Color.White,
+                color = if (color.luminance() > 0.5f) BrandInk else Color.White,
                 fontWeight = FontWeight.ExtraBold,
                 fontSize = if (isSelected) 15.sp else 13.sp
             )
@@ -770,7 +771,7 @@ private fun ReorderBottomSheet(
                 shape = RoundedCornerShape(15.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = palette.accent,
-                    contentColor = Color(0xFFF8FAFF)
+                    contentColor = MaterialTheme.colorScheme.onPrimary
                 )
             ) {
                 Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.size(20.dp))
@@ -831,7 +832,7 @@ private fun ReorderStopRow(
                     position.toString(),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.ExtraBold,
-                    color = if (isSelected) Color.White else palette.accent
+                    color = if (isSelected) MaterialTheme.colorScheme.onPrimary else palette.accent
                 )
             }
             Spacer(Modifier.width(12.dp))
@@ -1069,7 +1070,7 @@ private fun OptimizePreviewModal(
                     Icon(
                         Icons.Rounded.AutoAwesome,
                         contentDescription = null,
-                        tint = Color.White,
+                        tint = MaterialTheme.colorScheme.onPrimary,
                         modifier = Modifier.size(32.dp)
                     )
                 }
@@ -1164,7 +1165,7 @@ private fun OptimizePreviewModal(
                         shape = RoundedCornerShape(14.dp),
                         colors = androidx.compose.material3.ButtonDefaults.buttonColors(
                             containerColor = palette.accent,
-                            contentColor = Color(0xFFF8FAFF)
+                            contentColor = MaterialTheme.colorScheme.onPrimary
                         )
                     ) {
                         Text("Aplicar ruta", fontWeight = FontWeight.ExtraBold)

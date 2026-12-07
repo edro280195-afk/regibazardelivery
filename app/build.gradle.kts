@@ -106,9 +106,8 @@ dependencies {
     // Runtime Permissions
     implementation(libs.accompanist.permissions)
 
-    // Security & Biometrics
+    // Almacenamiento seguro
     implementation(libs.androidx.security.crypto)
-    implementation(libs.androidx.biometric)
 
     // Serialization
     implementation(libs.kotlinx.serialization.json)

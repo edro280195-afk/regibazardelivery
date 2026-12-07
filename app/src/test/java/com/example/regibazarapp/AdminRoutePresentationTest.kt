@@ -2,8 +2,12 @@ package com.example.regibazarapp
 
 import com.example.regibazarapp.data.models.RouteDeliveryDto
 import com.example.regibazarapp.data.models.RouteListDto
+import com.example.regibazarapp.ui.screens.adminroute.AdminStopFilter
 import com.example.regibazarapp.ui.screens.adminroute.StopPaymentTone
 import com.example.regibazarapp.ui.screens.adminroute.adminExpectedCollection
+import com.example.regibazarapp.ui.screens.adminroute.buildReorderRangeBuckets
+import com.example.regibazarapp.ui.screens.adminroute.filterAdminStops
+import com.example.regibazarapp.ui.screens.adminroute.nextActiveStopPosition
 import com.example.regibazarapp.ui.screens.adminroute.stopPaymentInfo
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -31,6 +35,34 @@ class AdminRoutePresentationTest {
         assertEquals(StopPaymentTone.TANDA, tanda.tone)
         assertEquals("LED Premium · no cobrar", tanda.label)
         assertEquals(StopPaymentTone.MONEY, collection.tone)
+    }
+
+    @Test
+    fun reorderRangeBuckets_splits40StopsIntoFourRangesAndSkipsSmallRoutes() {
+        assertEquals(emptyList<String>(), buildReorderRangeBuckets(8).map { it.label })
+        assertEquals(
+            listOf("1–10", "11–20", "21–30", "31–40"),
+            buildReorderRangeBuckets(40).map { it.label }
+        )
+        assertEquals(
+            listOf("1–10", "11–20", "21–27"),
+            buildReorderRangeBuckets(27).map { it.label }
+        )
+    }
+
+    @Test
+    fun filterAdminStops_andNextActivePosition_handleDeliveredAndPending() {
+        val stops = listOf(
+            delivery(id = 1, balanceDue = 0.0).copy(status = "Delivered"),
+            delivery(id = 2, balanceDue = 450.0).copy(status = "Pending"),
+            delivery(id = 3, balanceDue = 200.0).copy(status = "NotDelivered")
+        )
+
+        assertEquals(2, nextActiveStopPosition(stops))
+        assertEquals(listOf(2), filterAdminStops(stops, AdminStopFilter.PENDING).map { it.deliveryId })
+        assertEquals(listOf(2, 3), filterAdminStops(stops, AdminStopFilter.WITH_BALANCE).map { it.deliveryId })
+        assertEquals(listOf(1), filterAdminStops(stops, AdminStopFilter.DELIVERED).map { it.deliveryId })
+        assertEquals(listOf(3), filterAdminStops(stops, AdminStopFilter.INCIDENTS).map { it.deliveryId })
     }
 
     private fun route(deliveries: List<RouteDeliveryDto>) = RouteListDto(

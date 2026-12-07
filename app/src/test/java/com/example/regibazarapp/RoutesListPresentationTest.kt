@@ -2,11 +2,15 @@ package com.example.regibazarapp
 
 import com.example.regibazarapp.data.models.RouteDeliveryDto
 import com.example.regibazarapp.data.models.RouteListDto
+import com.example.regibazarapp.data.models.RoutesOverviewDto
 import com.example.regibazarapp.ui.screens.routes.RouteTagType
 import com.example.regibazarapp.ui.screens.routes.RoutesListTab
+import com.example.regibazarapp.ui.screens.routes.RoutesQuickFilter
+import com.example.regibazarapp.ui.screens.routes.computeRoutesOperationalPulse
 import com.example.regibazarapp.ui.screens.routes.expectedRouteCollection
 import com.example.regibazarapp.ui.screens.routes.routeTagTypes
 import com.example.regibazarapp.ui.screens.routes.routesForTab
+import com.example.regibazarapp.ui.screens.routes.routesForTabAndFilter
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -60,6 +64,37 @@ class RoutesListPresentationTest {
             routeTagTypes(route)
         )
         assertEquals(250.0, expectedRouteCollection(route), 0.0)
+    }
+
+    @Test
+    fun routesForTabAndFilter_filtersActiveTandasAndUnsettled() {
+        val routes = listOf(
+            route(1, "Active", listOf(delivery(1, kind = "Order", latitude = 27.4, longitude = -99.5, balanceDue = 300.0))),
+            route(2, "Pending", listOf(delivery(2, kind = "Tanda", latitude = null, longitude = null, balanceDue = 0.0))),
+            route(3, "Completed", listOf(delivery(3, latitude = 27.4, longitude = -99.5, balanceDue = 0.0)))
+        )
+
+        assertEquals(
+            listOf(1),
+            routesForTabAndFilter(routes, "", RoutesListTab.PENDING, RoutesQuickFilter.ACTIVE).map { it.id }
+        )
+        assertEquals(
+            listOf(2),
+            routesForTabAndFilter(routes, "", RoutesListTab.PENDING, RoutesQuickFilter.TANDAS).map { it.id }
+        )
+        assertEquals(
+            listOf(3),
+            routesForTabAndFilter(routes, "", RoutesListTab.COMPLETED, RoutesQuickFilter.UNSETTLED).map { it.id }
+        )
+
+        val pulse = computeRoutesOperationalPulse(
+            routes = routes,
+            overview = RoutesOverviewDto(readyOrdersCount = 9, readyOrdersWithoutCoords = 2, readyTandasCount = 1, unsettledCompletedRoutesCount = 1)
+        )
+        assertEquals(2, pulse.pendingRoutesCount)
+        assertEquals(1, pulse.activeRoutesCount)
+        assertEquals(300.0, pulse.expectedToCollect, 0.0)
+        assertEquals(9, pulse.readyOrdersCount)
     }
 
     private fun route(

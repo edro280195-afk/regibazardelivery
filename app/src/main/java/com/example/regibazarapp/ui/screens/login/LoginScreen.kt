@@ -1,537 +1,498 @@
 package com.example.regibazarapp.ui.screens.login
 
+import android.os.Build
 import android.view.HapticFeedbackConstants
-import androidx.biometric.BiometricPrompt
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.keyframes
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
-import androidx.compose.animation.togetherWith
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AdminPanelSettings
 import androidx.compose.material.icons.rounded.Email
-import androidx.compose.material.icons.rounded.Fingerprint
-import androidx.compose.material.icons.rounded.LocalShipping
+import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.Route
-import androidx.compose.material.icons.rounded.VerifiedUser
-import androidx.compose.material.icons.rounded.Visibility
-import androidx.compose.material.icons.rounded.VisibilityOff
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
-import com.example.regibazarapp.R
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.content.ContextCompat
-import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.regibazarapp.ui.components.ThemeToggleButton
-import com.example.regibazarapp.ui.theme.RegiBazar2026Palette
-import com.example.regibazarapp.ui.theme.RegiBazar2026Tokens
-import com.example.regibazarapp.ui.theme.regiBazar2026Palette
+import com.example.regibazarapp.R
+import com.example.regibazarapp.ui.components.RegiBubbleButton
+import com.example.regibazarapp.ui.components.RegiBubbleButtonState
+import com.example.regibazarapp.ui.components.RegiPastelAuroraBackdrop
+import com.example.regibazarapp.ui.components.RegiSculptedBottomSheet
+import com.example.regibazarapp.ui.components.RegiTactileTextField
+import com.example.regibazarapp.ui.components.TactileFieldAccent
+import com.example.regibazarapp.ui.components.TactileParallaxFocus
+import com.example.regibazarapp.ui.components.rememberReducedMotion
+import com.example.regibazarapp.ui.theme.BabyPink
+import com.example.regibazarapp.ui.theme.IcyBlue
+import com.example.regibazarapp.ui.theme.Mauve
+import com.example.regibazarapp.ui.theme.Poppins
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
+private val EmailPattern = Regex("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")
+
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun LoginScreen(
-    onDriverLoginSuccess: (String) -> Unit,
-    onAdminLoginSuccess: () -> Unit,
+    onLoginSuccess: () -> Unit,
     loginViewModel: LoginViewModel = viewModel()
 ) {
     val uiState by loginViewModel.uiState.collectAsStateWithLifecycle()
-    val palette = regiBazar2026Palette()
-    val view = LocalView.current
+    val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val reducedMotion = rememberReducedMotion()
     val focusManager = LocalFocusManager.current
-    val context = LocalContext.current
-    val activity = context as? FragmentActivity
+    val keyboardController = LocalSoftwareKeyboardController.current
+    val view = LocalView.current
+    val scope = rememberCoroutineScope()
 
-    val biometricPrompt = remember(activity) {
-        activity?.let { fragmentActivity ->
-            BiometricPrompt(
-                fragmentActivity,
-                ContextCompat.getMainExecutor(context),
-                object : BiometricPrompt.AuthenticationCallback() {
-                    override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
-                        super.onAuthenticationSucceeded(result)
-                        loginViewModel.onBiometricSuccess()
+    val emailFocusRequester = remember { FocusRequester() }
+    val passwordFocusRequester = remember { FocusRequester() }
+
+    var parallaxFocus by remember { mutableStateOf(TactileParallaxFocus.NONE) }
+    var emailShakeTrigger by remember { mutableIntStateOf(0) }
+    var passwordShakeTrigger by remember { mutableIntStateOf(0) }
+    var emailErrorHighlight by remember { mutableStateOf(false) }
+    var passwordErrorHighlight by remember { mutableStateOf(false) }
+    var showSuccessState by remember { mutableStateOf(false) }
+
+    // Micro-rebote clay 3D al tocar el logotipo o al completar acceso
+    val logoSquishX = remember { Animatable(1f) }
+    val logoSquishY = remember { Animatable(1f) }
+
+    fun triggerLogoSquish() {
+        if (reducedMotion) return
+        scope.launch {
+            launch {
+                logoSquishX.snapTo(1f)
+                logoSquishX.animateTo(
+                    targetValue = 1f,
+                    animationSpec = keyframes {
+                        durationMillis = 440
+                        1.05f at 120
+                        0.97f at 255
+                        1.01f at 360
+                        1f at 440
                     }
+                )
+            }
+            launch {
+                logoSquishY.snapTo(1f)
+                logoSquishY.animateTo(
+                    targetValue = 1f,
+                    animationSpec = keyframes {
+                        durationMillis = 440
+                        0.94f at 120
+                        1.04f at 255
+                        0.99f at 360
+                        1f at 440
+                    }
+                )
+            }
+        }
+    }
+
+    // Reacción táctil cuando ViewModel reporta un error de validación o credenciales
+    LaunchedEffect(uiState.error) {
+        val err = uiState.error
+        if (err != null) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                view.performHapticFeedback(HapticFeedbackConstants.REJECT)
+            } else {
+                view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+            }
+            when {
+                uiState.email.isBlank() -> {
+                    emailErrorHighlight = true
+                    passwordErrorHighlight = false
+                    emailShakeTrigger++
+                    runCatching { emailFocusRequester.requestFocus() }
                 }
-            )
+                uiState.password.isBlank() -> {
+                    emailErrorHighlight = false
+                    passwordErrorHighlight = true
+                    passwordShakeTrigger++
+                    runCatching { passwordFocusRequester.requestFocus() }
+                }
+                else -> {
+                    emailErrorHighlight = true
+                    passwordErrorHighlight = true
+                    passwordShakeTrigger++
+                }
+            }
+        } else {
+            emailErrorHighlight = false
+            passwordErrorHighlight = false
         }
     }
 
-    val promptInfo = remember {
-        BiometricPrompt.PromptInfo.Builder()
-            .setTitle("Entrar a Regi Bazar")
-            .setSubtitle("Usa tu huella o rostro para continuar")
-            .setNegativeButtonText("Usar contraseña")
-            .build()
-    }
-
-    LaunchedEffect(Unit) {
-        loginViewModel.triggerAutoLogin()
-    }
-
-    LaunchedEffect(uiState.showBiometricPrompt) {
-        if (uiState.showBiometricPrompt) {
-            biometricPrompt?.authenticate(promptInfo)
-            loginViewModel.onBiometricPromptShown()
-        }
-    }
-
+    // Celebración breve y navegación al iniciar sesión con éxito
     LaunchedEffect(uiState.loginResult) {
-        when (uiState.loginResult) {
-            LoginResult.DRIVER_SUCCESS -> onAdminLoginSuccess()
-            LoginResult.ADMIN_SUCCESS -> onAdminLoginSuccess()
-            LoginResult.NONE -> Unit
+        if (uiState.loginResult == LoginResult.SUCCESS) {
+            showSuccessState = true
+            triggerLogoSquish()
+            if (!reducedMotion) {
+                delay(380)
+            }
+            onLoginSuccess()
         }
     }
 
-    Scaffold(
-        containerColor = palette.background
-    ) { padding ->
-        Box(
+    val imeVisible = WindowInsets.isImeVisible
+
+    val emailLooksValid = remember(uiState.email) {
+        EmailPattern.matches(uiState.email.trim())
+    }
+    val formReady = uiState.email.isNotBlank() && uiState.password.isNotBlank()
+
+    val buttonState = when {
+        showSuccessState -> RegiBubbleButtonState.SUCCESS
+        uiState.isLoading -> RegiBubbleButtonState.LOADING
+        else -> RegiBubbleButtonState.IDLE
+    }
+
+    fun submitLogin() {
+        val trimmedEmail = uiState.email.trim()
+        if (trimmedEmail.isBlank()) {
+            emailErrorHighlight = true
+            passwordErrorHighlight = false
+            emailShakeTrigger++
+            runCatching { emailFocusRequester.requestFocus() }
+            loginViewModel.login()
+            return
+        }
+        if (uiState.password.isBlank()) {
+            emailErrorHighlight = false
+            passwordErrorHighlight = true
+            passwordShakeTrigger++
+            runCatching { passwordFocusRequester.requestFocus() }
+            loginViewModel.login()
+            return
+        }
+        focusManager.clearFocus()
+        keyboardController?.hide()
+        loginViewModel.login()
+    }
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        // Fondo aurora pastel edge-to-edge + esferas clay 3D periféricas
+        RegiPastelAuroraBackdrop(
+            isDark = isDark,
+            parallaxFocus = parallaxFocus,
+            imeVisible = imeVisible,
+            reducedMotion = reducedMotion
+        )
+
+        BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(padding)
-                .background(palette.background)
+                .imePadding()
         ) {
-            LoginBackgroundAccent(palette)
-
-            ThemeToggleButton(
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .statusBarsPadding()
-                    .padding(16.dp)
+            val isCompactHeight = maxHeight < 660.dp || imeVisible
+            val sheetCorner by animateDpAsState(
+                targetValue = if (isCompactHeight) 34.dp else 44.dp,
+                animationSpec = tween(if (reducedMotion) 1 else 280, easing = FastOutSlowInEasing),
+                label = "login-sheet-corner"
+            )
+            val logoScale by animateFloatAsState(
+                targetValue = when {
+                    imeVisible -> 0.78f
+                    maxHeight < 680.dp -> 0.88f
+                    else -> 1f
+                },
+                animationSpec = tween(if (reducedMotion) 1 else 300, easing = FastOutSlowInEasing),
+                label = "login-logo-scale"
             )
 
             Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .navigationBarsPadding()
-                    .imePadding()
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 20.dp)
-                    .padding(top = 82.dp, bottom = 28.dp),
-                verticalArrangement = Arrangement.spacedBy(18.dp),
+                modifier = Modifier.fillMaxSize(),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                LoginBrandBlock(palette)
-
-                LoginCard(
-                    uiState = uiState,
-                    palette = palette,
-                    onModeChange = { mode ->
-                        view.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
-                        loginViewModel.setLoginMode(mode)
-                    },
-                    onEmailChange = loginViewModel::onEmailChange,
-                    onPasswordChange = loginViewModel::onPasswordChange,
-                    onLogin = {
-                        view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
-                        focusManager.clearFocus()
-                        loginViewModel.login()
-                    }
-                )
-
-                Text(
-                    text = if (uiState.loginMode == LoginMode.ADMIN) {
-                        "Administra rutas, cobros y operación desde el panel móvil."
-                    } else {
-                        "Entra para ver tus rutas asignadas y continuar el reparto."
-                    },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = palette.textSecondary,
-                    textAlign = TextAlign.Center,
-                    lineHeight = 18.sp,
-                    modifier = Modifier.padding(horizontal = 10.dp)
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun LoginBackgroundAccent(palette: RegiBazar2026Palette) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(260.dp)
-            .background(
-                Brush.verticalGradient(
-                    listOf(
-                        palette.accentSoft,
-                        palette.background
-                    )
-                )
-            )
-    )
-}
-
-@Composable
-private fun LoginBrandBlock(palette: RegiBazar2026Palette) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Surface(
-            shape = RoundedCornerShape(22.dp),
-            color = palette.surface,
-            shadowElevation = 3.dp,
-            modifier = Modifier.size(84.dp)
-        ) {
-            Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(4.dp)) {
-                Image(
-                    painter = painterResource(id = R.drawable.ic_logo_regi),
-                    contentDescription = "Logo Regi Bazar",
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .clip(RoundedCornerShape(18.dp))
-                )
-            }
-        }
-        Spacer(Modifier.height(16.dp))
-        Text(
-            "Regi Bazar",
-            style = MaterialTheme.typography.headlineLarge.copy(
-                fontSize = 28.sp,
-                lineHeight = 34.sp,
-                fontWeight = FontWeight.ExtraBold,
-                letterSpacing = (-0.4).sp
-            ),
-            color = palette.textPrimary
-        )
-        Text(
-            "Operación de rutas",
-            style = MaterialTheme.typography.bodyMedium,
-            color = palette.textSecondary
-        )
-    }
-}
-
-@Composable
-private fun LoginCard(
-    uiState: LoginUiState,
-    palette: RegiBazar2026Palette,
-    onModeChange: (LoginMode) -> Unit,
-    onEmailChange: (String) -> Unit,
-    onPasswordChange: (String) -> Unit,
-    onLogin: () -> Unit
-) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
-        color = palette.surface,
-        shadowElevation = 3.dp
-    ) {
-        Column(
-            modifier = Modifier.padding(18.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
-        ) {
-            LoginModeControl(
-                selectedMode = uiState.loginMode,
-                palette = palette,
-                onModeChange = onModeChange
-            )
-
-            LoginInputs(
-                email = uiState.email,
-                password = uiState.password,
-                palette = palette,
-                onEmailChange = onEmailChange,
-                onPasswordChange = onPasswordChange,
-                onDone = onLogin
-            )
-
-            AnimatedVisibility(
-                visible = uiState.error != null,
-                enter = fadeIn() + slideInVertically(tween(160)) { -it / 3 },
-                exit = fadeOut() + slideOutVertically(tween(140)) { -it / 3 }
-            ) {
-                LoginError(message = uiState.error.orEmpty(), palette = palette)
-            }
-
-            Button(
-                onClick = onLogin,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(54.dp),
-                enabled = !uiState.isLoading &&
-                    uiState.email.isNotBlank() &&
-                    (uiState.password.isNotBlank() || uiState.canUseBiometrics),
-                shape = RoundedCornerShape(RegiBazar2026Tokens.ControlRadius),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = palette.accent,
-                    contentColor = Color(0xFFF8FAFF),
-                    disabledContainerColor = palette.accentSoft,
-                    disabledContentColor = palette.textSecondary
-                )
-            ) {
-                AnimatedContent(
-                    targetState = uiState.isLoading,
-                    transitionSpec = { fadeIn(tween(120)) togetherWith fadeOut(tween(120)) },
-                    label = "login-loading"
-                ) { isLoading ->
-                    if (isLoading) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(20.dp),
-                            color = Color(0xFFF8FAFF),
-                            strokeWidth = 2.dp
-                        )
-                    } else {
-                        Text(
-                            if (uiState.loginMode == LoginMode.ADMIN) {
-                                "Entrar al panel"
-                            } else {
-                                "Entrar a reparto"
-                            },
-                            fontWeight = FontWeight.ExtraBold
-                        )
-                    }
-                }
-            }
-
-            if (uiState.canUseBiometrics) {
-                OutlinedButton(
-                    onClick = onLogin,
+                // ── ZONA A: Escenario luminoso del logotipo transparente (Elemento 1 de 4) ──
+                Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(50.dp),
-                    shape = RoundedCornerShape(RegiBazar2026Tokens.ControlRadius),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = palette.accent),
-                    border = BorderStroke(1.dp, palette.accent.copy(alpha = 0.32f))
+                        .weight(1f)
+                        .statusBarsPadding()
+                        .padding(
+                            horizontal = 16.dp,
+                            vertical = if (isCompactHeight) 4.dp else 16.dp
+                        ),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Icon(Icons.Rounded.Fingerprint, contentDescription = null, modifier = Modifier.size(21.dp))
-                    Spacer(Modifier.width(8.dp))
-                    Text("Entrar con huella", fontWeight = FontWeight.Bold)
+                    // Halo lechoso detrás del lockup para máxima legibilidad e integración orgánica
+                    Canvas(
+                        modifier = Modifier
+                            .fillMaxWidth(0.92f)
+                            .height(if (isCompactHeight) 110.dp else 164.dp)
+                    ) {
+                        val center = Offset(size.width * 0.5f, size.height * 0.5f)
+                        val radius = size.width * 0.54f
+                        drawCircle(
+                            brush = Brush.radialGradient(
+                                colorStops = if (isDark) {
+                                    arrayOf(
+                                        0f to Mauve.copy(alpha = 0.17f),
+                                        0.52f to IcyBlue.copy(alpha = 0.06f),
+                                        1f to Color.Transparent
+                                    )
+                                } else {
+                                    arrayOf(
+                                        0f to Color(0xE8FFFDFA),
+                                        0.50f to Color(0x70FFFDFA),
+                                        1f to Color.Transparent
+                                    )
+                                },
+                                center = center,
+                                radius = radius
+                            ),
+                            radius = radius,
+                            center = center
+                        )
+                    }
+
+                    Image(
+                        painter = painterResource(R.drawable.regibazar_logo_lockup),
+                        contentDescription = "Logotipo de Regi Bazar",
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier
+                            .fillMaxWidth(0.94f)
+                            .widthIn(max = 368.dp)
+                            .aspectRatio(3f)
+                            .graphicsLayer {
+                                // Compensación óptica leve por el margen asimétrico del PNG
+                                translationX = (-4).dp.toPx()
+                                scaleX = logoScale * logoSquishX.value
+                                scaleY = logoScale * logoSquishY.value
+                            }
+                            .clickable(
+                                interactionSource = remember { MutableInteractionSource() },
+                                indication = null
+                            ) {
+                                view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                                triggerLogoSquish()
+                            }
+                    )
+                }
+
+                // ── ZONA B: Hoja táctil escultórica anclada a la zona del pulgar ──
+                RegiSculptedBottomSheet(
+                    isDark = isDark,
+                    cornerRadius = sheetCorner
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .verticalScroll(rememberScrollState())
+                            .navigationBarsPadding()
+                            .padding(
+                                start = 26.dp,
+                                end = 26.dp,
+                                top = if (isCompactHeight) 24.dp else 44.dp,
+                                bottom = if (imeVisible) 18.dp else 40.dp
+                            ),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .widthIn(max = 420.dp),
+                            verticalArrangement = Arrangement.spacedBy(if (isCompactHeight) 15.dp else 22.dp)
+                        ) {
+                            // ── Elemento 2 de 4: Correo ──
+                            RegiTactileTextField(
+                                value = uiState.email,
+                                onValueChange = {
+                                    emailErrorHighlight = false
+                                    passwordErrorHighlight = false
+                                    loginViewModel.onEmailChange(it)
+                                },
+                                label = "Correo",
+                                placeholder = "correo@regibazar.com",
+                                icon = Icons.Rounded.Email,
+                                accent = TactileFieldAccent.PINK_MAUVE,
+                                isDark = isDark,
+                                isError = emailErrorHighlight,
+                                showValidCheck = emailLooksValid,
+                                shakeTrigger = emailShakeTrigger,
+                                compactHeight = isCompactHeight,
+                                reducedMotion = reducedMotion,
+                                focusRequester = emailFocusRequester,
+                                keyboardOptions = KeyboardOptions(
+                                    keyboardType = KeyboardType.Email,
+                                    imeAction = ImeAction.Next
+                                ),
+                                keyboardActions = KeyboardActions(
+                                    onNext = { runCatching { passwordFocusRequester.requestFocus() } }
+                                ),
+                                onFocusChanged = { focused ->
+                                    if (focused) {
+                                        parallaxFocus = TactileParallaxFocus.PRIMARY
+                                    } else if (parallaxFocus == TactileParallaxFocus.PRIMARY) {
+                                        parallaxFocus = TactileParallaxFocus.NONE
+                                    }
+                                }
+                            )
+
+                            // ── Elemento 3 de 4: Contraseña ──
+                            RegiTactileTextField(
+                                value = uiState.password,
+                                onValueChange = {
+                                    emailErrorHighlight = false
+                                    passwordErrorHighlight = false
+                                    loginViewModel.onPasswordChange(it)
+                                },
+                                label = "Contraseña",
+                                placeholder = "Tu contraseña",
+                                icon = Icons.Rounded.Lock,
+                                accent = TactileFieldAccent.BLUE_MINT,
+                                isDark = isDark,
+                                isPassword = true,
+                                isError = passwordErrorHighlight,
+                                shakeTrigger = passwordShakeTrigger,
+                                compactHeight = isCompactHeight,
+                                reducedMotion = reducedMotion,
+                                focusRequester = passwordFocusRequester,
+                                keyboardOptions = KeyboardOptions(
+                                    keyboardType = KeyboardType.Password,
+                                    imeAction = ImeAction.Done
+                                ),
+                                keyboardActions = KeyboardActions(
+                                    onDone = { submitLogin() }
+                                ),
+                                onFocusChanged = { focused ->
+                                    if (focused) {
+                                        parallaxFocus = TactileParallaxFocus.SECONDARY
+                                    } else if (parallaxFocus == TactileParallaxFocus.SECONDARY) {
+                                        parallaxFocus = TactileParallaxFocus.NONE
+                                    }
+                                }
+                            )
+
+                            // Aviso de error colapsable en pastel rosa (solo aparece si falla validación/acceso)
+                            AnimatedVisibility(
+                                visible = uiState.error != null,
+                                enter = expandVertically(tween(220, easing = FastOutSlowInEasing)) +
+                                    fadeIn(tween(180)),
+                                exit = shrinkVertically(tween(180)) + fadeOut(tween(140))
+                            ) {
+                                val errShape = RoundedCornerShape(15.dp)
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(errShape)
+                                        .background(
+                                            BabyPink.copy(alpha = if (isDark) 0.16f else 0.20f)
+                                        )
+                                        .border(
+                                            width = 1.dp,
+                                            color = BabyPink.copy(alpha = if (isDark) 0.42f else 0.52f),
+                                            shape = errShape
+                                        )
+                                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.ErrorOutline,
+                                        contentDescription = null,
+                                        tint = if (isDark) Color(0xFFFFC2DE) else Color(0xFF9D3458),
+                                        modifier = Modifier.size(17.dp)
+                                    )
+                                    Text(
+                                        text = uiState.error.orEmpty(),
+                                        color = if (isDark) Color(0xFFFFC2DE) else Color(0xFF9D3458),
+                                        fontFamily = Poppins,
+                                        fontWeight = FontWeight.SemiBold,
+                                        fontSize = 13.sp,
+                                        lineHeight = 17.sp
+                                    )
+                                }
+                            }
+
+                            Spacer(Modifier.height(if (isCompactHeight) 2.dp else 6.dp))
+
+                            // ── Elemento 4 de 4: Botón burbuja 3D Entrar ──
+                            RegiBubbleButton(
+                                text = "Entrar",
+                                loadingText = "Entrando…",
+                                successText = "¡Listo!",
+                                state = buttonState,
+                                isReady = formReady,
+                                isDark = isDark,
+                                compactHeight = isCompactHeight,
+                                reducedMotion = reducedMotion,
+                                onClick = { submitLogin() }
+                            )
+                        }
+                    }
                 }
             }
         }
     }
 }
-
-@Composable
-private fun LoginModeControl(
-    selectedMode: LoginMode,
-    palette: RegiBazar2026Palette,
-    onModeChange: (LoginMode) -> Unit
-) {
-    BoxWithConstraints(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(48.dp)
-            .background(palette.surfaceMuted, RoundedCornerShape(14.dp))
-            .padding(4.dp)
-    ) {
-        val indicatorWidth = maxWidth / 2
-        Box(
-            modifier = Modifier
-                .offset(x = if (selectedMode == LoginMode.ADMIN) indicatorWidth else 0.dp)
-                .width(indicatorWidth)
-                .fillMaxHeight()
-                .background(palette.surface, RoundedCornerShape(11.dp))
-        )
-        Row(Modifier.fillMaxSize()) {
-            LoginModeButton(
-                label = "Reparto",
-                icon = Icons.Rounded.LocalShipping,
-                selected = selectedMode == LoginMode.DRIVER,
-                palette = palette,
-                modifier = Modifier.weight(1f),
-                onClick = { onModeChange(LoginMode.DRIVER) }
-            )
-            LoginModeButton(
-                label = "Admin",
-                icon = Icons.Rounded.AdminPanelSettings,
-                selected = selectedMode == LoginMode.ADMIN,
-                palette = palette,
-                modifier = Modifier.weight(1f),
-                onClick = { onModeChange(LoginMode.ADMIN) }
-            )
-        }
-    }
-}
-
-@Composable
-private fun LoginModeButton(
-    label: String,
-    icon: ImageVector,
-    selected: Boolean,
-    palette: RegiBazar2026Palette,
-    modifier: Modifier,
-    onClick: () -> Unit
-) {
-    TextButton(
-        onClick = onClick,
-        modifier = modifier.fillMaxHeight(),
-        shape = RoundedCornerShape(11.dp),
-        colors = ButtonDefaults.textButtonColors(
-            contentColor = if (selected) palette.textPrimary else palette.textSecondary
-        )
-    ) {
-        Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
-        Spacer(Modifier.width(6.dp))
-        Text(label, fontWeight = FontWeight.Bold)
-    }
-}
-
-@Composable
-private fun LoginInputs(
-    email: String,
-    password: String,
-    palette: RegiBazar2026Palette,
-    onEmailChange: (String) -> Unit,
-    onPasswordChange: (String) -> Unit,
-    onDone: () -> Unit
-) {
-    var passwordVisible by remember { mutableStateOf(false) }
-
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        OutlinedTextField(
-            value = email,
-            onValueChange = onEmailChange,
-            modifier = Modifier.fillMaxWidth(),
-            label = { Text("Correo electrónico") },
-            leadingIcon = {
-                Icon(Icons.Rounded.Email, contentDescription = null, tint = palette.accent)
-            },
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(
-                keyboardType = KeyboardType.Email,
-                imeAction = ImeAction.Next
-            ),
-            shape = RoundedCornerShape(RegiBazar2026Tokens.ControlRadius),
-            colors = loginFieldColors(palette)
-        )
-
-        OutlinedTextField(
-            value = password,
-            onValueChange = onPasswordChange,
-            modifier = Modifier.fillMaxWidth(),
-            label = { Text("Contraseña") },
-            leadingIcon = {
-                Icon(Icons.Rounded.Lock, contentDescription = null, tint = palette.accent)
-            },
-            trailingIcon = {
-                IconButton(onClick = { passwordVisible = !passwordVisible }) {
-                    Icon(
-                        if (passwordVisible) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
-                        contentDescription = if (passwordVisible) "Ocultar contraseña" else "Mostrar contraseña",
-                        tint = palette.textSecondary
-                    )
-                }
-            },
-            visualTransformation = if (passwordVisible) {
-                VisualTransformation.None
-            } else {
-                PasswordVisualTransformation()
-            },
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(
-                keyboardType = KeyboardType.Password,
-                imeAction = ImeAction.Done
-            ),
-            keyboardActions = KeyboardActions(onDone = { onDone() }),
-            shape = RoundedCornerShape(RegiBazar2026Tokens.ControlRadius),
-            colors = loginFieldColors(palette)
-        )
-    }
-}
-
-@Composable
-private fun LoginError(message: String, palette: RegiBazar2026Palette) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(palette.errorSoft, RoundedCornerShape(13.dp))
-            .padding(12.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(
-            Icons.Rounded.VerifiedUser,
-            contentDescription = null,
-            tint = palette.error,
-            modifier = Modifier.size(19.dp)
-        )
-        Spacer(Modifier.width(9.dp))
-        Text(
-            message,
-            style = MaterialTheme.typography.bodySmall,
-            color = palette.textPrimary,
-            modifier = Modifier.weight(1f)
-        )
-    }
-}
-
-@Composable
-private fun loginFieldColors(palette: RegiBazar2026Palette) = OutlinedTextFieldDefaults.colors(
-    focusedContainerColor = palette.surface,
-    unfocusedContainerColor = palette.surface,
-    focusedBorderColor = palette.accent,
-    unfocusedBorderColor = palette.divider,
-    focusedTextColor = palette.textPrimary,
-    unfocusedTextColor = palette.textPrimary,
-    focusedLabelColor = palette.accent,
-    unfocusedLabelColor = palette.textSecondary,
-    focusedPlaceholderColor = palette.textSecondary,
-    unfocusedPlaceholderColor = palette.textSecondary,
-    cursorColor = palette.accent
-)

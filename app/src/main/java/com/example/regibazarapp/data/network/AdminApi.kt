@@ -24,8 +24,24 @@ interface AdminApi {
     @GET("routes")
     suspend fun getRoutes(): Response<List<RouteListDto>>
 
+    @GET("routes/overview")
+    suspend fun getRoutesOverview(): Response<RoutesOverviewDto>
+
     @GET("routes/{id}")
     suspend fun getRoute(@Path("id") routeId: Int): Response<RouteListDto>
+
+    @PATCH("routes/{id}/name")
+    suspend fun renameRoute(
+        @Path("id") routeId: Int,
+        @Body request: RenameRouteRequest
+    ): Response<RenameRouteResponse>
+
+    @PATCH("routes/{id}/deliveries/{deliveryId}/notes")
+    suspend fun updateDeliveryNotes(
+        @Path("id") routeId: Int,
+        @Path("deliveryId") deliveryId: Int,
+        @Body request: UpdateDeliveryNotesRequest
+    ): Response<SimpleMessageResponse>
 
     @POST("routes")
     suspend fun createRoute(@Body request: CreateRouteRequest): Response<CreateRouteResponse>

@@ -40,7 +40,7 @@ object MapUtils {
     fun createNumberedMarkerBitmap(
         context: Context,
         number: Int,
-        color: Int = Color.parseColor("#8F3D56"), // BrandAccent (rosewood) por defecto
+        color: Int = Color.parseColor("#80608F"), // BrandAccent (rosewood) por defecto
         highlight: Boolean = false
     ): Bitmap {
         val size = if (highlight) 150 else 120
@@ -59,7 +59,7 @@ object MapUtils {
 
         // Anillo de realce para la parada actual
         if (highlight) {
-            paint.color = Color.argb(90, 143, 61, 86) // BrandAccent (rosewood) translúcido
+            paint.color = Color.argb(90, 128, 96, 143) // BrandAccent (rosewood) translúcido
             canvas.drawCircle(cx, cy, headRadius + 10f, paint)
         }
 

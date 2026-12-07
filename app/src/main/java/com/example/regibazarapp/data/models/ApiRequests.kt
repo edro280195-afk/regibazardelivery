@@ -127,3 +127,16 @@ data class RouteSettlementRequest(
     @SerializedName("breakdown") val breakdown: CashDenominations? = null,
     @SerializedName("notes") val notes: String? = null
 )
+
+data class RenameRouteRequest(
+    @SerializedName("name") val name: String
+)
+
+data class RenameRouteResponse(
+    @SerializedName("id") val id: Int,
+    @SerializedName("name") val name: String
+)
+
+data class UpdateDeliveryNotesRequest(
+    @SerializedName("notes") val notes: String?
+)

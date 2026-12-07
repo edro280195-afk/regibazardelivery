@@ -8,17 +8,18 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
 
 /**
- * Tokens visuales del rediseño 2026.
- *
- * Se mantienen separados del tema anterior mientras las pantallas se migran una por una.
+ * Tokens visuales aprobados para el rediseño de Regi Bazar.
  */
 object RegiBazar2026Tokens {
     val ScreenPadding = 16.dp
     val HeaderHorizontalPadding = 20.dp
     val TouchTarget = 48.dp
-    val CardRadius = 18.dp
-    val ControlRadius = 14.dp
-    val TagRadius = 9.dp
+    val CardRadius = 24.dp
+    val ControlRadius = 20.dp
+    val TagRadius = 14.dp
+    val RestingElevation = 4.dp
+    val RaisedControlElevation = 6.dp
+    val PressedControlOffset = 4.dp
 }
 
 @Immutable
@@ -34,6 +35,8 @@ data class RegiBazar2026Palette(
     val accentSoft: Color,
     val money: Color,
     val moneySoft: Color,
+    val info: Color,
+    val infoSoft: Color,
     val success: Color,
     val successSoft: Color,
     val warning: Color,
@@ -44,45 +47,49 @@ data class RegiBazar2026Palette(
 )
 
 private val Light2026Palette = RegiBazar2026Palette(
-    background = Color(0xFFF1F4F9),
-    surface = Color(0xFFFCFDFF),
-    surfaceMuted = Color(0xFFE4E9F1),
-    textPrimary = Color(0xFF111827),
-    textSecondary = Color(0xFF6B7280),
-    divider = Color(0xFFEAEEF4),
-    accent = Color(0xFF0B5FFF),
-    accentPressed = Color(0xFF0A4FD6),
-    accentSoft = Color(0xFFEEF3FF),
-    money = Color(0xFFFF7A00),
-    moneySoft = Color(0xFFFFF3E6),
-    success = Color(0xFF16A34A),
-    successSoft = Color(0xFFE7F6EC),
-    warning = Color(0xFFB7791F),
-    warningSoft = Color(0xFFFFF4E0),
-    error = Color(0xFFDC2626),
-    errorSoft = Color(0xFFFDECEC),
-    shadow = Color(0x18101828)
+    background = LemonChiffon,
+    surface = LightSurface,
+    surfaceMuted = Color(0xFFF1E5F7),
+    textPrimary = BrandInk,
+    textSecondary = BrandInkSecondary,
+    divider = Color(0xFFE7D8EC),
+    accent = BrandAccent,
+    accentPressed = BrandAccentPressed,
+    accentSoft = Mauve,
+    money = Color(0xFF876B31),
+    moneySoft = LemonChiffon,
+    info = Color(0xFF4D7892),
+    infoSoft = IcyBlue,
+    success = Color(0xFF4E785E),
+    successSoft = FrostedMint,
+    warning = Color(0xFF76528A),
+    warningSoft = Mauve,
+    error = Color(0xFFB54C63),
+    errorSoft = Color(0xFFFBE9EE),
+    shadow = Color(0x223D3345)
 )
 
 private val Dark2026Palette = RegiBazar2026Palette(
-    background = Color(0xFF0F151F),
-    surface = Color(0xFF171F2B),
-    surfaceMuted = Color(0xFF222D3C),
-    textPrimary = Color(0xFFF3F6FB),
-    textSecondary = Color(0xFFAEB8C8),
-    divider = Color(0xFF2B3747),
-    accent = Color(0xFF6E9DFF),
-    accentPressed = Color(0xFF8AB0FF),
-    accentSoft = Color(0xFF1D3159),
-    money = Color(0xFFFFA14A),
-    moneySoft = Color(0xFF4A2B12),
-    success = Color(0xFF4BC878),
-    successSoft = Color(0xFF183B27),
-    warning = Color(0xFFF3B64F),
-    warningSoft = Color(0xFF493415),
-    error = Color(0xFFFF7070),
-    errorSoft = Color(0xFF4C2024),
-    shadow = Color(0x66070B11)
+    background = DarkBackground,
+    surface = DarkSurface,
+    surfaceMuted = DarkSurfaceVariant,
+    textPrimary = Color(0xFFFFFAFE),
+    textSecondary = Color(0xFFD8CDDF),
+    divider = Color(0xFF574D60),
+    accent = Mauve,
+    accentPressed = Color(0xFFF0DDF9),
+    accentSoft = Color(0xFF51415E),
+    money = LemonChiffon,
+    moneySoft = Color(0xFF4D4427),
+    info = IcyBlue,
+    infoSoft = Color(0xFF2F4856),
+    success = FrostedMint,
+    successSoft = Color(0xFF284336),
+    warning = Mauve,
+    warningSoft = Color(0xFF4D3D56),
+    error = Color(0xFFFFA2B1),
+    errorSoft = Color(0xFF4A2D36),
+    shadow = Color(0x770F0A16)
 )
 
 @Composable

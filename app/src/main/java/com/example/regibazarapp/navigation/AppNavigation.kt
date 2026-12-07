@@ -79,12 +79,7 @@ fun AppNavigation(
         // ── Login Screen ──
         composable(Routes.LOGIN) {
             LoginScreen(
-                onDriverLoginSuccess = { token ->
-                    navController.navigate(Routes.routeWithToken(token)) {
-                        popUpTo(Routes.LOGIN) { inclusive = true }
-                    }
-                },
-                onAdminLoginSuccess = {
+                onLoginSuccess = {
                     navController.navigate(Routes.ROUTES_LIST) {
                         popUpTo(Routes.LOGIN) { inclusive = true }
                     }
@@ -154,6 +149,15 @@ fun AppNavigation(
                     navController.navigate(Routes.LOGIN) {
                         popUpTo(Routes.ROUTES_LIST) { inclusive = true }
                     }
+                },
+                onEditRoute = { routeId ->
+                    navController.navigate(Routes.routeBuilder(routeId))
+                },
+                onOpenSummary = { driverToken ->
+                    navController.navigate(Routes.routeSummary(driverToken))
+                },
+                onOpenChat = { driverToken ->
+                    navController.navigate(Routes.chat(driverToken, 0))
                 }
             )
         }
@@ -192,7 +196,9 @@ fun AppNavigation(
                     navController.navigate(Routes.ROUTES_LIST) {
                         popUpTo(Routes.ROUTES_LIST) { inclusive = true }
                     }
-                }
+                },
+                onOpenChat = { token -> navController.navigate(Routes.chat(token, 0)) },
+                onOpenSummary = { token -> navController.navigate(Routes.routeSummary(token)) }
             )
         }
 

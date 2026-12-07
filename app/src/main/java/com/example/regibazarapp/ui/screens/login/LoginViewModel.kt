@@ -5,34 +5,26 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.regibazarapp.data.TokenManager
 import com.example.regibazarapp.data.models.AdminLoginRequest
-import com.example.regibazarapp.data.models.RouteResponse
 import com.example.regibazarapp.data.network.NetworkModule
 import com.example.regibazarapp.service.RegiBazarFirebaseService
-import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/**
- * ═══════════════════════════════════════════════
- *  Login ViewModel – Driver Token & Admin JWT
- * ═══════════════════════════════════════════════
- */
-
-enum class LoginMode { DRIVER, ADMIN }
-enum class LoginResult { NONE, DRIVER_SUCCESS, ADMIN_SUCCESS }
+enum class LoginResult {
+    NONE,
+    SUCCESS
+}
 
 data class LoginUiState(
     val email: String = "",
     val password: String = "",
-    val loginMode: LoginMode = LoginMode.DRIVER,
     val isLoading: Boolean = false,
     val error: String? = null,
-    val loginResult: LoginResult = LoginResult.NONE,
-    val routeData: RouteResponse? = null,
-    val canUseBiometrics: Boolean = false,
-    val showBiometricPrompt: Boolean = false,
-    // Para navegación
-    val driverToken: String = "",
-    val adminName: String = ""
+    val loginResult: LoginResult = LoginResult.NONE
 )
 
 class LoginViewModel(application: Application) : AndroidViewModel(application) {
@@ -42,22 +34,11 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
     val uiState: StateFlow<LoginUiState> = _uiState.asStateFlow()
 
     init {
-        // Verificar credenciales guardadas y biometría
         viewModelScope.launch {
-            val savedEmail = tokenManager.getEmail()
-            val savedPassword = tokenManager.getPassword()
-            val biometricsEnabled = tokenManager.useBiometrics()
-
-            _uiState.update { it.copy(
-                email = savedEmail ?: "",
-                // password NO se pre-llena en la UI — solo se usa internamente tras biometría
-                canUseBiometrics = biometricsEnabled && !savedEmail.isNullOrBlank() && !savedPassword.isNullOrBlank()
-            ) }
+            val savedEmail = tokenManager.getEmail().orEmpty()
+            tokenManager.clearLegacyBiometricCredentials()
+            _uiState.update { it.copy(email = savedEmail) }
         }
-    }
-
-    fun onTokenChange(newToken: String) {
-        // No longer used for login, but might be kept for direct token entry if user wants fallback later
     }
 
     fun onEmailChange(email: String) {
@@ -68,118 +49,83 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
         _uiState.update { it.copy(password = password, error = null) }
     }
 
-    fun setLoginMode(mode: LoginMode) {
-        _uiState.update { it.copy(loginMode = mode, error = null) }
-    }
-
-    fun toggleBiometrics(enabled: Boolean) {
-        viewModelScope.launch {
-            tokenManager.setUseBiometrics(enabled)
-        }
-    }
-
     fun login() {
-        val email = _uiState.value.email.trim()
-        val password = _uiState.value.password
-        
-        if (email.isEmpty()) {
+        val currentState = _uiState.value
+        if (currentState.isLoading) return
+
+        val email = currentState.email.trim()
+        val password = currentState.password
+
+        if (email.isBlank()) {
             _uiState.update { it.copy(error = "Ingresa tu correo") }
             return
         }
 
-        // Si hay biometría activada y coinciden las credenciales guardadas, pedimos biometría
-        if (_uiState.value.canUseBiometrics && email == tokenManager.getEmail()) {
-            _uiState.update { it.copy(showBiometricPrompt = true) }
-        } else {
-            // Si no hay biometría o el correo es distinto, login tradicional
-            if (password.isEmpty()) {
-                _uiState.update { it.copy(error = "Ingresa tu contraseña") }
-                return
-            }
-            performLogin(email, password)
+        if (password.isBlank()) {
+            _uiState.update { it.copy(error = "Ingresa tu contraseña") }
+            return
         }
-    }
 
-    fun onBiometricPromptShown() {
-        _uiState.update { it.copy(showBiometricPrompt = false) }
-    }
-
-    /** Llamar al abrir la pantalla — dispara biométrico automáticamente si hay credenciales guardadas */
-    fun triggerAutoLogin() {
-        val biometricsEnabled = tokenManager.useBiometrics()
-        val savedEmail = tokenManager.getEmail()
-        if (biometricsEnabled && !savedEmail.isNullOrBlank()) {
-            _uiState.update { it.copy(showBiometricPrompt = true) }
-        }
+        performLogin(email, password)
     }
 
     private fun performLogin(email: String, password: String) {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, error = null) }
+
             try {
-                // Ambos modos usan auth/login ahora
                 val response = NetworkModule.adminApi.login(AdminLoginRequest(email, password))
-                if (response.isSuccessful && response.body() != null) {
-                    val body = response.body()!!
-                    tokenManager.saveJwtToken(body.token)
-                    tokenManager.saveCredentials(email, password)
-                    NetworkModule.jwtToken = body.token
+                val body = response.body()
 
-                    // Registrar token FCM con la API para recibir notificaciones push
-                    RegiBazarFirebaseService.registerCurrentToken(getApplication())
-
+                if (!response.isSuccessful || body == null) {
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            loginResult = if (it.loginMode == LoginMode.ADMIN) LoginResult.ADMIN_SUCCESS else LoginResult.DRIVER_SUCCESS,
-                            adminName = body.name,
-                            canUseBiometrics = true // Habilitar para la siguiente
+                            error = if (response.isSuccessful) {
+                                "No se pudo completar el acceso. Inténtalo de nuevo."
+                            } else {
+                                "Correo o contraseña incorrectos."
+                            }
                         )
                     }
-                    tokenManager.setUseBiometrics(true)
-                } else {
-                    _uiState.update {
-                        it.copy(
-                            isLoading = false,
-                            error = "Credenciales incorrectas"
-                        )
-                    }
+                    return@launch
                 }
-            } catch (e: Exception) {
-                _uiState.update {
-                    it.copy(isLoading = false, error = "Error de conexión: ${e.localizedMessage}")
-                }
-            }
-        }
-    }
 
-    fun onBiometricSuccess() {
-        val jwt = tokenManager.getJwtTokenSync()
-        if (!jwt.isNullOrBlank()) {
-            // JWT guardado válido — entrar sin llamada de red
-            NetworkModule.jwtToken = jwt
-            viewModelScope.launch {
+                tokenManager.saveJwtToken(body.token)
+                tokenManager.saveLoginEmail(email)
+                NetworkModule.jwtToken = body.token
                 RegiBazarFirebaseService.registerCurrentToken(getApplication())
-            }
-            _uiState.update { it.copy(loginResult = LoginResult.ADMIN_SUCCESS) }
-        } else {
-            // Sin JWT — fallback a login completo con credenciales guardadas
-            val email = tokenManager.getEmail()
-            val password = tokenManager.getPassword()
-            if (!email.isNullOrBlank() && !password.isNullOrBlank()) {
-                performLogin(email, password)
+
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        error = null,
+                        loginResult = LoginResult.SUCCESS
+                    )
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (exception: Exception) {
+                val message = exception.localizedMessage
+                    ?.takeIf(String::isNotBlank)
+                    ?.let { "Error de conexión: $it" }
+                    ?: "No se pudo conectar. Revisa tu conexión e inténtalo de nuevo."
+
+                _uiState.update {
+                    it.copy(isLoading = false, error = message)
+                }
             }
         }
     }
 
     fun logout() {
         viewModelScope.launch {
-            // Desregistrar token FCM para dejar de recibir notificaciones
             RegiBazarFirebaseService.unregisterToken(getApplication())
             tokenManager.clearDriverToken()
             tokenManager.clearJwtToken()
             NetworkModule.jwtToken = null
-            _uiState.update { LoginUiState() }
+            val savedEmail = tokenManager.getEmail().orEmpty()
+            _uiState.value = LoginUiState(email = savedEmail)
         }
     }
 }

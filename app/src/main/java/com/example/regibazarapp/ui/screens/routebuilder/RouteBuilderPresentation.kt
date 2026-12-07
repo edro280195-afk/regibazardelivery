@@ -5,6 +5,105 @@ import com.example.regibazarapp.data.models.OrderSummaryDto
 import com.example.regibazarapp.data.models.PreviewRouteResponse
 import com.example.regibazarapp.data.models.PreviewStopDto
 import com.example.regibazarapp.ui.utils.formatRouteMoney
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.OffsetDateTime
+import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
+import java.time.temporal.ChronoUnit
+import java.util.Locale
+
+/** Periodos disponibles para revisar pedidos por fecha de creación. */
+enum class OrderAgeFilter(val label: String) {
+    ALL("Todos"),
+    UP_TO_15_DAYS("0–15 días"),
+    FROM_16_TO_30_DAYS("16–30 días"),
+    MORE_THAN_30_DAYS("+30 días")
+}
+
+/** Filtra pedidos por antigüedad y coloca primero los más recientes. */
+fun filterOrdersByAge(
+    orders: List<OrderSummaryDto>,
+    filter: OrderAgeFilter,
+    todayUtc: LocalDate = LocalDate.now(ZoneOffset.UTC)
+): List<OrderSummaryDto> = orders
+    .filter { order -> matchesOrderAgeFilter(order, filter, todayUtc) }
+    .sortedWith(
+        compareByDescending<OrderSummaryDto> {
+            orderCreatedDateUtc(it.createdAt)
+                ?.takeIf { createdDate -> !createdDate.isAfter(todayUtc) }
+                ?.toEpochDay()
+                ?: Long.MIN_VALUE
+        }
+            .thenByDescending { it.id }
+    )
+
+/** Cuenta pedidos por periodo; los pedidos sin fecha quedan dentro de «Todos». */
+fun orderAgeFilterCounts(
+    orders: List<OrderSummaryDto>,
+    todayUtc: LocalDate = LocalDate.now(ZoneOffset.UTC)
+): Map<OrderAgeFilter, Int> = OrderAgeFilter.entries.associateWith { filter ->
+    orders.count { order -> matchesOrderAgeFilter(order, filter, todayUtc) }
+}
+
+/** Indica si la fecha de creación falta o apunta a un día futuro. */
+fun orderNeedsDateReview(
+    order: OrderSummaryDto,
+    todayUtc: LocalDate = LocalDate.now(ZoneOffset.UTC)
+): Boolean {
+    val createdDate = orderCreatedDateUtc(order.createdAt) ?: return true
+    return ChronoUnit.DAYS.between(createdDate, todayUtc) < 0
+}
+
+/** Devuelve una fecha legible y marca datos de creación que requieren revisión. */
+fun orderCreationLabel(
+    order: OrderSummaryDto,
+    todayUtc: LocalDate = LocalDate.now(ZoneOffset.UTC)
+): String {
+    val createdDate = orderCreatedDateUtc(order.createdAt)
+        ?: return "Fecha de creación no disponible · revisar"
+    val ageInDays = ChronoUnit.DAYS.between(createdDate, todayUtc)
+    val datePattern = if (createdDate.year == todayUtc.year) "d MMM" else "d MMM yyyy"
+    val formattedDate = createdDate.format(
+        DateTimeFormatter.ofPattern(datePattern, Locale.forLanguageTag("es-MX"))
+    )
+
+    return when {
+        ageInDays < 0 -> "Fecha futura · revisar ($formattedDate)"
+        ageInDays == 0L -> "Creado hoy · $formattedDate"
+        ageInDays == 1L -> "Creado ayer · $formattedDate"
+        else -> "Hace $ageInDays días · $formattedDate"
+    }
+}
+
+private fun matchesOrderAgeFilter(
+    order: OrderSummaryDto,
+    filter: OrderAgeFilter,
+    todayUtc: LocalDate
+): Boolean {
+    if (filter == OrderAgeFilter.ALL) return true
+
+    val createdDate = orderCreatedDateUtc(order.createdAt) ?: return false
+    val ageInDays = ChronoUnit.DAYS.between(createdDate, todayUtc)
+
+    return when (filter) {
+        OrderAgeFilter.ALL -> true
+        OrderAgeFilter.UP_TO_15_DAYS -> ageInDays in 0L..15L
+        OrderAgeFilter.FROM_16_TO_30_DAYS -> ageInDays in 16L..30L
+        OrderAgeFilter.MORE_THAN_30_DAYS -> ageInDays > 30L
+    }
+}
+
+private fun orderCreatedDateUtc(createdAt: String): LocalDate? {
+    val value = createdAt.trim()
+    if (value.isEmpty()) return null
+
+    return runCatching { Instant.parse(value).atOffset(ZoneOffset.UTC).toLocalDate() }.getOrNull()
+        ?: runCatching { OffsetDateTime.parse(value).withOffsetSameInstant(ZoneOffset.UTC).toLocalDate() }.getOrNull()
+        ?: runCatching { LocalDateTime.parse(value).toLocalDate() }.getOrNull()
+        ?: runCatching { LocalDate.parse(value) }.getOrNull()
+}
 
 enum class RouteBuilderPaymentTone {
     MONEY,

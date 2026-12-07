@@ -1,0 +1,1620 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fffbf8">
+  <title>Regi Bazar · Detalle de Ruta v2</title>
+  <style>
+    @font-face {
+      font-family: "Poppins";
+      src: url("../app/src/main/res/font/poppins_regular.ttf") format("truetype");
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Poppins";
+      src: url("../app/src/main/res/font/poppins_medium.ttf") format("truetype");
+      font-weight: 500;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Poppins";
+      src: url("../app/src/main/res/font/poppins_semibold.ttf") format("truetype");
+      font-weight: 600;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Poppins";
+      src: url("../app/src/main/res/font/poppins_bold.ttf") format("truetype");
+      font-weight: 700;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      --baby-pink: #ff99c8;
+      --lemon-chiffon: #fcf6bd;
+      --frosted-mint: #d0f4de;
+      --icy-blue: #a9def9;
+      --mauve: #e4c1f9;
+
+      --ink: #342a3d;
+      --ink-sec: #6c5e78;
+      --ink-muted: #92849e;
+      --ink-mint: #1d4434;
+      --ink-amber: #5c4315;
+      --ink-blue: #23536d;
+      --ink-plum: #5b326c;
+      --ink-rose: #9d3458;
+
+      --font: "Poppins", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; min-height: 100%; font-family: var(--font); -webkit-font-smoothing: antialiased; }
+
+    /* =====================================================================
+       STUDIO STAGE (FUERA DEL TELÉFONO)
+       ===================================================================== */
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100svh;
+      padding: 20px 18px;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 16%, rgba(255, 153, 200, 0.22), transparent 36%),
+        radial-gradient(circle at 86% 18%, rgba(169, 222, 249, 0.24), transparent 38%),
+        radial-gradient(circle at 50% 92%, rgba(228, 193, 249, 0.22), transparent 42%),
+        radial-gradient(circle at 84% 82%, rgba(208, 244, 222, 0.25), transparent 34%),
+        #f7f3f9;
+      transition: background 0.35s var(--ease-out);
+    }
+    body.studio-dark {
+      background:
+        radial-gradient(circle at 12% 16%, rgba(255, 153, 200, 0.10), transparent 36%),
+        radial-gradient(circle at 86% 18%, rgba(169, 222, 249, 0.10), transparent 38%),
+        radial-gradient(circle at 50% 92%, rgba(228, 193, 249, 0.12), transparent 42%),
+        #18141d;
+      color: #f3edf7;
+    }
+
+    .studio-layout {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 34px;
+      width: 100%;
+      max-width: 940px;
+    }
+
+    .studio-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      width: 282px;
+      padding: 20px;
+      border-radius: 26px;
+      background: rgba(255, 253, 250, 0.80);
+      border: 1.5px solid rgba(255, 255, 255, 0.94);
+      box-shadow: 0 18px 40px rgba(84, 62, 102, 0.08), inset 0 2px 0 rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(16px);
+    }
+    body.studio-dark .studio-panel {
+      background: rgba(44, 37, 52, 0.84);
+      border-color: rgba(255, 255, 255, 0.10);
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.35);
+    }
+
+    .studio-eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #8f6b9f; }
+    body.studio-dark .studio-eyebrow { color: var(--mauve); }
+    .studio-title { margin: 2px 0 0; font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
+    .studio-sub { margin: 4px 0 0; font-size: 12px; line-height: 1.45; color: var(--ink-sec); }
+    body.studio-dark .studio-sub { color: #bfb3ca; }
+    .studio-group { display: flex; flex-direction: column; gap: 7px; }
+    .studio-group-label { font-size: 11.5px; font-weight: 700; color: var(--ink-sec); }
+    body.studio-dark .studio-group-label { color: #b7aac4; }
+    .studio-segment {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 5px; padding: 4px;
+      border-radius: 14px; background: rgba(112, 88, 134, 0.07);
+    }
+    body.studio-dark .studio-segment { background: rgba(0, 0, 0, 0.28); }
+    .studio-seg-btn {
+      height: 32px; border: 0; border-radius: 10px; background: transparent;
+      color: var(--ink-sec); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    body.studio-dark .studio-seg-btn { color: #bfb3ca; }
+    .studio-seg-btn.active { background: #fff; color: var(--ink); font-weight: 700; box-shadow: 0 3px 10px rgba(74, 52, 92, 0.10); }
+    body.studio-dark .studio-seg-btn.active { background: #483d55; color: #fffafd; }
+
+    .studio-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .studio-chip {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-height: 36px; padding: 4px 9px; border: 1.5px solid rgba(114, 88, 136, 0.12);
+      border-radius: 13px; background: rgba(255, 255, 255, 0.88); color: var(--ink);
+      font: inherit; font-size: 11.5px; font-weight: 600; cursor: pointer;
+      transition: transform 0.14s var(--ease-spring), background 0.16s ease;
+    }
+    .studio-chip:hover { transform: translateY(-1px); background: #fff; }
+    .studio-chip.active { background: linear-gradient(135deg, rgba(228,193,249,0.48), rgba(169,222,249,0.45)); border-color: rgba(154,112,185,0.40); font-weight: 700; }
+    body.studio-dark .studio-chip { background: rgba(255,255,255,0.07); border-color: rgba(255,255,255,0.10); color: #f4eef8; }
+    body.studio-dark .studio-chip.active { background: rgba(228,193,249,0.22); border-color: rgba(228,193,249,0.45); }
+
+    .studio-list {
+      margin: 0; padding: 10px 12px; list-style: none; border-radius: 15px;
+      background: rgba(228, 193, 249, 0.14); display: flex; flex-direction: column; gap: 6px;
+      font-size: 11.5px; line-height: 1.38; color: var(--ink-sec);
+    }
+    body.studio-dark .studio-list { background: rgba(255,255,255,0.05); color: #c9bed4; }
+    .studio-list li { display: flex; gap: 6px; }
+    .studio-list li span.dot { color: #b04f82; font-weight: 700; }
+
+    /* =====================================================================
+       MARCO PIXEL 9 PRO XL
+       ===================================================================== */
+    .phone-frame {
+      position: relative;
+      width: 396px;
+      height: 844px;
+      padding: 11px;
+      border-radius: 54px;
+      background: linear-gradient(155deg, #f3eef6 0%, #c8c0cf 26%, #ebe6ef 55%, #b1a8ba 100%);
+      box-shadow:
+        0 34px 70px rgba(58, 43, 74, 0.22),
+        0 10px 24px rgba(58, 43, 74, 0.12),
+        inset 0 2px 2px rgba(255, 255, 255, 0.95),
+        inset 0 -3px 6px rgba(96, 84, 110, 0.35);
+      flex-shrink: 0;
+      transition: width 0.36s var(--ease-out), height 0.36s var(--ease-out), border-radius 0.36s var(--ease-out);
+    }
+    body.studio-dark .phone-frame {
+      background: linear-gradient(155deg, #544d5d 0%, #2c2633 32%, #443d4d 62%, #211c27 100%);
+      box-shadow: 0 36px 76px rgba(0, 0, 0, 0.55), inset 0 1.5px 1px rgba(255,255,255,0.25);
+    }
+    .phone-frame.compact { width: 360px; height: 744px; border-radius: 48px; }
+    .phone-frame::before, .phone-frame::after {
+      content: ""; position: absolute; right: -3.5px; width: 3.5px; border-radius: 0 3px 3px 0;
+      background: linear-gradient(180deg, #dcd5e3, #a99fb4);
+    }
+    .phone-frame::before { top: 158px; height: 48px; }
+    .phone-frame::after { top: 224px; height: 78px; }
+
+    .phone-bezel-inner {
+      position: relative; width: 100%; height: 100%; padding: 3px;
+      border-radius: 44px; background: #1b171f; overflow: hidden;
+      transition: border-radius 0.36s var(--ease-out);
+    }
+    .phone-frame.compact .phone-bezel-inner { border-radius: 38px; }
+
+    /* =====================================================================
+       PANTALLA INTERNA — DETALLE Y CONTROL TOTAL DE RUTA
+       ===================================================================== */
+    .app-screen {
+      position: relative; display: flex; flex-direction: column; width: 100%; height: 100%;
+      border-radius: 41px; overflow: hidden; background: #fffbf8; color: var(--ink); isolation: isolate;
+      transition: background 0.32s ease, color 0.32s ease, border-radius 0.36s var(--ease-out);
+    }
+    .phone-frame.compact .app-screen { border-radius: 35px; }
+
+    .sky-bg { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; background: #fffbf8; transition: background 0.32s ease; }
+    .aurora { position: absolute; border-radius: 50%; filter: blur(48px); }
+    .au-pink { top: -90px; left: -65px; width: 255px; height: 245px; background: radial-gradient(circle, rgba(255,153,200,0.42), transparent 72%); }
+    .au-blue { top: -75px; right: -75px; width: 265px; height: 250px; background: radial-gradient(circle, rgba(169,222,249,0.48), transparent 72%); }
+    .au-mauve { top: 80px; left: 48%; width: 270px; height: 220px; transform: translateX(-50%); background: radial-gradient(circle, rgba(228,193,249,0.34), transparent 72%); }
+    .au-lemon { top: 230px; left: -55px; width: 250px; height: 220px; background: radial-gradient(circle, rgba(252,246,189,0.48), transparent 72%); }
+    .au-mint { bottom: 70px; right: -60px; width: 240px; height: 220px; background: radial-gradient(circle, rgba(208,244,222,0.42), transparent 72%); }
+
+    .android-status {
+      position: relative; z-index: 10; display: flex; align-items: center; justify-content: space-between;
+      height: 40px; padding: 9px 22px 0; flex-shrink: 0; font-size: 13px; font-weight: 700; color: #463a52; user-select: none;
+    }
+    .camera-dot { position: absolute; top: 11px; left: 50%; width: 17px; height: 17px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(circle at 38% 36%, #393442 0%, #16131a 55%, #0c0a0f 100%); }
+    .status-icons { display: flex; align-items: center; gap: 6px; }
+
+    /* Top bar táctil */
+    .detail-header {
+      position: relative; z-index: 10; display: flex; align-items: center; gap: 10px;
+      padding: 6px 16px 10px; flex-shrink: 0;
+    }
+
+    .tactile-icon-btn {
+      position: relative; display: flex; align-items: center; justify-content: center;
+      width: 42px; height: 42px; flex-shrink: 0;
+      border: 1.5px solid rgba(255,255,255,0.94); border-radius: 15px;
+      background: linear-gradient(180deg, #fff 0%, #f9f5fc 100%); color: var(--ink); cursor: pointer;
+      box-shadow: 0 3px 0 rgba(182,154,204,0.34), 0 7px 14px rgba(130,102,155,0.12), inset 0 2px 1px rgba(255,255,255,0.96);
+      transition: transform 0.14s var(--ease-spring), box-shadow 0.14s ease;
+    }
+    .tactile-icon-btn:active { transform: translateY(2.5px); box-shadow: 0 0.5px 0 rgba(182,154,204,0.34); }
+    .tactile-icon-btn svg { width: 19px; height: 19px; }
+
+    .chat-badge {
+      position: absolute; top: -4px; right: -4px;
+      min-width: 18px; height: 18px; padding: 0 4px; border-radius: 999px;
+      background: #ff69a8; color: #fff; font-size: 10px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      border: 2px solid #fff;
+    }
+
+    .header-center {
+      flex: 1 1 auto; min-width: 0; cursor: pointer;
+    }
+    .header-route-row { display: flex; align-items: center; gap: 6px; }
+    .header-route-name {
+      margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .header-route-sub {
+      display: flex; align-items: center; gap: 6px; margin-top: 2px;
+      font-size: 11px; font-weight: 600; color: var(--ink-sec);
+      white-space: nowrap;
+    }
+    .live-pill {
+      display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0;
+      padding: 1.5px 7.5px; border-radius: 999px; white-space: nowrap;
+      background: rgba(228,193,249,0.52); color: var(--ink-plum);
+      font-size: 10px; font-weight: 700;
+    }
+    .live-dot { width: 5.5px; height: 5.5px; border-radius: 50%; background: #36c483; animation: livePulse 2s ease-in-out infinite; }
+
+    /* Cuerpo scrolleable */
+    .screen-scroll {
+      position: relative; z-index: 2; flex: 1 1 auto;
+      overflow-y: auto; overflow-x: hidden;
+      padding: 2px 16px 104px;
+      display: flex; flex-direction: column; gap: 12px;
+      scrollbar-width: none;
+    }
+    .screen-scroll::-webkit-scrollbar { display: none; }
+
+    /* ---------------------------------------------------------------------
+       HERO COCKPIT FINANCIERO Y DE AVANCE (TRANSPARENCIA TOTAL)
+       --------------------------------------------------------------------- */
+    .cockpit-card {
+      flex-shrink: 0;
+      padding: 15px 15px 14px;
+      border-radius: 26px;
+      background: linear-gradient(180deg, rgba(255,254,252,0.98) 0%, #fffdf9 55%, #fcf8ff 100%);
+      border: 1.5px solid rgba(255,255,255,0.96);
+      box-shadow:
+        0 5px 0 rgba(190,166,208,0.32),
+        0 16px 30px rgba(126,96,152,0.12),
+        inset 0 2.5px 1px rgba(255,255,255,0.98);
+      display: flex; flex-direction: column; gap: 11px;
+    }
+
+    .cockpit-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .cockpit-progress-title { font-size: 13px; font-weight: 700; }
+    .cockpit-progress-sub { font-size: 11.5px; font-weight: 600; color: var(--ink-sec); }
+
+    .progress-groove {
+      display: flex; height: 11px; padding: 1.5px; border-radius: 999px;
+      background: #f0eaf5;
+      box-shadow: inset 0 2px 4px rgba(84,62,108,0.12), inset 0 -1px 1px rgba(255,255,255,0.92);
+      overflow: hidden;
+    }
+    .progress-fill-ok {
+      height: 100%; border-radius: 999px;
+      background: linear-gradient(90deg, #98e5bc 0%, #5ec794 100%);
+      box-shadow: inset 0 1.5px 1px rgba(255,255,255,0.65);
+      transition: width 0.4s var(--ease-out);
+    }
+    .progress-fill-fail {
+      height: 100%; margin-left: 2px; border-radius: 999px;
+      background: linear-gradient(90deg, #ffa2cb 0%, #ef6ea7 100%);
+    }
+
+    /* Bandeja financiera de 3 columnas (tappable para ver desglose completo) */
+    .ledger-well {
+      display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px;
+      padding: 10px 8px; border-radius: 19px;
+      background: #f7f2fb; border: 1px solid rgba(190,160,212,0.20);
+      box-shadow: inset 0 2.5px 6px rgba(96,70,120,0.075), inset 0 -1.5px 2px rgba(255,255,255,0.96);
+      cursor: pointer; text-align: center;
+      transition: transform 0.14s var(--ease-spring), border-color 0.18s ease;
+    }
+    .ledger-well:active { transform: scale(0.985); }
+    .ledger-cell { display: flex; flex-direction: column; align-items: center; gap: 1px; position: relative; }
+    .ledger-cell:not(:last-child)::after {
+      content: ""; position: absolute; right: -3px; top: 5px; bottom: 5px;
+      width: 1px; background: rgba(154,126,178,0.20);
+    }
+    .ledger-lbl { font-size: 10px; font-weight: 600; color: var(--ink-sec); }
+    .ledger-val { font-size: 15.5px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+    .ledger-val.due { color: #87631d; }
+    .ledger-val.col { color: #246c4d; }
+    .ledger-val.fund { color: var(--ink-plum); }
+    .ledger-mini { font-size: 9.5px; font-weight: 600; color: var(--ink-muted); }
+
+    /* ---------------------------------------------------------------------
+       BARRA BENTO DE 4 COMANDOS TÁCTILES (CONTROL TOTAL EN 1 TOQUE)
+       --------------------------------------------------------------------- */
+    .cmd-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .cmd-tile {
+      position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 5px; height: 74px; padding: 8px 4px;
+      border-radius: 20px; border: 1.4px solid rgba(255,255,255,0.94);
+      font: inherit; font-size: 11px; font-weight: 700; cursor: pointer;
+      transition: transform 0.13s var(--ease-spring), box-shadow 0.13s ease;
+    }
+    .cmd-tile:active { transform: translateY(3px); }
+    .cmd-tile.mauve {
+      background: linear-gradient(155deg, #f7e9ff 0%, #e4c1f9 100%);
+      color: var(--ink-plum);
+      box-shadow: 0 3.5px 0 rgba(182,136,214,0.48), 0 8px 16px rgba(164,116,196,0.16), inset 0 2px 1px rgba(255,255,255,0.92);
+    }
+    .cmd-tile.blue {
+      background: linear-gradient(155deg, #e5f5fe 0%, #a9def9 100%);
+      color: var(--ink-blue);
+      box-shadow: 0 3.5px 0 rgba(114,178,214,0.48), 0 8px 16px rgba(108,174,210,0.16), inset 0 2px 1px rgba(255,255,255,0.92);
+    }
+    .cmd-tile.lemon {
+      background: linear-gradient(155deg, #fffbe2 0%, #fcf6bd 100%);
+      color: #6f5219;
+      box-shadow: 0 3.5px 0 rgba(204,185,112,0.50), 0 8px 16px rgba(188,164,92,0.16), inset 0 2px 1px rgba(255,255,255,0.92);
+    }
+    .cmd-tile.pink {
+      background: linear-gradient(155deg, #ffe2f0 0%, #ffb5d8 100%);
+      color: #82254b;
+      box-shadow: 0 3.5px 0 rgba(212,126,168,0.48), 0 8px 16px rgba(204,118,160,0.16), inset 0 2px 1px rgba(255,255,255,0.92);
+    }
+    .cmd-icon {
+      display: flex; align-items: center; justify-content: center;
+      width: 30px; height: 30px; border-radius: 11px;
+      background: rgba(255,255,255,0.72);
+      box-shadow: inset 0 1px 1px #fff, 0 2px 5px rgba(72,50,90,0.08);
+    }
+    .cmd-badge {
+      position: absolute; top: 6px; right: 6px;
+      min-width: 18px; height: 17px; padding: 0 4px; border-radius: 999px;
+      background: rgba(255,255,255,0.92); color: #82254b;
+      font-size: 9.5px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 2px 5px rgba(130,37,75,0.16);
+    }
+
+    /* ---------------------------------------------------------------------
+       CABECERA DE PARADAS + CONTROLES DINÁMICOS (VER TODO / REORDENAR)
+       --------------------------------------------------------------------- */
+    .stops-toolbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 2px 2px 0; flex-shrink: 0;
+    }
+    .stops-heading {
+      font-size: 11.5px; font-weight: 700; letter-spacing: 0.03em;
+      text-transform: uppercase; color: var(--ink-sec); white-space: nowrap;
+    }
+    .toolbar-pills { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .mini-toggle {
+      display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+      height: 30px; padding: 0 10px; border-radius: 11px;
+      border: 1.3px solid rgba(190,160,212,0.28); background: rgba(255,255,255,0.90);
+      color: var(--ink-sec); font: inherit; font-size: 11px; font-weight: 700; cursor: pointer;
+      box-shadow: 0 2px 0 rgba(182,158,204,0.22);
+      transition: transform 0.12s var(--ease-spring), background 0.16s ease, color 0.16s ease;
+    }
+    .mini-toggle:active { transform: translateY(1.5px); }
+    .mini-toggle.active {
+      background: linear-gradient(145deg, #f3dcfe, #e4c1f9);
+      border-color: rgba(255,255,255,0.92); color: var(--ink-plum);
+      box-shadow: 0 2.5px 0 rgba(176,132,206,0.44);
+    }
+
+    .filter-strip {
+      display: flex; align-items: center; gap: 7px; flex-shrink: 0;
+      overflow-x: auto; padding: 1px 1px 4px; scrollbar-width: none;
+    }
+    .filter-strip::-webkit-scrollbar { display: none; }
+    .filter-pill {
+      display: inline-flex; align-items: center; flex-shrink: 0; height: 32px; padding: 0 11px;
+      border-radius: 12px; border: 1.3px solid rgba(190,160,212,0.24); background: rgba(255,255,255,0.88);
+      color: var(--ink-sec); font: inherit; font-size: 11.5px; font-weight: 600; cursor: pointer;
+      box-shadow: 0 2px 0 rgba(182,158,204,0.18);
+    }
+    .filter-pill.active {
+      background: linear-gradient(145deg, #d7effe, #a9def9); border-color: rgba(255,255,255,0.92);
+      color: var(--ink-blue); font-weight: 700; box-shadow: 0 2.5px 0 rgba(114,178,214,0.44);
+    }
+
+    .reorder-banner {
+      display: none; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 9px 13px; border-radius: 16px; flex-shrink: 0;
+      background: linear-gradient(135deg, rgba(228,193,249,0.42), rgba(169,222,249,0.34));
+      border: 1.2px solid rgba(228,193,249,0.68);
+      font-size: 11.5px; font-weight: 700; color: var(--ink-plum);
+    }
+    .app-screen.reorder-mode .reorder-banner { display: flex; }
+
+    /* ---------------------------------------------------------------------
+       TARJETAS DE PARADA CON RAYOS-X (VER QUÉ TRAE CADA PEDIDO AL INSTANTE)
+       --------------------------------------------------------------------- */
+    .stops-stack { display: flex; flex-direction: column; gap: 12px; flex-shrink: 0; }
+
+    .stop-card {
+      position: relative;
+      border-radius: 25px;
+      background: linear-gradient(180deg, rgba(255,254,252,0.99) 0%, #fffdf9 60%, #fcf8ff 100%);
+      border: 1.5px solid rgba(255,255,255,0.96);
+      box-shadow:
+        0 4px 0 rgba(190,166,208,0.28),
+        0 12px 24px rgba(126,96,152,0.10),
+        inset 0 2px 1px rgba(255,255,255,0.98);
+      overflow: hidden;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .stop-card.is-next {
+      border-color: rgba(228,193,249,0.92);
+      box-shadow:
+        0 4.5px 0 rgba(186,142,216,0.42),
+        0 14px 28px rgba(154,108,186,0.15),
+        inset 0 2px 1px rgba(255,255,255,0.98);
+    }
+    .stop-card.is-failed {
+      border-color: rgba(255,153,200,0.72);
+    }
+
+    .stop-head {
+      display: flex; align-items: flex-start; gap: 11px;
+      padding: 13px 13px 12px; cursor: pointer;
+    }
+
+    /* Cojín 3D de número de parada */
+    .stop-num-pillow {
+      display: flex; align-items: center; justify-content: center;
+      width: 38px; height: 38px; flex-shrink: 0;
+      border-radius: 13px; border: 1px solid rgba(255,255,255,0.90);
+      font-size: 14px; font-weight: 700;
+    }
+    .stop-num-pillow.next {
+      background: linear-gradient(145deg, #ffd4e9 0%, #e4c1f9 100%);
+      color: var(--ink-plum);
+      box-shadow: 0 3px 0 rgba(202,138,198,0.50), inset 0 1.5px 1px rgba(255,255,255,0.92);
+    }
+    .stop-num-pillow.pending {
+      background: linear-gradient(145deg, #d7effe 0%, #a9def9 100%);
+      color: var(--ink-blue);
+      box-shadow: 0 3px 0 rgba(114,178,214,0.46), inset 0 1.5px 1px rgba(255,255,255,0.92);
+    }
+    .stop-num-pillow.delivered {
+      background: linear-gradient(145deg, #dcf8e8 0%, #b5ebd0 100%);
+      color: var(--ink-mint);
+      box-shadow: 0 3px 0 rgba(114,192,150,0.46), inset 0 1.5px 1px rgba(255,255,255,0.92);
+    }
+    .stop-num-pillow.failed {
+      background: linear-gradient(145deg, #ffd4e7 0%, #ff99c8 100%);
+      color: var(--ink-rose);
+      box-shadow: 0 3px 0 rgba(204,108,150,0.48), inset 0 1.5px 1px rgba(255,255,255,0.92);
+    }
+
+    .stop-main { flex: 1 1 auto; min-width: 0; }
+    .stop-name-row { display: flex; align-items: center; gap: 6px; }
+    .stop-client {
+      margin: 0; font-size: 14.5px; font-weight: 700; letter-spacing: -0.015em;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .client-tag {
+      padding: 1.5px 6.5px; border-radius: 7px; font-size: 9.5px; font-weight: 700; flex-shrink: 0;
+    }
+    .client-tag.vip { background: rgba(252,246,189,0.95); color: #75581b; }
+    .client-tag.tanda { background: rgba(228,193,249,0.58); color: var(--ink-plum); }
+    .client-tag.bag { background: rgba(169,222,249,0.46); color: var(--ink-blue); }
+
+    .stop-address {
+      margin-top: 2px; font-size: 11.5px; color: var(--ink-sec);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .stop-address.nogps { color: var(--ink-rose); font-weight: 600; }
+
+    /* Teaser de artículos visible cuando la parada está colapsada */
+    .stop-teaser {
+      margin-top: 6px;
+      display: inline-flex; align-items: center; gap: 5px;
+      max-width: 100%;
+      padding: 4px 8.5px; border-radius: 10px;
+      background: #f5effa;
+      font-size: 11px; font-weight: 600; color: #5b486b;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .stop-card.expanded .stop-teaser { display: none; }
+
+    .stop-right {
+      display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex-shrink: 0;
+    }
+    .pay-pill {
+      padding: 4px 9px; border-radius: 11px; font-size: 11.5px; font-weight: 700;
+      font-variant-numeric: tabular-nums; white-space: nowrap;
+    }
+    .pay-pill.due { background: rgba(252,246,189,0.92); color: #6e5114; }
+    .pay-pill.paid { background: rgba(208,244,222,0.82); color: var(--ink-mint); }
+    .pay-pill.tanda { background: rgba(228,193,249,0.54); color: var(--ink-plum); }
+    .pay-pill.alert { background: rgba(255,153,200,0.34); color: var(--ink-rose); }
+
+    .expand-cue {
+      display: flex; align-items: center; gap: 3px;
+      font-size: 10.5px; font-weight: 700; color: var(--ink-muted);
+    }
+    .expand-cue svg { transition: transform 0.24s var(--ease-spring); }
+    .stop-card.expanded .expand-cue svg { transform: rotate(180deg); }
+
+    /* Controles de reordenamiento inline (solo visibles en modo Reordenar) */
+    .reorder-controls {
+      display: none; flex-direction: column; gap: 4px; flex-shrink: 0;
+    }
+    .app-screen.reorder-mode .reorder-controls { display: flex; }
+    .app-screen.reorder-mode .stop-right { display: none; }
+    .move-btn {
+      display: flex; align-items: center; justify-content: center;
+      width: 34px; height: 30px; border-radius: 10px;
+      border: 1.2px solid rgba(190,160,212,0.34); background: #f8f3fc; color: var(--ink-plum);
+      cursor: pointer;
+    }
+    .move-btn:disabled { opacity: 0.30; cursor: default; }
+
+    /* ---------------------------------------------------------------------
+       PANEL EXPANDIDO RAYOS-X (ARTÍCULOS, PAGOS, BOLSAS QR, NOTAS Y ACCIONES)
+       --------------------------------------------------------------------- */
+    .xray-drawer {
+      display: grid; grid-template-rows: 0fr;
+      transition: grid-template-rows 0.30s var(--ease-out);
+    }
+    .stop-card.expanded .xray-drawer { grid-template-rows: 1fr; }
+    .xray-inner { overflow: hidden; }
+
+    .xray-body {
+      padding: 0 13px 13px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+
+    /* Sección 1: Lista de artículos del pedido */
+    .manifest-well {
+      padding: 11px 12px; border-radius: 17px;
+      background: #f8f4fb; border: 1px solid rgba(190,160,212,0.18);
+      box-shadow: inset 0 2px 5px rgba(96,70,120,0.065), inset 0 -1.5px 2px rgba(255,255,255,0.95);
+      display: flex; flex-direction: column; gap: 7px;
+    }
+    .section-kicker {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 10.5px; font-weight: 700; letter-spacing: 0.04em;
+      text-transform: uppercase; color: var(--ink-sec);
+    }
+
+    .item-row {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+      font-size: 12px;
+    }
+    .item-left { display: flex; align-items: baseline; gap: 7px; min-width: 0; }
+    .item-qty {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 22px; height: 20px; padding: 0 5px; border-radius: 7px;
+      background: #ffffff; color: var(--ink-plum); font-size: 11px; font-weight: 700;
+      box-shadow: 0 1.5px 4px rgba(102,74,128,0.10); flex-shrink: 0;
+    }
+    .item-name { font-weight: 600; color: var(--ink); }
+    .item-price { font-weight: 700; color: var(--ink-sec); font-variant-numeric: tabular-nums; flex-shrink: 0; }
+
+    .manifest-divider { height: 1px; background: rgba(154,126,178,0.18); margin: 2px 0; }
+
+    .pay-summary-row {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 11.5px; font-weight: 600; color: var(--ink-sec);
+    }
+    .pay-summary-row.strong { font-size: 12.5px; font-weight: 700; color: var(--ink); }
+    .pay-summary-row .paid-val { color: #246c4d; }
+    .pay-summary-row .due-val { color: #87631d; }
+
+    /* Sección 2: Bolsas físicas QR + impresión térmica individual */
+    .bags-row {
+      display: flex; flex-wrap: wrap; gap: 6px;
+    }
+    .bag-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 8px 5px 10px; border-radius: 12px;
+      background: #ffffff; border: 1.2px solid rgba(190,160,212,0.28);
+      font-size: 11px; font-weight: 700; color: var(--ink);
+      box-shadow: 0 2px 6px rgba(108,82,134,0.07);
+    }
+    .bag-state {
+      width: 7px; height: 7px; border-radius: 50%;
+    }
+    .bag-state.loaded { background: #49c48a; }
+    .bag-state.created { background: #f0b956; }
+    .bag-state.delivered { background: #6abae6; }
+    .bag-print-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 24px; height: 24px; border: 0; border-radius: 8px;
+      background: rgba(228,193,249,0.45); color: var(--ink-plum); cursor: pointer;
+    }
+    .bag-print-btn:active { transform: scale(0.90); }
+
+    /* Sección 3: Instrucciones, notas editables y evidencia/falla */
+    .note-box {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
+      padding: 9px 11px; border-radius: 14px;
+      background: rgba(169,222,249,0.24); border: 1px solid rgba(169,222,249,0.48);
+      font-size: 11.5px; line-height: 1.38; color: var(--ink-blue);
+    }
+    .note-box.alert {
+      background: rgba(255,153,200,0.22); border-color: rgba(255,153,200,0.52); color: var(--ink-rose);
+    }
+    .note-box.success {
+      background: rgba(208,244,222,0.52); border-color: rgba(132,204,166,0.45); color: var(--ink-mint);
+    }
+    .note-edit-btn {
+      flex-shrink: 0; padding: 3px 8px; border: 0; border-radius: 8px;
+      background: rgba(255,255,255,0.85); color: var(--ink-blue);
+      font: inherit; font-size: 10.5px; font-weight: 700; cursor: pointer;
+    }
+
+    /* Sección 4: Botonera de control total por parada */
+    .stop-actions-row {
+      display: grid; grid-template-columns: 1.15fr 1fr 1fr auto; gap: 7px;
+      padding-top: 2px;
+    }
+    .stop-act-btn {
+      height: 40px; padding: 0 8px; border-radius: 13px;
+      border: 1.2px solid rgba(255,255,255,0.92);
+      font: inherit; font-size: 11.5px; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      cursor: pointer; transition: transform 0.12s var(--ease-spring);
+    }
+    .stop-act-btn:active { transform: translateY(2px); }
+    .stop-act-btn.nav {
+      background: linear-gradient(155deg, #dff3fe, #b3e2fb); color: var(--ink-blue);
+      box-shadow: 0 2.5px 0 rgba(114,178,214,0.45);
+    }
+    .stop-act-btn.call {
+      background: linear-gradient(155deg, #e1faec, #c4f0d8); color: var(--ink-mint);
+      box-shadow: 0 2.5px 0 rgba(112,188,146,0.45);
+    }
+    .stop-act-btn.wa {
+      background: linear-gradient(155deg, #f3dcfe, #e4c1f9); color: var(--ink-plum);
+      box-shadow: 0 2.5px 0 rgba(176,132,206,0.45);
+    }
+    .stop-act-btn.del {
+      width: 40px; padding: 0;
+      background: rgba(255,153,200,0.24); border-color: rgba(255,153,200,0.45); color: var(--ink-rose);
+      box-shadow: 0 2px 0 rgba(204,112,154,0.32);
+    }
+
+    /* ---------------------------------------------------------------------
+       BARRA INFERIOR PERSISTENTE — BOTÓN BURBUJA 3D «MODO REPARTO»
+       --------------------------------------------------------------------- */
+    .bottom-dock {
+      position: absolute; left: 0; right: 0; bottom: 0; z-index: 15;
+      padding: 12px 18px 20px;
+      background: linear-gradient(180deg, rgba(255,251,248,0) 0%, rgba(255,251,248,0.92) 26%, rgba(255,251,248,0.99) 100%);
+    }
+
+    .dock-bubble-wrap { position: relative; padding-bottom: 5px; }
+    .dock-bubble-pedestal {
+      position: absolute; left: 0; right: 0; bottom: 0; height: 54px; border-radius: 21px;
+      background: linear-gradient(90deg, #74c29a, #69ba90);
+      box-shadow: 0 12px 24px rgba(88,172,128,0.32);
+    }
+    .dock-bubble-btn {
+      position: relative; z-index: 2; width: 100%; height: 54px; padding: 0 20px;
+      border: 1.5px solid rgba(132,204,166,0.52); border-radius: 21px;
+      background: linear-gradient(180deg, #def9ea 0%, #c8f2da 50%, #a6e6c4 100%);
+      box-shadow: inset 0 2.5px 1px rgba(255,255,255,0.94), inset 0 -4px 7px rgba(74,160,114,0.22);
+      color: var(--ink-mint); font: inherit; font-size: 15px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center; gap: 9px;
+      cursor: pointer; overflow: hidden; transition: transform 0.14s var(--ease-spring);
+    }
+    .dock-bubble-btn::before {
+      content: ""; position: absolute; top: 3px; left: 16px; right: 16px; height: 18px;
+      border-radius: 14px; background: linear-gradient(180deg, rgba(255,255,255,0.58), transparent); pointer-events: none;
+    }
+    .dock-bubble-btn:active { transform: translateY(4.5px); }
+    .dock-pill-tag {
+      padding: 2.5px 8px; border-radius: 999px;
+      background: rgba(29,68,52,0.12); font-size: 11px; font-weight: 700;
+    }
+
+    .nav-pill { position: absolute; left: 0; right: 0; bottom: 6px; z-index: 16; display: flex; justify-content: center; pointer-events: none; }
+    .nav-pill span { width: 114px; height: 4.5px; border-radius: 999px; background: rgba(68,54,82,0.22); }
+
+    /* Bottom Sheets táctiles (Impresora E40 / Desglose financiero / Nota / Menú) */
+    .sheet-scrim {
+      position: absolute; inset: 0; z-index: 30;
+      background: rgba(34,24,44,0.34); backdrop-filter: blur(4px);
+      display: flex; align-items: flex-end; opacity: 0; pointer-events: none;
+      transition: opacity 0.24s ease;
+    }
+    .sheet-scrim.open { opacity: 1; pointer-events: auto; }
+    .bottom-sheet {
+      width: 100%; padding: 12px 18px 24px; border-radius: 32px 32px 0 0;
+      background: linear-gradient(180deg, #fffefc 0%, #fcf8ff 100%);
+      border-top: 2px solid #fff; box-shadow: 0 -18px 42px rgba(56,38,74,0.20);
+      transform: translateY(100%); transition: transform 0.32s var(--ease-out);
+      max-height: 80%; overflow-y: auto;
+    }
+    .sheet-scrim.open .bottom-sheet { transform: translateY(0); }
+    .sheet-handle { width: 40px; height: 4.5px; margin: 0 auto 14px; border-radius: 999px; background: rgba(132,108,154,0.26); }
+    .sheet-title { margin: 0 0 3px; font-size: 16.5px; font-weight: 700; }
+    .sheet-subtitle { margin: 0 0 13px; font-size: 12px; color: var(--ink-sec); }
+    .sheet-list { display: flex; flex-direction: column; gap: 8px; }
+    .sheet-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 11px 13px; border-radius: 16px;
+      background: #f8f4fb; border: 1px solid rgba(190,160,212,0.18);
+      font-size: 12.5px; font-weight: 600;
+    }
+    .sheet-btn {
+      display: flex; align-items: center; gap: 11px; width: 100%; padding: 11px 13px;
+      border-radius: 16px; border: 1.2px solid rgba(190,160,212,0.20);
+      background: #f8f4fb; color: var(--ink); font: inherit; font-size: 13px; font-weight: 600;
+      text-align: left; cursor: pointer;
+    }
+    .sheet-btn.danger { color: var(--ink-rose); background: rgba(255,153,200,0.15); border-color: rgba(255,153,200,0.36); }
+    .sheet-ic { display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 11px; flex-shrink: 0; }
+    .sheet-textarea {
+      width: 100%; min-height: 82px; padding: 11px 13px; border-radius: 15px;
+      border: 1.5px solid rgba(190,160,212,0.34); background: #fff; color: var(--ink);
+      font: inherit; font-size: 13px; font-weight: 500; outline: none; resize: none;
+    }
+
+    .app-toast {
+      position: absolute; left: 16px; right: 16px; bottom: 88px; z-index: 40;
+      padding: 10px 14px; border-radius: 15px; background: #342a3d; color: #fffafd;
+      font-size: 12.5px; font-weight: 600; box-shadow: 0 12px 28px rgba(34,24,44,0.28);
+      opacity: 0; transform: translateY(10px); pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.24s var(--ease-out);
+    }
+    .app-toast.show { opacity: 1; transform: translateY(0); }
+
+    /* =====================================================================
+       TEMA OSCURO NOCTURNO
+       ===================================================================== */
+    .app-screen.theme-dark { background: #251f2b; color: #fffafd; }
+    .app-screen.theme-dark .sky-bg { background: #251f2b; }
+    .app-screen.theme-dark .au-pink { background: radial-gradient(circle, rgba(255,153,200,0.18), transparent 72%); }
+    .app-screen.theme-dark .au-blue { background: radial-gradient(circle, rgba(169,222,249,0.18), transparent 72%); }
+    .app-screen.theme-dark .au-mauve { background: radial-gradient(circle, rgba(228,193,249,0.20), transparent 72%); }
+    .app-screen.theme-dark .au-lemon { background: radial-gradient(circle, rgba(252,246,189,0.10), transparent 72%); }
+    .app-screen.theme-dark .au-mint { background: radial-gradient(circle, rgba(208,244,222,0.12), transparent 72%); }
+    .app-screen.theme-dark .android-status { color: #ece4f4; }
+    .app-screen.theme-dark .tactile-icon-btn {
+      background: linear-gradient(180deg, #3b3346 0%, #312a3a 100%); border-color: rgba(255,255,255,0.12);
+      color: #fffafd; box-shadow: 0 3px 0 rgba(16,12,22,0.58);
+    }
+    .app-screen.theme-dark .chat-badge { border-color: #362e40; }
+    .app-screen.theme-dark .header-route-sub,
+    .app-screen.theme-dark .cockpit-progress-sub,
+    .app-screen.theme-dark .ledger-lbl,
+    .app-screen.theme-dark .stops-heading,
+    .app-screen.theme-dark .stop-address,
+    .app-screen.theme-dark .section-kicker,
+    .app-screen.theme-dark .item-price,
+    .app-screen.theme-dark .pay-summary-row { color: #bfb2cc; }
+    .app-screen.theme-dark .live-pill { background: rgba(228,193,249,0.22); color: var(--mauve); }
+    .app-screen.theme-dark .cockpit-card,
+    .app-screen.theme-dark .stop-card {
+      background: linear-gradient(180deg, #362e40 0%, #2f2738 100%);
+      border-color: rgba(255,255,255,0.11);
+      box-shadow: 0 4.5px 0 rgba(14,10,20,0.55), 0 14px 28px rgba(0,0,0,0.34);
+    }
+    .app-screen.theme-dark .stop-card.is-next { border-color: rgba(228,193,249,0.45); }
+    .app-screen.theme-dark .progress-groove { background: #231d2b; }
+    .app-screen.theme-dark .ledger-well,
+    .app-screen.theme-dark .manifest-well { background: #292232; border-color: rgba(255,255,255,0.08); }
+    .app-screen.theme-dark .ledger-val.due,
+    .app-screen.theme-dark .pay-summary-row .due-val { color: var(--lemon-chiffon); }
+    .app-screen.theme-dark .ledger-val.col,
+    .app-screen.theme-dark .pay-summary-row .paid-val { color: var(--frosted-mint); }
+    .app-screen.theme-dark .ledger-val.fund { color: var(--mauve); }
+    .app-screen.theme-dark .cmd-tile.mauve { background: linear-gradient(155deg, #4b3a59, #3c2e48); border-color: rgba(228,193,249,0.28); color: var(--mauve); box-shadow: 0 3.5px 0 rgba(12,8,18,0.55); }
+    .app-screen.theme-dark .cmd-tile.blue { background: linear-gradient(155deg, #2d4252, #253644); border-color: rgba(169,222,249,0.28); color: var(--icy-blue); box-shadow: 0 3.5px 0 rgba(12,8,18,0.55); }
+    .app-screen.theme-dark .cmd-tile.lemon { background: linear-gradient(155deg, #4d452c, #3d3623); border-color: rgba(252,246,189,0.28); color: var(--lemon-chiffon); box-shadow: 0 3.5px 0 rgba(12,8,18,0.55); }
+    .app-screen.theme-dark .cmd-tile.pink { background: linear-gradient(155deg, #523043, #422636); border-color: rgba(255,153,200,0.28); color: #ffb8d9; box-shadow: 0 3.5px 0 rgba(12,8,18,0.55); }
+    .app-screen.theme-dark .cmd-icon { background: rgba(255,255,255,0.12); }
+    .app-screen.theme-dark .cmd-badge { background: #ff99c8; color: #3d182b; }
+    .app-screen.theme-dark .mini-toggle,
+    .app-screen.theme-dark .filter-pill { background: #332b3d; border-color: rgba(255,255,255,0.10); color: #d0c4dc; box-shadow: 0 2px 0 rgba(0,0,0,0.42); }
+    .app-screen.theme-dark .mini-toggle.active { background: rgba(228,193,249,0.28); border-color: rgba(228,193,249,0.52); color: #fffafd; }
+    .app-screen.theme-dark .filter-pill.active { background: rgba(169,222,249,0.26); border-color: rgba(169,222,249,0.52); color: #fffafd; }
+    .app-screen.theme-dark .stop-teaser { background: #2a2333; color: #d5c8e2; }
+    .app-screen.theme-dark .item-qty { background: #3f354b; color: var(--mauve); }
+    .app-screen.theme-dark .item-name,
+    .app-screen.theme-dark .pay-summary-row.strong { color: #fffafd; }
+    .app-screen.theme-dark .bag-chip { background: #342c3e; border-color: rgba(255,255,255,0.12); color: #fffafd; }
+    .app-screen.theme-dark .bag-print-btn { background: rgba(228,193,249,0.22); color: var(--mauve); }
+    .app-screen.theme-dark .note-box { background: rgba(169,222,249,0.14); border-color: rgba(169,222,249,0.28); color: #ccebfd; }
+    .app-screen.theme-dark .note-box.alert { background: rgba(255,153,200,0.16); border-color: rgba(255,153,200,0.34); color: #ffc2de; }
+    .app-screen.theme-dark .note-box.success { background: rgba(208,244,222,0.16); border-color: rgba(208,244,222,0.32); color: var(--frosted-mint); }
+    .app-screen.theme-dark .note-edit-btn { background: rgba(255,255,255,0.14); color: #fffafd; }
+    .app-screen.theme-dark .pay-pill.due { background: rgba(252,246,189,0.20); color: var(--lemon-chiffon); }
+    .app-screen.theme-dark .pay-pill.paid { background: rgba(208,244,222,0.20); color: var(--frosted-mint); }
+    .app-screen.theme-dark .pay-pill.tanda { background: rgba(228,193,249,0.22); color: var(--mauve); }
+    .app-screen.theme-dark .pay-pill.alert { background: rgba(255,153,200,0.22); color: #ffb8d9; }
+    .app-screen.theme-dark .bottom-dock { background: linear-gradient(180deg, rgba(37,31,43,0) 0%, rgba(37,31,43,0.94) 28%, #251f2b 100%); }
+    .app-screen.theme-dark .bottom-sheet { background: linear-gradient(180deg, #362e40 0%, #2c2534 100%); border-top-color: rgba(255,255,255,0.14); color: #fffafd; }
+    .app-screen.theme-dark .sheet-subtitle { color: #bfb2cc; }
+    .app-screen.theme-dark .sheet-row,
+    .app-screen.theme-dark .sheet-btn { background: #2b2333; border-color: rgba(255,255,255,0.08); color: #fffafd; }
+    .app-screen.theme-dark .sheet-textarea { background: #261f2e; color: #fffafd; border-color: rgba(255,255,255,0.16); }
+    .app-screen.theme-dark .nav-pill span { background: rgba(255,250,254,0.28); }
+
+    @keyframes livePulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.22); opacity: 0.72; } }
+    @media (max-width: 820px) {
+      .studio-layout { flex-direction: column-reverse; gap: 18px; }
+      .studio-panel { width: min(100%, 396px); }
+    }
+  </style>
+</head>
+<body>
+  <div class="studio-layout">
+    <!-- ===============================================================
+         MARCO PIXEL 9 PRO XL — DETALLE DE RUTA INTERACTIVO
+         =============================================================== -->
+    <main class="phone-frame" id="phoneFrame" aria-label="Vista previa interactiva de Detalle de Ruta">
+      <div class="phone-bezel-inner">
+        <div class="app-screen" id="appScreen">
+          <div class="sky-bg" aria-hidden="true">
+            <div class="aurora au-pink"></div><div class="aurora au-blue"></div>
+            <div class="aurora au-mauve"></div><div class="aurora au-lemon"></div><div class="aurora au-mint"></div>
+          </div>
+
+          <div class="android-status" aria-hidden="true">
+            <span>12:48</span>
+            <div class="camera-dot"></div>
+            <div class="status-icons">
+              <svg width="15" height="12" viewBox="0 0 15 12" fill="currentColor"><rect x="0" y="7" width="2.4" height="5" rx="1"/><rect x="4" y="5" width="2.4" height="7" rx="1"/><rect x="8" y="2.5" width="2.4" height="9.5" rx="1"/><rect x="12" y="0" width="2.4" height="12" rx="1"/></svg>
+              <svg width="15" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M1.5 4.2a9.8 9.8 0 0 1 13 0"/><path d="M4.3 7.1a5.8 5.8 0 0 1 7.4 0"/><circle cx="8" cy="10.2" r="1.2" fill="currentColor" stroke="none"/></svg>
+              <svg width="21" height="11" viewBox="0 0 22 12" fill="none"><rect x="0.8" y="1.2" width="18" height="9.6" rx="3" stroke="currentColor" stroke-width="1.5"/><rect x="2.8" y="3.2" width="13.2" height="5.6" rx="1.4" fill="currentColor"/><path d="M20.5 4.2v3.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            </div>
+          </div>
+
+          <!-- Header táctil -->
+          <header class="detail-header">
+            <button type="button" class="tactile-icon-btn" id="backBtn" aria-label="Regresar a rutas">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+
+            <div class="header-center" id="headerTitleTap" title="Toca para renombrar">
+              <div class="header-route-row">
+                <h1 class="header-route-name" id="routeNameTitle">Ruta Norte · Mañana</h1>
+              </div>
+              <div class="header-route-sub">
+                <span class="live-pill"><span class="live-dot"></span>En curso</span>
+                <span>#48 · 10:15</span>
+              </div>
+            </div>
+
+            <button type="button" class="tactile-icon-btn" id="chatBtn" aria-label="Chat de ruta">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z"/></svg>
+              <span class="chat-badge">2</span>
+            </button>
+            <button type="button" class="tactile-icon-btn" id="moreBtn" aria-label="Más acciones">
+              <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg>
+            </button>
+          </header>
+
+          <!-- Contenido scrolleable -->
+          <div class="screen-scroll">
+            <!-- Cockpit financiero y de progreso -->
+            <section class="cockpit-card" aria-label="Resumen operativo y financiero">
+              <div class="cockpit-top">
+                <span class="cockpit-progress-title" id="progressTitle">2 de 5 paradas · 40%</span>
+                <span class="cockpit-progress-sub" id="progressSub">2 pendientes · 1 fallida</span>
+              </div>
+              <div class="progress-groove" aria-hidden="true">
+                <div class="progress-fill-ok" id="progOk" style="width:40%"></div>
+                <div class="progress-fill-fail" id="progFail" style="width:20%"></div>
+              </div>
+              <div class="ledger-well" id="ledgerTrigger" role="button" tabindex="0" title="Toca para ver corte y gastos en detalle">
+                <div class="ledger-cell">
+                  <span class="ledger-lbl">Por cobrar</span>
+                  <span class="ledger-val due" id="valDue">$1,340</span>
+                  <span class="ledger-mini">saldo en calle</span>
+                </div>
+                <div class="ledger-cell">
+                  <span class="ledger-lbl">Cobrado</span>
+                  <span class="ledger-val col" id="valCol">$1,820</span>
+                  <span class="ledger-mini">Ef. $930 · Tr. $890</span>
+                </div>
+                <div class="ledger-cell">
+                  <span class="ledger-lbl">Caja / Gastos</span>
+                  <span class="ledger-val fund">$500</span>
+                  <span class="ledger-mini">-$180 gastos ›</span>
+                </div>
+              </div>
+            </section>
+
+            <!-- Barra Bento de 4 comandos táctiles -->
+            <section class="cmd-grid" aria-label="Acciones rápidas de la ruta">
+              <button type="button" class="cmd-tile mauve" id="cmdOptimize">
+                <span class="cmd-icon">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z"/></svg>
+                </span>
+                <span>Optimizar</span>
+              </button>
+              <button type="button" class="cmd-tile blue" id="cmdEdit">
+                <span class="cmd-icon">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                </span>
+                <span>Armar</span>
+              </button>
+              <button type="button" class="cmd-tile lemon" id="cmdFund">
+                <span class="cmd-icon">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="2" y="6" width="20" height="13" rx="3"/><path d="M16 12.5h.01M2 10h20"/></svg>
+                </span>
+                <span>Caja $500</span>
+              </button>
+              <button type="button" class="cmd-tile pink" id="cmdPrint">
+                <span class="cmd-badge">7</span>
+                <span class="cmd-icon">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                </span>
+                <span>Etiquetas</span>
+              </button>
+            </section>
+
+            <!-- Barra de paradas + Ver todo / Reordenar -->
+            <div class="stops-toolbar">
+              <span class="stops-heading" id="stopsHeading">5 paradas · 11 artículos</span>
+              <div class="toolbar-pills">
+                <button type="button" class="mini-toggle" id="expandAllBtn">Ver todo</button>
+                <button type="button" class="mini-toggle" id="reorderBtn">Reordenar</button>
+              </div>
+            </div>
+
+            <!-- Filtros rápidos de paradas -->
+            <div class="filter-strip" id="stopFilters"></div>
+
+            <!-- Banner activo solo en modo reordenar -->
+            <div class="reorder-banner">
+              <span>Toca ↑ ↓ para ajustar el orden de entrega</span>
+              <button type="button" class="mini-toggle active" id="doneReorderBtn">Listo</button>
+            </div>
+
+            <!-- Lista de paradas con Rayos-X desplegable -->
+            <div class="stops-stack" id="stopsStack"></div>
+          </div>
+
+          <!-- Dock inferior persistente con botón burbuja 3D -->
+          <div class="bottom-dock">
+            <div class="dock-bubble-wrap">
+              <div class="dock-bubble-pedestal" aria-hidden="true"></div>
+              <button type="button" class="dock-bubble-btn" id="openDriverBtn">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v14l11-7-11-7Z"/></svg>
+                <span>Continuar reparto</span>
+                <span class="dock-pill-tag">Parada #2</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="app-toast" id="appToast" role="status"></div>
+          <div class="sheet-scrim" id="sheetScrim"><div class="bottom-sheet" id="bottomSheet" role="dialog" aria-modal="true"></div></div>
+          <div class="nav-pill" aria-hidden="true"><span></span></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- ===============================================================
+         PANEL EXTERNO DE PRUEBAS
+         =============================================================== -->
+    <aside class="studio-panel" aria-label="Controles de vista previa">
+      <div>
+        <span class="studio-eyebrow">Transparencia y Control Total · v2</span>
+        <h2 class="studio-title">Detalle de Ruta</h2>
+        <p class="studio-sub">Inspecciona productos, pagos, bolsas QR, notas y orden de cada pedido sin salir al modo reparto.</p>
+      </div>
+
+      <div class="studio-group">
+        <span class="studio-group-label">Dispositivo</span>
+        <div class="studio-segment">
+          <button type="button" class="studio-seg-btn active" id="sizePixel">Pixel 9 Pro XL</button>
+          <button type="button" class="studio-seg-btn" id="sizeCompact">Compacto 360</button>
+        </div>
+      </div>
+
+      <div class="studio-group">
+        <span class="studio-group-label">Tema</span>
+        <div class="studio-segment">
+          <button type="button" class="studio-seg-btn active" id="themeLight">Claro</button>
+          <button type="button" class="studio-seg-btn" id="themeDark">Oscuro</button>
+        </div>
+      </div>
+
+      <div class="studio-group">
+        <span class="studio-group-label">Abrir paneles táctiles</span>
+        <div class="studio-actions">
+          <button type="button" class="studio-chip" id="demoLedger">Desglose caja</button>
+          <button type="button" class="studio-chip" id="demoPrinter">Impresora E40</button>
+          <button type="button" class="studio-chip" id="demoExpandAll">Rayos-X todo</button>
+          <button type="button" class="studio-chip" id="demoReorder">Reordenar</button>
+        </div>
+      </div>
+
+      <div class="studio-group">
+        <span class="studio-group-label">Prueba el dinamismo</span>
+        <ul class="studio-list">
+          <li><span class="dot">•</span><span>Toca cualquier parada para desplegar sus <strong>artículos, abonos, bolsas QR y acciones</strong>.</span></li>
+          <li><span class="dot">•</span><span>Toca <strong>«Ver todo»</strong> para auditar toda la camioneta de un vistazo.</span></li>
+          <li><span class="dot">•</span><span>Toca <strong>«Editar nota»</strong> dentro de una parada o <strong>«Reordenar»</strong> para mover paradas en vivo.</span></li>
+          <li><span class="dot">•</span><span>Toca la bandeja financiera arriba para abrir el <strong>desglose de efectivo, transferencias y gastos</strong>.</span></li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    let routeName = 'Ruta Norte · Mañana';
+    let stops = [
+      {
+        id: 101,
+        client: 'Sofía Martínez',
+        tag: 'VIP',
+        phone: '8671234567',
+        address: 'Col. Madero · Av. Guerrero #214',
+        hasGps: true,
+        status: 'Delivered',
+        deliveredAt: '10:42',
+        evidenceText: '2 fotos · Firmado por Sofía',
+        total: 890,
+        amountPaid: 890,
+        balanceDue: 0,
+        paymentMethod: 'Transferencia',
+        payments: [{ label: 'Transferencia verificada', amount: 890 }],
+        instructions: 'Entregar en recepción del salón de belleza.',
+        note: '',
+        items: [
+          { qty: 2, name: 'Set Vasos Térmicos Pastel 40oz', price: 480 },
+          { qty: 1, name: 'Bolsa Crossbody Lilac', price: 410 }
+        ],
+        packages: [
+          { num: 1, status: 'delivered', label: 'Entregada' }
+        ]
+      },
+      {
+        id: 102,
+        client: 'María Guadalupe López',
+        tag: 'Bolsa #12',
+        phone: '8672345678',
+        address: 'Col. Centro · Calle Mina #1820',
+        hasGps: true,
+        status: 'Next',
+        total: 890,
+        amountPaid: 440,
+        balanceDue: 450,
+        paymentMethod: 'Efectivo',
+        payments: [{ label: 'Anticipo transferencia (5 dic)', amount: 440 }],
+        instructions: 'Casa rosa con portón blanco, tocar timbre dos veces.',
+        note: 'Lleva cambio de $500 · incluye pedido de su hermana.',
+        items: [
+          { qty: 1, name: 'Organizador Acrílico Maquillaje XL', price: 390 },
+          { qty: 2, name: 'Termo Kawaii con Popote', price: 320 },
+          { qty: 1, name: 'Set Brochas Pastel ×12', price: 180 }
+        ],
+        packages: [
+          { num: 1, status: 'loaded', label: 'Cargada' },
+          { num: 2, status: 'loaded', label: 'Cargada' }
+        ]
+      },
+      {
+        id: 103,
+        client: 'Karla Patricia Vega',
+        tag: null,
+        phone: '8673456789',
+        address: 'Col. Jardín · Paseo Colón #904',
+        hasGps: false,
+        status: 'Pending',
+        total: 890,
+        amountPaid: 0,
+        balanceDue: 890,
+        paymentMethod: 'Efectivo',
+        payments: [],
+        instructions: 'Avisar 10 min antes por WhatsApp.',
+        note: '',
+        items: [
+          { qty: 1, name: 'Mochila Escolar 3D Pastel', price: 650 },
+          { qty: 1, name: 'Lonchera Térmica Mint', price: 240 }
+        ],
+        packages: [
+          { num: 1, status: 'created', label: 'Etiquetada' },
+          { num: 2, status: 'created', label: 'Etiquetada' }
+        ]
+      },
+      {
+        id: 104,
+        client: 'Ana Rosa Treviño',
+        tag: 'Tanda',
+        isTanda: true,
+        tandaInfo: 'Tanda Skincare Glow · Semana 4 de 10 · Kit Rosa',
+        phone: '8674567890',
+        address: 'Col. Viveros · Priv. Nogal #12',
+        hasGps: true,
+        status: 'Delivered',
+        deliveredAt: '11:18',
+        evidenceText: '1 foto · Entregada',
+        total: 0,
+        amountPaid: 0,
+        balanceDue: 0,
+        paymentMethod: null,
+        payments: [],
+        instructions: 'Dejar con la señora Lupita si no está.',
+        note: 'Confirmó siguiente abono el viernes.',
+        items: [
+          { qty: 1, name: 'Kit Skincare Glow (Variante Rosa)', price: 0 }
+        ],
+        packages: [
+          { num: 1, status: 'delivered', label: 'Entregada' }
+        ]
+      },
+      {
+        id: 105,
+        client: 'Verónica Salas',
+        tag: null,
+        phone: '8675678901',
+        address: 'Col. Campestre · Tulipanes #301',
+        hasGps: true,
+        status: 'NotDelivered',
+        failureReason: 'No se encontró en domicilio · se reagenda para mañana.',
+        total: 930,
+        amountPaid: 930,
+        balanceDue: 0,
+        paymentMethod: 'Efectivo',
+        payments: [{ label: 'Pagado en tienda', amount: 930 }],
+        instructions: 'Portón negro esquina con Oxxo.',
+        note: 'Devolver bolsa a bodega al cerrar ruta.',
+        items: [
+          { qty: 1, name: 'Juego Edredón Matrimonial Pastel', price: 930 }
+        ],
+        packages: [
+          { num: 1, status: 'loaded', label: 'En camioneta' }
+        ]
+      }
+    ];
+
+    let stopFilter = 'all';
+    let reorderMode = false;
+    const expanded = new Set([102]); // Parada activa #2 abierta para lucir el Rayos-X al instante!
+
+    const appScreen = document.getElementById('appScreen');
+    const phoneFrame = document.getElementById('phoneFrame');
+    const stopsStack = document.getElementById('stopsStack');
+    const stopFilters = document.getElementById('stopFilters');
+    const expandAllBtn = document.getElementById('expandAllBtn');
+    const reorderBtn = document.getElementById('reorderBtn');
+    const sheetScrim = document.getElementById('sheetScrim');
+    const bottomSheet = document.getElementById('bottomSheet');
+    const appToast = document.getElementById('appToast');
+
+    let toastTimer = null;
+    const showToast = (msg) => {
+      appToast.textContent = msg;
+      appToast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => appToast.classList.remove('show'), 2200);
+    };
+    const money = (n) => '$' + Math.round(n).toLocaleString('es-MX');
+    const moneyFull = (n) => '$' + Number(n).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    const getVisibleStops = () => stops.filter(s => {
+      if (stopFilter === 'pending') return s.status === 'Next' || s.status === 'Pending';
+      if (stopFilter === 'delivered') return s.status === 'Delivered';
+      if (stopFilter === 'due') return s.balanceDue > 0;
+      if (stopFilter === 'tanda') return s.isTanda;
+      if (stopFilter === 'issues') return !s.hasGps || s.status === 'NotDelivered';
+      return true;
+    });
+
+    const renderFilters = () => {
+      const totalItems = stops.reduce((acc, s) => acc + s.items.reduce((a, i) => a + i.qty, 0), 0);
+      document.getElementById('stopsHeading').textContent = `${stops.length} paradas · ${totalItems} art.`;
+
+      const chips = [
+        { id: 'all', label: `Todas (${stops.length})` },
+        { id: 'pending', label: `Pendientes (${stops.filter(s => s.status === 'Next' || s.status === 'Pending').length})` },
+        { id: 'delivered', label: `Entregadas (${stops.filter(s => s.status === 'Delivered').length})` },
+        { id: 'due', label: `Por cobrar (${stops.filter(s => s.balanceDue > 0).length})` },
+        { id: 'tanda', label: `Tandas (${stops.filter(s => s.isTanda).length})` },
+        { id: 'issues', label: `Atención (${stops.filter(s => !s.hasGps || s.status === 'NotDelivered').length})` }
+      ];
+      stopFilters.innerHTML = chips.map(c =>
+        `<button type="button" class="filter-pill ${stopFilter === c.id ? 'active' : ''}" data-f="${c.id}">${c.label}</button>`
+      ).join('');
+      stopFilters.querySelectorAll('.filter-pill').forEach(b => b.addEventListener('click', () => {
+        stopFilter = b.dataset.f;
+        renderFilters();
+        renderStops();
+      }));
+    };
+
+    const renderStops = () => {
+      const list = getVisibleStops();
+      const allExpanded = list.length > 0 && list.every(s => expanded.has(s.id));
+      expandAllBtn.classList.toggle('active', allExpanded);
+      expandAllBtn.textContent = allExpanded ? 'Compactar' : 'Ver todo';
+
+      stopsStack.innerHTML = list.map((s) => {
+        const idx = stops.findIndex(x => x.id === s.id);
+        const pos = idx + 1;
+        const isExp = expanded.has(s.id);
+        const stateCls = s.status === 'Delivered' ? 'delivered' : s.status === 'NotDelivered' ? 'failed' : s.status === 'Next' ? 'next' : 'pending';
+        const totalQty = s.items.reduce((a, i) => a + i.qty, 0);
+        const teaserItems = s.items.map(i => `${i.qty}× ${i.name}`).join(', ');
+        const payPill = s.isTanda
+          ? `<span class="pay-pill tanda">Tanda</span>`
+          : s.status === 'NotDelivered'
+            ? `<span class="pay-pill alert">Fallida</span>`
+            : s.balanceDue > 0
+              ? `<span class="pay-pill due">${money(s.balanceDue)}</span>`
+              : `<span class="pay-pill paid">Pagado ✓</span>`;
+
+        const tagHtml = s.tag
+          ? `<span class="client-tag ${s.tag === 'VIP' ? 'vip' : s.tag === 'Tanda' ? 'tanda' : 'bag'}">${s.tag}</span>`
+          : '';
+
+        return `
+          <article class="stop-card ${isExp ? 'expanded' : ''} ${s.status === 'Next' ? 'is-next' : ''} ${s.status === 'NotDelivered' ? 'is-failed' : ''}" data-id="${s.id}">
+            <div class="stop-head" data-toggle="${s.id}">
+              <div class="stop-num-pillow ${stateCls}">
+                ${s.status === 'Delivered'
+                  ? `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg>`
+                  : s.status === 'NotDelivered' ? '!' : pos}
+              </div>
+
+              <div class="stop-main">
+                <div class="stop-name-row">
+                  <h3 class="stop-client">${s.client}</h3>
+                  ${tagHtml}
+                </div>
+                <div class="stop-address ${!s.hasGps ? 'nogps' : ''}">
+                  ${!s.hasGps ? '⌖ Sin GPS · ' : ''}${s.address}
+                </div>
+                <div class="stop-teaser">
+                  <span>${totalQty} art. · ${s.packages.length} bol.</span>
+                  <span>·</span>
+                  <span style="overflow:hidden;text-overflow:ellipsis">${teaserItems}</span>
+                </div>
+              </div>
+
+              <div class="stop-right">
+                ${payPill}
+                <span class="expand-cue">
+                  <span>${isExp ? 'Ocultar' : 'Detalle'}</span>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+                </span>
+              </div>
+
+              <div class="reorder-controls">
+                <button type="button" class="move-btn" data-move="${s.id}" data-dir="-1" ${idx === 0 ? 'disabled' : ''} aria-label="Subir parada">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m18 15-6-6-6 6"/></svg>
+                </button>
+                <button type="button" class="move-btn" data-move="${s.id}" data-dir="1" ${idx === stops.length - 1 ? 'disabled' : ''} aria-label="Bajar parada">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="xray-drawer">
+              <div class="xray-inner">
+                <div class="xray-body">
+                  <!-- 1. Artículos y desglose financiero -->
+                  <div class="manifest-well">
+                    <div class="section-kicker">
+                      <span>${s.isTanda ? 'Detalle de tanda' : 'Contenido del pedido'}</span>
+                      <span>${s.paymentMethod || 'Sin cobro'}</span>
+                    </div>
+                    ${s.isTanda ? `<div style="font-size:12px;font-weight:600;color:var(--ink-plum)">${s.tandaInfo}</div>` : ''}
+                    ${s.items.map(i => `
+                      <div class="item-row">
+                        <div class="item-left">
+                          <span class="item-qty">${i.qty}×</span>
+                          <span class="item-name">${i.name}</span>
+                        </div>
+                        <span class="item-price">${i.price ? moneyFull(i.price) : 'Incluido'}</span>
+                      </div>
+                    `).join('')}
+                    ${!s.isTanda ? `
+                      <div class="manifest-divider"></div>
+                      <div class="pay-summary-row">
+                        <span>Total pedido</span>
+                        <span>${moneyFull(s.total)}</span>
+                      </div>
+                      ${s.payments.map(p => `
+                        <div class="pay-summary-row">
+                          <span>${p.label}</span>
+                          <span class="paid-val">-${moneyFull(p.amount)}</span>
+                        </div>
+                      `).join('')}
+                      <div class="pay-summary-row strong">
+                        <span>${s.balanceDue > 0 ? 'Saldo por cobrar' : 'Estado de pago'}</span>
+                        <span class="${s.balanceDue > 0 ? 'due-val' : 'paid-val'}">${s.balanceDue > 0 ? moneyFull(s.balanceDue) : 'Liquidado ✓'}</span>
+                      </div>
+                    ` : ''}
+                  </div>
+
+                  <!-- 2. Bolsas físicas y etiquetas QR -->
+                  <div class="bags-row">
+                    ${s.packages.map(p => `
+                      <div class="bag-chip">
+                        <span class="bag-state ${p.status}"></span>
+                        <span>Bolsa #${p.num} · ${p.label}</span>
+                        <button type="button" class="bag-print-btn" data-print-bag="${s.client}|${p.num}" title="Imprimir etiqueta en AIYIN E40 Pro">
+                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                        </button>
+                      </div>
+                    `).join('')}
+                  </div>
+
+                  <!-- 3. Estado / instrucciones / nota editable -->
+                  ${s.status === 'NotDelivered' ? `
+                    <div class="note-box alert">
+                      <span><strong>Falla:</strong> ${s.failureReason}</span>
+                    </div>
+                  ` : ''}
+                  ${s.status === 'Delivered' ? `
+                    <div class="note-box success">
+                      <span><strong>Entregado ${s.deliveredAt}</strong> · ${s.evidenceText}</span>
+                    </div>
+                  ` : ''}
+                  <div class="note-box">
+                    <div style="display:flex;flex-direction:column;gap:3px;min-width:0">
+                      <span><strong>Indicaciones:</strong> ${s.instructions}</span>
+                      ${s.note ? `<span><strong>Nota interna:</strong> ${s.note}</span>` : ''}
+                    </div>
+                    <button type="button" class="note-edit-btn" data-note="${s.id}">
+                      ${s.note ? 'Editar nota' : '+ Nota'}
+                    </button>
+                  </div>
+
+                  <!-- 4. Acciones de control total en 1 toque -->
+                  <div class="stop-actions-row">
+                    <button type="button" class="stop-act-btn nav" data-act="nav" data-id="${s.id}">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+                      <span>Llegar</span>
+                    </button>
+                    <button type="button" class="stop-act-btn call" data-act="call" data-id="${s.id}">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92Z"/></svg>
+                      <span>Llamar</span>
+                    </button>
+                    <button type="button" class="stop-act-btn wa" data-act="wa" data-id="${s.id}">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.3 7.6L3 21l1.9-5.7A8.5 8.5 0 1 1 21 11.5Z"/></svg>
+                      <span>WhatsApp</span>
+                    </button>
+                    <button type="button" class="stop-act-btn del" data-act="remove" data-id="${s.id}" aria-label="Retirar parada">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/></svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      // Toggle expandir parada
+      stopsStack.querySelectorAll('[data-toggle]').forEach(el => {
+        el.addEventListener('click', (e) => {
+          if (e.target.closest('.move-btn')) return;
+          if (reorderMode) return;
+          const id = Number(el.dataset.toggle);
+          expanded.has(id) ? expanded.delete(id) : expanded.add(id);
+          renderStops();
+        });
+      });
+
+      // Mover arriba / abajo en vivo
+      stopsStack.querySelectorAll('[data-move]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const id = Number(btn.dataset.move);
+          const dir = Number(btn.dataset.dir);
+          const i = stops.findIndex(x => x.id === id);
+          const j = i + dir;
+          if (i < 0 || j < 0 || j >= stops.length) return;
+          [stops[i], stops[j]] = [stops[j], stops[i]];
+          renderStops();
+          showToast(`Parada movida a posición #${j + 1}`);
+        });
+      });
+
+      // Imprimir bolsa individual
+      stopsStack.querySelectorAll('[data-print-bag]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const [client, num] = btn.dataset.printBag.split('|');
+          showToast(`Enviando Bolsa #${num} (${client}) a AIYIN E40 Pro…`);
+        });
+      });
+
+      // Editar nota interna en vivo
+      stopsStack.querySelectorAll('[data-note]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const stop = stops.find(x => x.id === Number(btn.dataset.note));
+          if (stop) openNoteSheet(stop);
+        });
+      });
+
+      // Acciones por parada
+      stopsStack.querySelectorAll('[data-act]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const stop = stops.find(x => x.id === Number(btn.dataset.id));
+          if (!stop) return;
+          const a = btn.dataset.act;
+          if (a === 'nav') showToast(`Abriendo Google Maps hacia ${stop.client}`);
+          if (a === 'call') showToast(`Llamando a ${stop.client} (${stop.phone})`);
+          if (a === 'wa') showToast(`Abriendo WhatsApp de ${stop.client}`);
+          if (a === 'remove') showToast(`Confirmar retiro de ${stop.client} de esta ruta`);
+        });
+      });
+    };
+
+    const openSheet = (html) => {
+      bottomSheet.innerHTML = `<div class="sheet-handle"></div>${html}`;
+      sheetScrim.classList.add('open');
+    };
+    const closeSheet = () => sheetScrim.classList.remove('open');
+    sheetScrim.addEventListener('click', e => { if (e.target === sheetScrim) closeSheet(); });
+
+    const openLedgerSheet = () => openSheet(`
+      <h3 class="sheet-title">Transparencia financiera</h3>
+      <p class="sheet-subtitle">${routeName} · Resumen en tiempo real</p>
+      <div class="sheet-list">
+        <div class="sheet-row"><span>Fondo inicial (caja chica)</span><strong>$500.00</strong></div>
+        <div class="sheet-row"><span>Cobrado en efectivo</span><strong style="color:#246c4d">+$930.00</strong></div>
+        <div class="sheet-row"><span>Cobrado en transferencia</span><strong style="color:#23536d">+$890.00</strong></div>
+        <div class="sheet-row"><span>Gastos registrados (Gasolina)</span><strong style="color:#9d3458">-$180.00</strong></div>
+        <div class="sheet-row" style="background:rgba(252,246,189,0.52)"><span><strong>Efectivo esperado en caja</strong></span><strong>$1,250.00</strong></div>
+        <div class="sheet-row"><span>Saldo pendiente en calle</span><strong style="color:#87631d">$1,340.00</strong></div>
+        <button type="button" class="sheet-btn" id="sheetAdjustFund">
+          <span class="sheet-ic" style="background:linear-gradient(145deg,#fff8ce,#fcf6bd);color:#75581b">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="6" width="20" height="13" rx="3"/><path d="M2 10h20"/></svg>
+          </span>
+          <span>Ajustar fondo inicial de caja chica</span>
+        </button>
+        <button type="button" class="sheet-btn" id="sheetGoSummary">
+          <span class="sheet-ic" style="background:linear-gradient(145deg,#def9ea,#d0f4de);color:#1d4434">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/></svg>
+          </span>
+          <span>Ir a Corte de caja y cierre</span>
+        </button>
+      </div>
+    `);
+
+    const openPrinterSheet = () => {
+      openSheet(`
+        <h3 class="sheet-title">Etiquetas térmicas · 7 bolsas</h3>
+        <p class="sheet-subtitle">AIYIN E40 Pro (4 × 6 in) · Envío directo por Bluetooth</p>
+        <div class="sheet-list">
+          <div class="sheet-row" style="background:rgba(208,244,222,0.48)">
+            <span><strong>AIYIN-E40Pro-B72A</strong> · Conectada</span>
+            <button type="button" class="mini-toggle" id="changePrinterBtn">Cambiar</button>
+          </div>
+          <div class="sheet-row"><span>Sofía Martínez · Bolsa #1</span><span style="color:#246c4d">Entregada</span></div>
+          <div class="sheet-row"><span>María Guadalupe · Bolsas #1 y #2</span><span style="color:#5b326c">Cargadas</span></div>
+          <div class="sheet-row"><span>Karla Patricia · Bolsas #1 y #2</span><span style="color:#87631d">Pendiente imprimir</span></div>
+          <button type="button" class="sheet-btn" id="printAllNow" style="justify-content:center;background:linear-gradient(155deg,#def9ea,#b5ebd0);color:#1d4434;font-weight:700">
+            Imprimir las 7 etiquetas ahora
+          </button>
+        </div>
+      `);
+      document.getElementById('printAllNow')?.addEventListener('click', () => { closeSheet(); showToast('Enviando cola de 7 etiquetas a AIYIN E40 Pro…'); });
+      document.getElementById('changePrinterBtn')?.addEventListener('click', () => { closeSheet(); showToast('Abriendo selector Bluetooth AIYIN E40 Pro…'); });
+    };
+
+    const openNoteSheet = (stop) => {
+      openSheet(`
+        <h3 class="sheet-title">Nota para ${stop.client}</h3>
+        <p class="sheet-subtitle">Visible al instante en Administración y Modo Reparto</p>
+        <textarea class="sheet-textarea" id="noteInput" placeholder="Ej. Llevar cambio de $500, entregar en portón azul…">${stop.note || ''}</textarea>
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <button type="button" class="sheet-btn" id="cancelNoteBtn" style="justify-content:center">Cancelar</button>
+          <button type="button" class="sheet-btn" id="saveNoteBtn" style="justify-content:center;background:var(--frosted-mint);color:var(--ink-mint);font-weight:700">Guardar nota</button>
+        </div>
+      `);
+      document.getElementById('cancelNoteBtn').addEventListener('click', closeSheet);
+      document.getElementById('saveNoteBtn').addEventListener('click', () => {
+        stop.note = document.getElementById('noteInput').value.trim();
+        renderStops();
+        closeSheet();
+        showToast(`Nota guardada para ${stop.client}`);
+      });
+    };
+
+    const openMoreSheet = () => {
+      openSheet(`
+        <h3 class="sheet-title">${routeName}</h3>
+        <p class="sheet-subtitle">Ruta #48 · Acciones administrativas</p>
+        <div class="sheet-list">
+          <button type="button" class="sheet-btn" data-m="share">
+            <span class="sheet-ic" style="background:linear-gradient(145deg,#f3dcfe,#e4c1f9);color:#5b326c">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>
+            </span>
+            <span>Compartir enlace de repartidor</span>
+          </button>
+          <button type="button" class="sheet-btn" data-m="summary">
+            <span class="sheet-ic" style="background:linear-gradient(145deg,#def9ea,#d0f4de);color:#1d4434">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/></svg>
+            </span>
+            <span>Ver resumen y corte de caja</span>
+          </button>
+          <button type="button" class="sheet-btn" data-m="liquidate">
+            <span class="sheet-ic" style="background:linear-gradient(145deg,#d5effe,#a9def9);color:#23536d">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg>
+            </span>
+            <span>Liquidar y cerrar ruta</span>
+          </button>
+          <button type="button" class="sheet-btn danger" data-m="delete">
+            <span class="sheet-ic" style="background:linear-gradient(145deg,#ffd6ea,#ff99c8);color:#8f254b">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/></svg>
+            </span>
+            <span>Eliminar ruta y liberar pedidos</span>
+          </button>
+        </div>
+      `);
+      bottomSheet.querySelectorAll('[data-m]').forEach(b => b.addEventListener('click', () => {
+        const map = { share: 'Enlace de repartidor copiado para WhatsApp', summary: 'Abriendo Resumen y Corte de caja', liquidate: 'Liquidando ruta #48…', delete: 'Confirmación antes de eliminar ruta #48' };
+        closeSheet(); showToast(map[b.dataset.m]);
+      }));
+    };
+
+    // Eventos dentro del teléfono
+    document.getElementById('backBtn').addEventListener('click', () => showToast('Regresando a Lista de Rutas'));
+    document.getElementById('chatBtn').addEventListener('click', () => showToast('Abriendo Chat de la Ruta #48 (2 mensajes)'));
+    document.getElementById('moreBtn').addEventListener('click', openMoreSheet);
+    document.getElementById('ledgerTrigger').addEventListener('click', () => {
+      openLedgerSheet();
+      document.getElementById('sheetAdjustFund')?.addEventListener('click', () => { closeSheet(); showToast('Abriendo desglose de billetes (caja chica)'); });
+      document.getElementById('sheetGoSummary')?.addEventListener('click', () => { closeSheet(); showToast('Abriendo Corte de caja de Ruta #48'); });
+    });
+    document.getElementById('cmdOptimize').addEventListener('click', () => showToast('Optimizando orden óptimo por calles desde tu GPS…'));
+    document.getElementById('cmdEdit').addEventListener('click', () => showToast('Abriendo Armar ruta para agregar o quitar paradas'));
+    document.getElementById('cmdFund').addEventListener('click', () => showToast('Abriendo desglose de caja chica ($500)'));
+    document.getElementById('cmdPrint').addEventListener('click', openPrinterSheet);
+    document.getElementById('openDriverBtn').addEventListener('click', () => showToast('Entrando a Modo Reparto · Parada #2 (María Guadalupe)'));
+
+    expandAllBtn.addEventListener('click', () => {
+      const list = getVisibleStops();
+      const allOpen = list.every(s => expanded.has(s.id));
+      if (allOpen) expanded.clear();
+      else list.forEach(s => expanded.add(s.id));
+      renderStops();
+    });
+
+    const setReorderMode = (on) => {
+      reorderMode = on;
+      appScreen.classList.toggle('reorder-mode', on);
+      reorderBtn.classList.toggle('active', on);
+      if (on) expanded.clear();
+      renderStops();
+    };
+    reorderBtn.addEventListener('click', () => setReorderMode(!reorderMode));
+    document.getElementById('doneReorderBtn').addEventListener('click', () => { setReorderMode(false); showToast('Nuevo orden guardado en el servidor'); });
+
+    // Controles externos del estudio
+    document.getElementById('sizePixel').addEventListener('click', (e) => { phoneFrame.classList.remove('compact'); e.target.classList.add('active'); document.getElementById('sizeCompact').classList.remove('active'); });
+    document.getElementById('sizeCompact').addEventListener('click', (e) => { phoneFrame.classList.add('compact'); e.target.classList.add('active'); document.getElementById('sizePixel').classList.remove('active'); });
+    document.getElementById('themeLight').addEventListener('click', (e) => { appScreen.classList.remove('theme-dark'); document.body.classList.remove('studio-dark'); e.target.classList.add('active'); document.getElementById('themeDark').classList.remove('active'); });
+    document.getElementById('themeDark').addEventListener('click', (e) => { appScreen.classList.add('theme-dark'); document.body.classList.add('studio-dark'); e.target.classList.add('active'); document.getElementById('themeLight').classList.remove('active'); });
+    document.getElementById('demoLedger').addEventListener('click', () => document.getElementById('ledgerTrigger').click());
+    document.getElementById('demoPrinter').addEventListener('click', openPrinterSheet);
+    document.getElementById('demoExpandAll').addEventListener('click', () => expandAllBtn.click());
+    document.getElementById('demoReorder').addEventListener('click', () => setReorderMode(!reorderMode));
+
+    renderFilters();
+    renderStops();
+
+    const hash = window.location.hash.replace('#', '');
+    if (hash === 'dark') document.getElementById('themeDark').click();
+    if (hash === 'ledger') document.getElementById('ledgerTrigger').click();
+    if (hash === 'reorder') setReorderMode(true);
+  </script>
+</body>
+</html>

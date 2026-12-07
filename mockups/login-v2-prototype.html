@@ -1,0 +1,2182 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fffbf8">
+  <title>Regi Bazar · Rediseño Login v2</title>
+  <style>
+    @font-face {
+      font-family: "Poppins";
+      src: url("../app/src/main/res/font/poppins_regular.ttf") format("truetype");
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Poppins";
+      src: url("../app/src/main/res/font/poppins_medium.ttf") format("truetype");
+      font-weight: 500;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Poppins";
+      src: url("../app/src/main/res/font/poppins_semibold.ttf") format("truetype");
+      font-weight: 600;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Poppins";
+      src: url("../app/src/main/res/font/poppins_bold.ttf") format("truetype");
+      font-weight: 700;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Poppins";
+      src: url("../app/src/main/res/font/poppins_black.ttf") format("truetype");
+      font-weight: 800;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      /* Paleta exacta aprobada */
+      --baby-pink: #ff99c8;
+      --lemon-chiffon: #fcf6bd;
+      --frosted-mint: #d0f4de;
+      --icy-blue: #a9def9;
+      --mauve: #e4c1f9;
+
+      /* Tintas y superficies derivadas (Claro) */
+      --ink: #342a3d;
+      --ink-secondary: #6c5e78;
+      --ink-placeholder: #988ba3;
+      --ink-mint: #1d4434;
+      --error-ink: #9d3458;
+      --font: "Poppins", "Segoe UI", system-ui, -apple-system, sans-serif;
+
+      /* Curvas de animación táctiles */
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --ease-snappy: cubic-bezier(0.2, 0.9, 0.3, 1.15);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      font-family: var(--font);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* =====================================================================
+       STUDIO STAGE (FUERA DEL TELÉFONO — SOLO PRESENTACIÓN DEL MOCKUP)
+       ===================================================================== */
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100svh;
+      padding: 24px 20px;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 14% 18%, rgba(255, 153, 200, 0.22), transparent 36%),
+        radial-gradient(circle at 86% 16%, rgba(169, 222, 249, 0.24), transparent 38%),
+        radial-gradient(circle at 50% 92%, rgba(228, 193, 249, 0.24), transparent 42%),
+        radial-gradient(circle at 82% 82%, rgba(208, 244, 222, 0.25), transparent 34%),
+        #f7f3f9;
+      transition: background 0.35s var(--ease-out);
+    }
+
+    body.studio-dark {
+      background:
+        radial-gradient(circle at 14% 18%, rgba(255, 153, 200, 0.10), transparent 36%),
+        radial-gradient(circle at 86% 16%, rgba(169, 222, 249, 0.10), transparent 38%),
+        radial-gradient(circle at 50% 92%, rgba(228, 193, 249, 0.12), transparent 42%),
+        #18141d;
+      color: #f3edf7;
+    }
+
+    .studio-layout {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 36px;
+      width: 100%;
+      max-width: 920px;
+    }
+
+    /* Panel lateral compacto de pruebas (fuera del teléfono) */
+    .studio-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      width: 268px;
+      padding: 20px;
+      border-radius: 26px;
+      background: rgba(255, 253, 250, 0.78);
+      border: 1.5px solid rgba(255, 255, 255, 0.92);
+      box-shadow:
+        0 18px 40px rgba(84, 62, 102, 0.08),
+        inset 0 2px 0 rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    body.studio-dark .studio-panel {
+      background: rgba(44, 37, 52, 0.82);
+      border-color: rgba(255, 255, 255, 0.10);
+      box-shadow:
+        0 20px 44px rgba(0, 0, 0, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .studio-heading {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .studio-eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #8f6b9f;
+    }
+
+    body.studio-dark .studio-eyebrow {
+      color: var(--mauve);
+    }
+
+    .studio-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+    }
+
+    .studio-sub {
+      margin: 2px 0 0;
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--ink-secondary);
+    }
+
+    body.studio-dark .studio-sub {
+      color: #bfb3ca;
+    }
+
+    .studio-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .studio-group-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      letter-spacing: 0.03em;
+    }
+
+    body.studio-dark .studio-group-label {
+      color: #b7aac4;
+    }
+
+    .studio-segment {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 4px;
+      border-radius: 15px;
+      background: rgba(112, 88, 134, 0.07);
+    }
+
+    body.studio-dark .studio-segment {
+      background: rgba(0, 0, 0, 0.28);
+    }
+
+    .studio-seg-btn {
+      height: 34px;
+      border: 0;
+      border-radius: 11px;
+      background: transparent;
+      color: var(--ink-secondary);
+      font: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease, transform 0.14s ease;
+    }
+
+    body.studio-dark .studio-seg-btn {
+      color: #bfb3ca;
+    }
+
+    .studio-seg-btn.active {
+      background: #ffffff;
+      color: var(--ink);
+      font-weight: 700;
+      box-shadow: 0 3px 10px rgba(74, 52, 92, 0.10);
+    }
+
+    body.studio-dark .studio-seg-btn.active {
+      background: #483d55;
+      color: #fffafd;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.30);
+    }
+
+    .studio-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .studio-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 38px;
+      padding: 0 10px;
+      border: 1.5px solid rgba(114, 88, 136, 0.12);
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.85);
+      color: var(--ink);
+      font: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s var(--ease-spring), background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .studio-chip:hover {
+      transform: translateY(-1px);
+      background: #ffffff;
+      box-shadow: 0 6px 14px rgba(90, 68, 110, 0.08);
+    }
+
+    .studio-chip:active {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    .studio-chip.active {
+      background: linear-gradient(135deg, rgba(228, 193, 249, 0.45), rgba(169, 222, 249, 0.45));
+      border-color: rgba(154, 112, 185, 0.38);
+      font-weight: 700;
+    }
+
+    .studio-chip.span-2 {
+      grid-column: span 2;
+      background: linear-gradient(135deg, rgba(208, 244, 222, 0.72), rgba(169, 222, 249, 0.50));
+      border-color: rgba(94, 166, 131, 0.25);
+      font-weight: 700;
+    }
+
+    body.studio-dark .studio-chip {
+      background: rgba(255, 255, 255, 0.07);
+      border-color: rgba(255, 255, 255, 0.10);
+      color: #f4eef8;
+    }
+
+    body.studio-dark .studio-chip.active {
+      background: rgba(228, 193, 249, 0.22);
+      border-color: rgba(228, 193, 249, 0.45);
+    }
+
+    body.studio-dark .studio-chip.span-2 {
+      background: rgba(208, 244, 222, 0.18);
+      border-color: rgba(208, 244, 222, 0.36);
+      color: #e4faec;
+    }
+
+    .studio-swatches {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding-top: 2px;
+    }
+
+    .swatch {
+      width: 24px;
+      height: 24px;
+      border-radius: 9px;
+      border: 2px solid rgba(255, 255, 255, 0.92);
+      box-shadow: 0 3px 8px rgba(72, 54, 88, 0.12);
+    }
+
+    /* =====================================================================
+       MARCO REALISTA PIXEL 9 PRO XL (SOLO PRESENTACIÓN)
+       ===================================================================== */
+    .phone-stage {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .phone-frame {
+      position: relative;
+      width: 392px;
+      height: 836px;
+      padding: 11px;
+      border-radius: 54px;
+      background: linear-gradient(155deg, #f3eef6 0%, #c8c0cf 26%, #ebe6ef 55%, #b1a8ba 100%);
+      box-shadow:
+        0 34px 70px rgba(58, 43, 74, 0.22),
+        0 10px 24px rgba(58, 43, 74, 0.12),
+        inset 0 2px 2px rgba(255, 255, 255, 0.95),
+        inset 0 -3px 6px rgba(96, 84, 110, 0.35);
+      transition: width 0.38s var(--ease-out), height 0.38s var(--ease-out), border-radius 0.38s var(--ease-out);
+    }
+
+    body.studio-dark .phone-frame {
+      background: linear-gradient(155deg, #544d5d 0%, #2c2633 32%, #443d4d 62%, #211c27 100%);
+      box-shadow:
+        0 36px 76px rgba(0, 0, 0, 0.55),
+        0 10px 24px rgba(0, 0, 0, 0.35),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.25),
+        inset 0 -3px 6px rgba(0, 0, 0, 0.6);
+    }
+
+    /* Modo Compacto 360px */
+    .phone-frame.compact {
+      width: 360px;
+      height: 736px;
+      border-radius: 48px;
+    }
+
+    /* Botones físicos laterales decorativos del marco */
+    .phone-frame::before,
+    .phone-frame::after {
+      content: "";
+      position: absolute;
+      right: -3.5px;
+      width: 3.5px;
+      border-radius: 0 3px 3px 0;
+      background: linear-gradient(180deg, #dcd5e3, #a99fb4);
+    }
+    .phone-frame::before { top: 158px; height: 48px; }
+    .phone-frame::after { top: 224px; height: 78px; }
+
+    body.studio-dark .phone-frame::before,
+    body.studio-dark .phone-frame::after {
+      background: linear-gradient(180deg, #5c5466, #2d2734);
+    }
+
+    .phone-bezel-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      padding: 3px;
+      border-radius: 44px;
+      background: #1b171f;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+      transition: border-radius 0.38s var(--ease-out);
+    }
+
+    .phone-frame.compact .phone-bezel-inner {
+      border-radius: 38px;
+    }
+
+    /* =====================================================================
+       PANTALLA INTERNA DE LA APP (SOLO CONTENIDO REAL DE REGI BAZAR)
+       ===================================================================== */
+    .app-screen {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+      border-radius: 41px;
+      overflow: hidden;
+      background: #fffbf8;
+      color: var(--ink);
+      isolation: isolate;
+      transition: background 0.35s var(--ease-out), color 0.35s var(--ease-out), border-radius 0.38s var(--ease-out);
+    }
+
+    .phone-frame.compact .app-screen {
+      border-radius: 35px;
+    }
+
+    /* Status bar nativa Android + cámara punch-hole */
+    .android-status-bar {
+      position: relative;
+      z-index: 15;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 42px;
+      padding: 10px 24px 0;
+      flex-shrink: 0;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      color: #463a52;
+      user-select: none;
+      transition: color 0.3s ease;
+    }
+
+    .camera-dot {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      width: 18px;
+      height: 18px;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      background: radial-gradient(circle at 38% 36%, #393442 0%, #16131a 55%, #0c0a0f 100%);
+      box-shadow:
+        0 0 0 1.5px rgba(255, 255, 255, 0.12),
+        inset 0 1px 2px rgba(130, 155, 210, 0.25);
+    }
+
+    .status-icons {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* ---------------------------------------------------------------------
+       FONDO AURORA PASTEL + ESFERAS 3D CLAY ULTRA-SUTILES (TEMA CLARO)
+       --------------------------------------------------------------------- */
+    .sky-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background: #fffbf8;
+      transition: background 0.35s var(--ease-out);
+    }
+
+    .aurora {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(44px);
+      will-change: transform;
+      transition: transform 0.7s var(--ease-out), opacity 0.4s ease;
+    }
+
+    .aurora-pink {
+      top: -64px;
+      left: -58px;
+      width: 260px;
+      height: 250px;
+      background: radial-gradient(circle, rgba(255, 153, 200, 0.56) 0%, rgba(255, 153, 200, 0) 72%);
+      animation: driftA 13s ease-in-out infinite alternate;
+    }
+
+    .aurora-blue {
+      top: -40px;
+      right: -70px;
+      width: 270px;
+      height: 260px;
+      background: radial-gradient(circle, rgba(169, 222, 249, 0.62) 0%, rgba(169, 222, 249, 0) 72%);
+      animation: driftB 15s ease-in-out infinite alternate;
+    }
+
+    .aurora-mauve {
+      top: 76px;
+      left: 50%;
+      width: 290px;
+      height: 230px;
+      transform: translateX(-50%);
+      background: radial-gradient(circle, rgba(228, 193, 249, 0.54) 0%, rgba(228, 193, 249, 0) 72%);
+      animation: driftC 16s ease-in-out infinite alternate;
+    }
+
+    .aurora-lemon {
+      top: 175px;
+      left: 50%;
+      width: 340px;
+      height: 220px;
+      transform: translateX(-50%);
+      background: radial-gradient(circle, rgba(252, 246, 189, 0.78) 0%, rgba(252, 246, 189, 0) 72%);
+    }
+
+    .aurora-mint {
+      top: 230px;
+      left: -55px;
+      width: 230px;
+      height: 210px;
+      background: radial-gradient(circle, rgba(208, 244, 222, 0.58) 0%, rgba(208, 244, 222, 0) 72%);
+    }
+
+    /* 4 esferas clay 3D periféricas súper limpias en armonía diagonal */
+    .clay-orb {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      transition: transform 0.65s var(--ease-spring), opacity 0.35s ease;
+    }
+
+    .orb-1 {
+      top: 66px;
+      right: 26px;
+      width: 48px;
+      height: 48px;
+      background: radial-gradient(circle at 32% 28%, #fff6fb 0%, #ffcce5 42%, #ff99c8 100%);
+      box-shadow:
+        inset 0 3px 5px rgba(255, 255, 255, 0.94),
+        inset -3px -6px 10px rgba(209, 102, 155, 0.22),
+        0 12px 24px rgba(235, 132, 182, 0.24);
+      opacity: 0.82;
+      animation: floatOrb1 7.5s ease-in-out infinite;
+    }
+
+    .orb-2 {
+      top: 96px;
+      left: -18px;
+      width: 68px;
+      height: 68px;
+      background: radial-gradient(circle at 34% 28%, #faf4ff 0%, #e4c1f9 55%, #cfa0ee 100%);
+      box-shadow:
+        inset 0 4px 6px rgba(255, 255, 255, 0.94),
+        inset -4px -7px 12px rgba(151, 102, 189, 0.22),
+        0 14px 26px rgba(173, 128, 209, 0.20);
+      opacity: 0.76;
+      animation: floatOrb2 9s ease-in-out infinite;
+    }
+
+    .orb-3 {
+      top: 292px;
+      right: -14px;
+      width: 52px;
+      height: 52px;
+      background: radial-gradient(circle at 32% 28%, #f4fcff 0%, #c8ecfd 46%, #a9def9 100%);
+      box-shadow:
+        inset 0 3px 5px rgba(255, 255, 255, 0.94),
+        inset -3px -6px 10px rgba(90, 165, 209, 0.24),
+        0 10px 22px rgba(114, 184, 224, 0.24);
+      opacity: 0.80;
+      animation: floatOrb3 8.2s ease-in-out infinite;
+    }
+
+    .orb-4 {
+      top: 298px;
+      left: 22px;
+      width: 28px;
+      height: 28px;
+      background: radial-gradient(circle at 32% 28%, #f8fffb 0%, #d0f4de 56%, #a6e5c0 100%);
+      box-shadow:
+        inset 0 2.5px 3.5px rgba(255, 255, 255, 0.96),
+        inset -2px -4px 7px rgba(84, 168, 121, 0.24),
+        0 8px 16px rgba(108, 189, 145, 0.26);
+      opacity: 0.88;
+      animation: floatOrb1 6.8s ease-in-out infinite reverse;
+    }
+
+    /* Paralaje sutil cuando el usuario enfoca cada campo */
+    .app-screen.focus-email .orb-1 { transform: translate(-5px, -6px) scale(1.06); }
+    .app-screen.focus-email .orb-2 { transform: translate(6px, 4px) scale(1.04); }
+    .app-screen.focus-password .orb-3 { transform: translate(-7px, -6px) scale(1.08); }
+    .app-screen.focus-password .orb-4 { transform: translate(6px, -4px) scale(1.1); }
+
+    /* ---------------------------------------------------------------------
+       ZONA A: ESCENARIO DEL LOGOTIPO (ELEMENTO 1 DE 4)
+       --------------------------------------------------------------------- */
+    .hero-stage {
+      position: relative;
+      z-index: 2;
+      flex: 1 1 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 20px 18px;
+      min-height: 170px;
+      transition: flex-basis 0.36s var(--ease-out), min-height 0.36s var(--ease-out), padding 0.36s var(--ease-out);
+    }
+
+    .logo-halo {
+      position: absolute;
+      width: 92%;
+      height: 162px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(255, 253, 250, 0.90) 0%, rgba(255, 253, 250, 0.44) 48%, rgba(255, 253, 250, 0) 76%);
+      pointer-events: none;
+      transition: opacity 0.35s ease, transform 0.35s var(--ease-out);
+    }
+
+    .brand-logo-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      max-width: 342px;
+      cursor: pointer;
+      user-select: none;
+      animation: heroEnter 0.65s var(--ease-out) both;
+      transition: transform 0.36s var(--ease-out);
+    }
+
+    .brand-logo {
+      display: block;
+      width: 100%;
+      height: auto;
+      /* Compensación óptica leve por el margen izquierdo asimétrico del PNG original */
+      transform: translateX(-1.3%);
+      filter:
+        drop-shadow(0 16px 24px rgba(139, 104, 168, 0.22))
+        drop-shadow(0 4px 8px rgba(139, 104, 168, 0.10));
+      transition: transform 0.25s var(--ease-spring), filter 0.35s ease;
+    }
+
+    .brand-logo-wrap.squish .brand-logo {
+      animation: claySquish 0.48s var(--ease-out);
+    }
+
+    /* ---------------------------------------------------------------------
+       ZONA B: HOJA TÁCTIL ESCULPIDA (MATERIAL 3 + SOFT NEUMORPHISM)
+       --------------------------------------------------------------------- */
+    .tactile-sheet {
+      position: relative;
+      z-index: 4;
+      flex: 0 0 auto;
+      width: 100%;
+      padding: 40px 26px 34px;
+      border-radius: 44px 44px 0 0;
+      background: linear-gradient(180deg, rgba(255, 254, 252, 0.98) 0%, #fffdf9 32%, #fdf9ff 100%);
+      border-top: 2px solid rgba(255, 255, 255, 1);
+      box-shadow:
+        0 -22px 52px rgba(145, 110, 174, 0.13),
+        0 -6px 22px rgba(228, 193, 249, 0.24),
+        inset 0 10px 20px rgba(255, 255, 255, 0.98);
+      animation: sheetRise 0.62s var(--ease-out) 0.06s both;
+      transition:
+        padding 0.34s var(--ease-out),
+        background 0.35s var(--ease-out),
+        border-color 0.35s var(--ease-out),
+        box-shadow 0.35s var(--ease-out);
+    }
+
+    /* Resplandor pastel difuminado detrás de la cresta de la hoja (cero línea dura) */
+    .tactile-sheet::before {
+      content: "";
+      position: absolute;
+      top: -14px;
+      left: 12%;
+      right: 12%;
+      height: 18px;
+      border-radius: 50%;
+      background: linear-gradient(
+        90deg,
+        rgba(255, 153, 200, 0.30) 0%,
+        rgba(228, 193, 249, 0.38) 50%,
+        rgba(169, 222, 249, 0.30) 100%
+      );
+      filter: blur(12px);
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .login-form {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      padding-bottom: 26px;
+      transition: gap 0.32s var(--ease-out), padding-bottom 0.32s var(--ease-out);
+    }
+
+    /* ---------------------------------------------------------------------
+       CAMPOS SOFT-NEUMORPHISM (ELEMENTOS 2 Y 3 DE 4: CORREO Y CONTRASEÑA)
+       --------------------------------------------------------------------- */
+    .field-block {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .field-label {
+      padding-left: 6px;
+      font-size: 13.5px;
+      font-weight: 600;
+      letter-spacing: -0.005em;
+      color: #544562;
+      transition: color 0.2s ease, transform 0.22s var(--ease-out);
+    }
+
+    .field-block.is-focused.field-email .field-label {
+      color: #b04f82;
+      transform: translateX(3px);
+    }
+
+    .field-block.is-focused.field-password .field-label {
+      color: #387796;
+      transform: translateX(3px);
+    }
+
+    .field-block.has-error .field-label {
+      color: var(--error-ink);
+    }
+
+    .field-well {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      height: 62px;
+      padding: 0 12px 0 11px;
+      border-radius: 22px;
+      border: 1.5px solid rgba(190, 160, 212, 0.24);
+      background: #f6f0fa;
+      box-shadow:
+        inset 0 3px 8px rgba(96, 70, 120, 0.095),
+        inset 0 1px 2px rgba(96, 70, 120, 0.06),
+        inset 0 -2px 4px rgba(255, 255, 255, 0.96),
+        0 2px 6px rgba(128, 102, 152, 0.05);
+      transition:
+        transform 0.24s var(--ease-out),
+        background 0.24s ease,
+        border-color 0.24s ease,
+        box-shadow 0.26s var(--ease-out);
+    }
+
+    .field-password .field-well {
+      background: #eff7fc;
+      border-color: rgba(132, 190, 224, 0.28);
+      box-shadow:
+        inset 0 3px 8px rgba(64, 104, 130, 0.095),
+        inset 0 1px 2px rgba(64, 104, 130, 0.06),
+        inset 0 -2px 4px rgba(255, 255, 255, 0.96),
+        0 2px 6px rgba(102, 146, 174, 0.05);
+    }
+
+    /* Elevación luminosa al enfocar */
+    .field-block.is-focused.field-email .field-well {
+      transform: translateY(-2px);
+      background: #ffffff;
+      border-color: rgba(255, 153, 200, 0.85);
+      box-shadow:
+        0 0 0 4.5px rgba(255, 153, 200, 0.22),
+        0 12px 24px rgba(176, 118, 178, 0.14),
+        inset 0 1.5px 0 rgba(255, 255, 255, 1);
+    }
+
+    .field-block.is-focused.field-password .field-well {
+      transform: translateY(-2px);
+      background: #ffffff;
+      border-color: rgba(169, 222, 249, 0.95);
+      box-shadow:
+        0 0 0 4.5px rgba(169, 222, 249, 0.30),
+        0 12px 24px rgba(104, 169, 206, 0.16),
+        inset 0 1.5px 0 rgba(255, 255, 255, 1);
+    }
+
+    /* Error táctil suave en baby-pink */
+    .field-block.has-error .field-well {
+      background: #fff6fa;
+      border-color: #f380b3;
+      box-shadow:
+        0 0 0 4px rgba(255, 153, 200, 0.26),
+        0 8px 18px rgba(196, 86, 134, 0.12);
+    }
+
+    .field-block.shake .field-well {
+      animation: tactileShake 0.36s var(--ease-out);
+    }
+
+    /* Cojín 3D pastel del icono dentro de cada campo */
+    .field-icon-pillow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      transition: transform 0.28s var(--ease-spring), box-shadow 0.24s ease, filter 0.24s ease;
+    }
+
+    .field-email .field-icon-pillow {
+      background: linear-gradient(145deg, #ffd4e9 0%, #f1d9fc 100%);
+      color: #704580;
+      box-shadow:
+        0 3px 0 rgba(212, 146, 203, 0.48),
+        0 6px 12px rgba(199, 132, 195, 0.18),
+        inset 0 2px 1.5px rgba(255, 255, 255, 0.94);
+    }
+
+    .field-password .field-icon-pillow {
+      background: linear-gradient(145deg, #ccebfd 0%, #d4f7e4 100%);
+      color: #2f667a;
+      box-shadow:
+        0 3px 0 rgba(129, 196, 211, 0.48),
+        0 6px 12px rgba(116, 186, 203, 0.18),
+        inset 0 2px 1.5px rgba(255, 255, 255, 0.94);
+    }
+
+    .field-block.is-focused .field-icon-pillow {
+      transform: scale(1.07) translateY(-1px);
+      filter: saturate(1.12);
+    }
+
+    .field-icon-pillow svg {
+      width: 19px;
+      height: 19px;
+      stroke-width: 2.1;
+    }
+
+    /* Input limpio sin bordes nativos */
+    .field-input {
+      flex: 1 1 auto;
+      min-width: 0;
+      height: 100%;
+      padding: 0 2px;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      font: inherit;
+      font-size: 15.5px;
+      font-weight: 600;
+      letter-spacing: -0.005em;
+      outline: none;
+    }
+
+    .field-email .field-input { caret-color: #c75b93; }
+    .field-password .field-input { caret-color: #418db0; }
+
+    .field-input::placeholder {
+      color: var(--ink-placeholder);
+      font-weight: 500;
+      opacity: 1;
+    }
+
+    /* Botón sutil para ver/ocultar contraseña (objetivo táctil 48px) */
+    .eye-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      margin-right: -4px;
+      flex-shrink: 0;
+      border: 0;
+      border-radius: 14px;
+      background: transparent;
+      color: #8b7d99;
+      cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease, transform 0.18s var(--ease-spring);
+    }
+
+    .eye-toggle:hover {
+      background: rgba(169, 222, 249, 0.22);
+      color: #366c84;
+    }
+
+    .eye-toggle:active {
+      transform: scale(0.88);
+    }
+
+    .eye-toggle svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    /* Check sutil de correo bien formado */
+    .valid-dot {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      margin-right: 4px;
+      border-radius: 50%;
+      background: var(--frosted-mint);
+      color: #256147;
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.9), 0 2px 6px rgba(96, 179, 134, 0.24);
+      opacity: 0;
+      transform: scale(0.5);
+      pointer-events: none;
+      transition: opacity 0.24s ease, transform 0.32s var(--ease-spring);
+    }
+
+    .field-email.is-valid:not(.has-error) .valid-dot {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* ---------------------------------------------------------------------
+       MENSAJE INLINE DE ERROR (SOLO VISIBLE SI HAY ERROR REAL)
+       --------------------------------------------------------------------- */
+    .error-slot {
+      display: grid;
+      grid-template-rows: 0fr;
+      margin-top: -12px;
+      transition: grid-template-rows 0.26s var(--ease-out), margin-top 0.26s var(--ease-out);
+    }
+
+    .error-slot.visible {
+      grid-template-rows: 1fr;
+      margin-top: -4px;
+    }
+
+    .error-slot-inner {
+      overflow: hidden;
+    }
+
+    .error-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 15px;
+      background: rgba(255, 153, 200, 0.20);
+      border: 1px solid rgba(255, 153, 200, 0.50);
+      color: var(--error-ink);
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    .error-pill svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    /* ---------------------------------------------------------------------
+       BOTÓN BURBUJA 3D «ENTRAR» (ELEMENTO 4 DE 4 — JOYA INTERACTIVA)
+       --------------------------------------------------------------------- */
+    .bubble-cta-wrap {
+      position: relative;
+      margin-top: 10px;
+      padding-bottom: 6px; /* espacio para la base 3D extruida */
+    }
+
+    /* Base 3D física fija debajo del cojín */
+    .bubble-cta-pedestal {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 62px;
+      border-radius: 24px;
+      background: linear-gradient(90deg, #74c29a 0%, #6abb91 50%, #74c29a 100%);
+      box-shadow:
+        0 14px 26px rgba(88, 172, 128, 0.30),
+        0 4px 10px rgba(88, 172, 128, 0.18);
+      transition: box-shadow 0.16s ease, background 0.25s ease;
+    }
+
+    .bubble-cta {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      height: 62px;
+      padding: 0 24px;
+      border: 1.5px solid rgba(132, 204, 166, 0.45);
+      border-radius: 24px;
+      background: linear-gradient(180deg, #dcf8e8 0%, #c8f2da 48%, #a6e6c4 100%);
+      box-shadow:
+        inset 0 2.5px 1px rgba(255, 255, 255, 0.94),
+        inset 0 -4px 8px rgba(74, 160, 114, 0.24);
+      color: var(--ink-mint);
+      font: inherit;
+      font-size: 16.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      overflow: hidden;
+      transform: translateY(0);
+      transition:
+        transform 0.18s var(--ease-spring),
+        filter 0.18s ease,
+        background 0.25s ease;
+    }
+
+    /* Brillo especular curvo tipo burbuja / malvavisco 3D */
+    .bubble-cta::before {
+      content: "";
+      position: absolute;
+      top: 4px;
+      left: 16px;
+      right: 16px;
+      height: 20px;
+      border-radius: 16px 16px 10px 10px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.56) 0%, rgba(255, 255, 255, 0) 100%);
+      pointer-events: none;
+    }
+
+    /* Destello diagonal de recompensa cuando ambos campos están listos */
+    .bubble-glint {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        112deg,
+        transparent 25%,
+        rgba(255, 255, 255, 0.62) 48%,
+        transparent 70%
+      );
+      transform: translateX(-130%);
+      pointer-events: none;
+    }
+
+    .bubble-cta.glint .bubble-glint {
+      animation: sheenSweep 0.72s var(--ease-out);
+    }
+
+    .bubble-cta:hover:not(:disabled) {
+      transform: translateY(-1.5px);
+      filter: saturate(1.06) brightness(1.015);
+    }
+
+    .bubble-cta:active:not(:disabled),
+    .bubble-cta.is-pressed {
+      transform: translateY(5px);
+      transition-duration: 0.08s;
+      transition-timing-function: ease-out;
+    }
+
+    .bubble-cta-wrap:has(.bubble-cta:active:not(:disabled)) .bubble-cta-pedestal,
+    .bubble-cta-wrap.is-pressed .bubble-cta-pedestal {
+      box-shadow:
+        0 4px 10px rgba(96, 178, 134, 0.24),
+        0 1px 4px rgba(96, 178, 134, 0.14);
+    }
+
+    .bubble-cta:focus-visible {
+      outline: 3px solid #7d5b92;
+      outline-offset: 4px;
+    }
+
+    .cta-content {
+      position: relative;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+    }
+
+    .cta-arrow {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: rgba(31, 71, 54, 0.10);
+      transition: transform 0.25s var(--ease-spring), background 0.2s ease;
+    }
+
+    .bubble-cta.is-ready .cta-arrow {
+      background: rgba(31, 71, 54, 0.14);
+      transform: translateX(2px);
+    }
+
+    .bubble-cta:hover:not(:disabled) .cta-arrow {
+      transform: translateX(4px);
+    }
+
+    /* Dots táctiles de carga */
+    .loading-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .loading-dots span {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ink-mint);
+      animation: clayBounce 0.72s ease-in-out infinite;
+    }
+
+    .loading-dots span:nth-child(2) { animation-delay: 0.12s; }
+    .loading-dots span:nth-child(3) { animation-delay: 0.24s; }
+
+    /* Estado de éxito */
+    .bubble-cta.is-success {
+      background: linear-gradient(180deg, #dcfbe8 0%, #b8efd0 50%, #99e2bc 100%);
+      transform: translateY(1px);
+    }
+
+    /* Partículas micro-celebración en los 5 colores aprobados */
+    .spark-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 6;
+    }
+
+    .spark {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      opacity: 0;
+      box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, 0.9);
+    }
+
+    .spark.pop {
+      animation: sparkBurst 0.62s var(--ease-out) forwards;
+    }
+
+    /* Barra de gesto Android inferior */
+    .android-nav-pill {
+      position: relative;
+      z-index: 6;
+      display: flex;
+      justify-content: center;
+      padding-top: 8px;
+      padding-bottom: 4px;
+    }
+
+    .android-nav-pill span {
+      width: 118px;
+      height: 4.5px;
+      border-radius: 999px;
+      background: rgba(68, 54, 82, 0.22);
+      transition: background 0.3s ease;
+    }
+
+    /* ---------------------------------------------------------------------
+       SIMULACIÓN DE TECLADO ANDROID (ADAPTACIÓN REAL EN TIEMPO REAL)
+       --------------------------------------------------------------------- */
+    .soft-keyboard {
+      position: relative;
+      z-index: 12;
+      flex: 0 0 auto;
+      height: 0;
+      overflow: hidden;
+      background: #ece7f0;
+      transition: height 0.34s var(--ease-out);
+    }
+
+    .app-screen.keyboard-open .soft-keyboard {
+      height: 244px;
+    }
+
+    .app-screen.keyboard-open .hero-stage {
+      min-height: 112px;
+      padding: 4px 28px 12px;
+    }
+
+    .app-screen.keyboard-open .brand-logo-wrap {
+      transform: scale(0.76);
+    }
+
+    .app-screen.keyboard-open .orb-1 {
+      transform: translate(10px, -18px) scale(0.82);
+    }
+
+    .app-screen.keyboard-open .orb-2 {
+      transform: translate(-18px, -28px) scale(0.82);
+    }
+
+    .app-screen.keyboard-open .orb-3,
+    .app-screen.keyboard-open .orb-4 {
+      opacity: 0;
+      transform: scale(0.6);
+    }
+
+    .app-screen.keyboard-open .tactile-sheet {
+      padding: 24px 22px 14px;
+      border-radius: 34px 34px 0 0;
+    }
+
+    .app-screen.keyboard-open .login-form {
+      gap: 14px;
+      padding-bottom: 4px;
+    }
+
+    .app-screen.keyboard-open .field-well {
+      height: 54px;
+      border-radius: 19px;
+    }
+
+    .app-screen.keyboard-open .field-icon-pillow {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+    }
+
+    .app-screen.keyboard-open .bubble-cta,
+    .app-screen.keyboard-open .bubble-cta-pedestal {
+      height: 56px;
+      border-radius: 21px;
+    }
+
+    .app-screen.keyboard-open .android-nav-pill {
+      display: none;
+    }
+
+    .kb-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      padding: 12px 6px 14px;
+      user-select: none;
+    }
+
+    .kb-row {
+      display: flex;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .kb-key {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 1 1 0;
+      max-width: 34px;
+      height: 41px;
+      border-radius: 8px;
+      background: #ffffff;
+      color: #342c3b;
+      font-size: 15px;
+      font-weight: 500;
+      box-shadow: 0 1.5px 0 rgba(54, 42, 66, 0.22);
+    }
+
+    .kb-key.wide {
+      max-width: 52px;
+      background: #dcd5e3;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .kb-key.space {
+      max-width: 170px;
+      flex: 4 1 0;
+      font-size: 12px;
+      color: #776c82;
+    }
+
+    .kb-key.action {
+      max-width: 56px;
+      background: var(--frosted-mint);
+      color: var(--ink-mint);
+      font-weight: 700;
+    }
+
+    /* =====================================================================
+       MODO COMPACTO (360px) DENTRO DE LA PANTALLA
+       ===================================================================== */
+    .phone-frame.compact .hero-stage {
+      min-height: 154px;
+      padding: 12px 22px 18px;
+    }
+
+    .phone-frame.compact .brand-logo-wrap {
+      max-width: 276px;
+    }
+
+    .phone-frame.compact .tactile-sheet {
+      padding: 28px 20px 20px;
+      border-radius: 36px 36px 0 0;
+    }
+
+    .phone-frame.compact .login-form {
+      gap: 16px;
+      padding-bottom: 12px;
+    }
+
+    .phone-frame.compact .field-well {
+      height: 58px;
+      border-radius: 20px;
+    }
+
+    .phone-frame.compact .bubble-cta,
+    .phone-frame.compact .bubble-cta-pedestal {
+      height: 58px;
+      border-radius: 22px;
+    }
+
+    /* =====================================================================
+       TEMA OSCURO NOCTURNO (JERARQUÍA IDÉNTICA PARA REPARTO NOCTURNO)
+       ===================================================================== */
+    .app-screen.theme-dark {
+      background: #251f2b;
+      color: #fffafd;
+    }
+
+    .app-screen.theme-dark .android-status-bar {
+      color: #ece4f4;
+    }
+
+    .app-screen.theme-dark .sky-backdrop {
+      background: #251f2b;
+    }
+
+    .app-screen.theme-dark .aurora-pink {
+      background: radial-gradient(circle, rgba(255, 153, 200, 0.25) 0%, rgba(255, 153, 200, 0) 72%);
+    }
+
+    .app-screen.theme-dark .aurora-blue {
+      background: radial-gradient(circle, rgba(169, 222, 249, 0.24) 0%, rgba(169, 222, 249, 0) 72%);
+    }
+
+    .app-screen.theme-dark .aurora-mauve {
+      background: radial-gradient(circle, rgba(228, 193, 249, 0.26) 0%, rgba(228, 193, 249, 0) 72%);
+    }
+
+    .app-screen.theme-dark .aurora-lemon {
+      background: radial-gradient(circle, rgba(252, 246, 189, 0.14) 0%, rgba(252, 246, 189, 0) 72%);
+    }
+
+    .app-screen.theme-dark .aurora-mint {
+      background: radial-gradient(circle, rgba(208, 244, 222, 0.16) 0%, rgba(208, 244, 222, 0) 72%);
+    }
+
+    .app-screen.theme-dark .logo-halo {
+      background: radial-gradient(ellipse at center, rgba(228, 193, 249, 0.16) 0%, rgba(169, 222, 249, 0.06) 50%, transparent 74%);
+    }
+
+    .app-screen.theme-dark .brand-logo {
+      filter:
+        drop-shadow(0 14px 24px rgba(0, 0, 0, 0.44))
+        drop-shadow(0 2px 8px rgba(228, 193, 249, 0.16));
+    }
+
+    .app-screen.theme-dark .clay-orb {
+      opacity: 0.72;
+      filter: saturate(0.92);
+    }
+
+    .app-screen.theme-dark .orb-1 {
+      background: radial-gradient(circle at 32% 28%, #ffcce5 0%, #e082b2 52%, #9d4e79 100%);
+      box-shadow:
+        inset 0 2.5px 4px rgba(255, 232, 244, 0.55),
+        inset -3px -6px 10px rgba(72, 24, 52, 0.45),
+        0 10px 22px rgba(255, 153, 200, 0.16);
+    }
+
+    .app-screen.theme-dark .orb-2 {
+      background: radial-gradient(circle at 34% 28%, #ecd4fc 0%, #b587db 54%, #734c96 100%);
+      box-shadow:
+        inset 0 3px 5px rgba(244, 232, 255, 0.50),
+        inset -4px -7px 12px rgba(48, 26, 72, 0.48),
+        0 12px 24px rgba(228, 193, 249, 0.15);
+    }
+
+    .app-screen.theme-dark .orb-3 {
+      background: radial-gradient(circle at 32% 28%, #d2eefd 0%, #7dbce0 52%, #477a9e 100%);
+      box-shadow:
+        inset 0 2.5px 4px rgba(232, 247, 255, 0.52),
+        inset -3px -6px 10px rgba(24, 54, 78, 0.48),
+        0 10px 22px rgba(169, 222, 249, 0.16);
+    }
+
+    .app-screen.theme-dark .orb-4 {
+      background: radial-gradient(circle at 32% 28%, #def9e8 0%, #86cfa8 54%, #498766 100%);
+      box-shadow:
+        inset 0 2px 3px rgba(235, 255, 243, 0.55),
+        inset -2px -4px 6px rgba(26, 66, 46, 0.45),
+        0 8px 16px rgba(208, 244, 222, 0.16);
+    }
+
+    .app-screen.theme-dark .field-email .field-icon-pillow {
+      background: linear-gradient(145deg, #f3bad8 0%, #dbb9f5 100%);
+      border-color: rgba(255, 255, 255, 0.42);
+      color: #4f2c5c;
+      box-shadow:
+        0 3px 0 rgba(132, 74, 128, 0.55),
+        0 6px 12px rgba(0, 0, 0, 0.28),
+        inset 0 1.5px 1.5px rgba(255, 255, 255, 0.65);
+    }
+
+    .app-screen.theme-dark .field-password .field-icon-pillow {
+      background: linear-gradient(145deg, #adddf7 0%, #b8ecd0 100%);
+      border-color: rgba(255, 255, 255, 0.42);
+      color: #1f4c5e;
+      box-shadow:
+        0 3px 0 rgba(64, 122, 138, 0.55),
+        0 6px 12px rgba(0, 0, 0, 0.28),
+        inset 0 1.5px 1.5px rgba(255, 255, 255, 0.65);
+    }
+
+    .app-screen.theme-dark .tactile-sheet {
+      background: linear-gradient(180deg, #362e3f 0%, #2e2736 100%);
+      border-top-color: rgba(255, 255, 255, 0.14);
+      box-shadow:
+        0 -20px 48px rgba(0, 0, 0, 0.42),
+        0 -4px 16px rgba(228, 193, 249, 0.08),
+        inset 0 6px 14px rgba(255, 255, 255, 0.05);
+    }
+
+    .app-screen.theme-dark .field-label {
+      color: #dfd5e9;
+    }
+
+    .app-screen.theme-dark .field-block.is-focused.field-email .field-label {
+      color: var(--baby-pink);
+    }
+
+    .app-screen.theme-dark .field-block.is-focused.field-password .field-label {
+      color: var(--icy-blue);
+    }
+
+    .app-screen.theme-dark .field-well {
+      background: #27202f;
+      border-color: rgba(255, 255, 255, 0.08);
+      box-shadow:
+        inset 0 3px 8px rgba(0, 0, 0, 0.36),
+        inset 0 -1.5px 2px rgba(255, 255, 255, 0.05);
+    }
+
+    .app-screen.theme-dark .field-block.is-focused.field-email .field-well {
+      background: #2f2738;
+      border-color: rgba(255, 153, 200, 0.72);
+      box-shadow:
+        0 0 0 4px rgba(255, 153, 200, 0.18),
+        0 12px 24px rgba(0, 0, 0, 0.32);
+    }
+
+    .app-screen.theme-dark .field-block.is-focused.field-password .field-well {
+      background: #2c2838;
+      border-color: rgba(169, 222, 249, 0.76);
+      box-shadow:
+        0 0 0 4px rgba(169, 222, 249, 0.20),
+        0 12px 24px rgba(0, 0, 0, 0.32);
+    }
+
+    .app-screen.theme-dark .field-block.has-error .field-well {
+      background: #392431;
+      border-color: var(--baby-pink);
+      box-shadow: 0 0 0 4px rgba(255, 153, 200, 0.18);
+    }
+
+    .app-screen.theme-dark .field-input {
+      color: #fffafd;
+    }
+
+    .app-screen.theme-dark .field-input::placeholder {
+      color: #9b8ea8;
+    }
+
+    .app-screen.theme-dark .eye-toggle {
+      color: #b4a6c2;
+    }
+
+    .app-screen.theme-dark .eye-toggle:hover {
+      background: rgba(169, 222, 249, 0.12);
+      color: var(--icy-blue);
+    }
+
+    .app-screen.theme-dark .error-pill {
+      background: rgba(255, 153, 200, 0.16);
+      border-color: rgba(255, 153, 200, 0.40);
+      color: #ffc2de;
+    }
+
+    .app-screen.theme-dark .bubble-cta-pedestal {
+      background: linear-gradient(90deg, #5da480 0%, #529874 50%, #5da480 100%);
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.38);
+    }
+
+    .app-screen.theme-dark .bubble-cta {
+      border-color: rgba(255, 255, 255, 0.45);
+    }
+
+    .app-screen.theme-dark .android-nav-pill span {
+      background: rgba(255, 250, 254, 0.28);
+    }
+
+    .app-screen.theme-dark .soft-keyboard {
+      background: #1d1822;
+    }
+
+    .app-screen.theme-dark .kb-key {
+      background: #352e3d;
+      color: #f4eef9;
+      box-shadow: 0 1.5px 0 rgba(0, 0, 0, 0.45);
+    }
+
+    .app-screen.theme-dark .kb-key.wide {
+      background: #292230;
+    }
+
+    .app-screen.theme-dark .kb-key.action {
+      background: var(--frosted-mint);
+      color: var(--ink-mint);
+    }
+
+    /* =====================================================================
+       KEYFRAMES Y MOVIMIENTO REDUCIDO
+       ===================================================================== */
+    @keyframes heroEnter {
+      from { opacity: 0.92; transform: translateY(10px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes sheetRise {
+      from { opacity: 0.96; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes driftA {
+      from { transform: translate(0, 0) scale(1); }
+      to { transform: translate(18px, 12px) scale(1.06); }
+    }
+
+    @keyframes driftB {
+      from { transform: translate(0, 0) scale(1); }
+      to { transform: translate(-16px, 16px) scale(1.05); }
+    }
+
+    @keyframes driftC {
+      from { transform: translateX(-50%) translateY(0); }
+      to { transform: translateX(-46%) translateY(-12px); }
+    }
+
+    @keyframes floatOrb1 {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-7px); }
+    }
+
+    @keyframes floatOrb2 {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(8px); }
+    }
+
+    @keyframes floatOrb3 {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    @keyframes claySquish {
+      0% { transform: translateX(-1.3%) scale(1, 1); }
+      28% { transform: translateX(-1.3%) scale(1.05, 0.94); }
+      58% { transform: translateX(-1.3%) scale(0.97, 1.04); }
+      82% { transform: translateX(-1.3%) scale(1.01, 0.99); }
+      100% { transform: translateX(-1.3%) scale(1, 1); }
+    }
+
+    @keyframes tactileShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      44% { transform: translateX(6px); }
+      68% { transform: translateX(-4px); }
+      86% { transform: translateX(2px); }
+    }
+
+    @keyframes sheenSweep {
+      0% { transform: translateX(-130%); }
+      100% { transform: translateX(130%); }
+    }
+
+    @keyframes clayBounce {
+      0%, 80%, 100% { transform: translateY(0) scale(0.9); opacity: 0.55; }
+      40% { transform: translateY(-5px) scale(1.1); opacity: 1; }
+    }
+
+    @keyframes sparkBurst {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(0.5); }
+      75% { opacity: 0.95; }
+      100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(1.15); }
+    }
+
+    .reduced-motion *,
+    .reduced-motion *::before,
+    .reduced-motion *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    @media (max-width: 780px) {
+      body { padding: 16px 12px; }
+      .studio-layout {
+        flex-direction: column-reverse;
+        gap: 20px;
+      }
+      .studio-panel {
+        width: min(100%, 392px);
+      }
+    }
+
+    @media (max-width: 430px) {
+      .phone-frame {
+        width: min(100%, 392px);
+        height: min(836px, calc(100svh - 32px));
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="studio-layout">
+    <!-- ===============================================================
+         MARCO DE TELÉFONO (VISTA PREVIA REAL DE LA PANTALLA)
+         =============================================================== -->
+    <div class="phone-stage">
+      <main class="phone-frame" id="phoneFrame" aria-label="Vista previa interactiva del login de Regi Bazar">
+        <div class="phone-bezel-inner">
+          <div class="app-screen" id="appScreen">
+            <!-- Fondo aurora pastel + 3D clay orbs -->
+            <div class="sky-backdrop" aria-hidden="true">
+              <div class="aurora aurora-pink"></div>
+              <div class="aurora aurora-blue"></div>
+              <div class="aurora aurora-mauve"></div>
+              <div class="aurora aurora-lemon"></div>
+              <div class="aurora aurora-mint"></div>
+              <div class="clay-orb orb-1"></div>
+              <div class="clay-orb orb-2"></div>
+              <div class="clay-orb orb-3"></div>
+              <div class="clay-orb orb-4"></div>
+            </div>
+
+            <!-- Barra de estado Android -->
+            <div class="android-status-bar" aria-hidden="true">
+              <span>11:58</span>
+              <div class="camera-dot"></div>
+              <div class="status-icons">
+                <svg width="15" height="12" viewBox="0 0 15 12" fill="currentColor">
+                  <rect x="0" y="7" width="2.4" height="5" rx="1"/>
+                  <rect x="4" y="5" width="2.4" height="7" rx="1"/>
+                  <rect x="8" y="2.5" width="2.4" height="9.5" rx="1"/>
+                  <rect x="12" y="0" width="2.4" height="12" rx="1"/>
+                </svg>
+                <svg width="15" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                  <path d="M1.5 4.2a9.8 9.8 0 0 1 13 0"/>
+                  <path d="M4.3 7.1a5.8 5.8 0 0 1 7.4 0"/>
+                  <circle cx="8" cy="10.2" r="1.2" fill="currentColor" stroke="none"/>
+                </svg>
+                <svg width="21" height="11" viewBox="0 0 22 12" fill="none">
+                  <rect x="0.8" y="1.2" width="18" height="9.6" rx="3" stroke="currentColor" stroke-width="1.5"/>
+                  <rect x="2.8" y="3.2" width="13.2" height="5.6" rx="1.4" fill="currentColor"/>
+                  <path d="M20.5 4.2v3.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                </svg>
+              </div>
+            </div>
+
+            <!-- 1. LOGOTIPO TRANSPARENTE -->
+            <header class="hero-stage">
+              <div class="logo-halo" aria-hidden="true"></div>
+              <div class="brand-logo-wrap" id="logoWrap" title="Toca para sentir el rebote 3D">
+                <img
+                  class="brand-logo"
+                  src="assets/regibazar-logo-lockup-transparent.png"
+                  alt="Regi Bazar"
+                  draggable="false"
+                >
+              </div>
+            </header>
+
+            <!-- HOJA TÁCTIL ESCULPIDA (CORREO, CONTRASEÑA Y ENTRAR) -->
+            <section class="tactile-sheet" aria-label="Inicio de sesión">
+              <form class="login-form" id="loginForm" novalidate>
+                <!-- 2. CAMPO CORREO -->
+                <div class="field-block field-email" id="emailBlock">
+                  <label class="field-label" for="emailInput">Correo</label>
+                  <div class="field-well">
+                    <span class="field-icon-pillow" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="5" width="18" height="14" rx="4"/>
+                        <path d="m4.5 7.5 6.4 4.7a1.9 1.9 0 0 0 2.2 0l6.4-4.7"/>
+                      </svg>
+                    </span>
+                    <input
+                      class="field-input"
+                      id="emailInput"
+                      name="email"
+                      type="email"
+                      autocomplete="username"
+                      inputmode="email"
+                      placeholder="correo@regibazar.com"
+                      aria-describedby="errorText"
+                    >
+                    <span class="valid-dot" aria-hidden="true">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M5 13l4 4L19 7"/>
+                      </svg>
+                    </span>
+                  </div>
+                </div>
+
+                <!-- 3. CAMPO CONTRASEÑA -->
+                <div class="field-block field-password" id="passwordBlock">
+                  <label class="field-label" for="passwordInput">Contraseña</label>
+                  <div class="field-well">
+                    <span class="field-icon-pillow" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="5" y="11" width="14" height="9.5" rx="3.5"/>
+                        <path d="M8.2 11V8a3.8 3.8 0 0 1 7.6 0v3"/>
+                        <circle cx="12" cy="15.7" r="1.2" fill="currentColor" stroke="none"/>
+                      </svg>
+                    </span>
+                    <input
+                      class="field-input"
+                      id="passwordInput"
+                      name="password"
+                      type="password"
+                      autocomplete="current-password"
+                      placeholder="Tu contraseña"
+                      aria-describedby="errorText"
+                    >
+                    <button
+                      type="button"
+                      class="eye-toggle"
+                      id="eyeToggle"
+                      aria-label="Mostrar contraseña"
+                      aria-pressed="false"
+                    >
+                      <svg id="eyeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12Z"/>
+                        <circle cx="12" cy="12" r="2.8"/>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Espacio colapsable de error -->
+                <div class="error-slot" id="errorSlot" role="alert" aria-live="polite">
+                  <div class="error-slot-inner">
+                    <div class="error-pill">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="9.5"/>
+                        <path d="M12 8v4.5"/>
+                        <circle cx="12" cy="16.2" r="0.8" fill="currentColor"/>
+                      </svg>
+                      <span id="errorText"></span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 4. BOTÓN BURBUJA 3D ENTRAR -->
+                <div class="bubble-cta-wrap" id="ctaWrap">
+                  <div class="bubble-cta-pedestal" aria-hidden="true"></div>
+                  <button class="bubble-cta" id="submitBtn" type="submit">
+                    <span class="bubble-glint" aria-hidden="true"></span>
+                    <span class="cta-content" id="ctaContent">
+                      <span>Entrar</span>
+                      <span class="cta-arrow" aria-hidden="true">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M5 12h13"/>
+                          <path d="m12.5 6.5 5.5 5.5-5.5 5.5"/>
+                        </svg>
+                      </span>
+                    </span>
+                  </button>
+                  <div class="spark-layer" id="sparkLayer" aria-hidden="true"></div>
+                </div>
+              </form>
+
+              <div class="android-nav-pill" aria-hidden="true"><span></span></div>
+            </section>
+
+            <!-- Teclado Android simulado para validar zona segura e IME -->
+            <div class="soft-keyboard" aria-hidden="true">
+              <div class="kb-inner">
+                <div class="kb-row">
+                  <span class="kb-key">q</span><span class="kb-key">w</span><span class="kb-key">e</span><span class="kb-key">r</span><span class="kb-key">t</span><span class="kb-key">y</span><span class="kb-key">u</span><span class="kb-key">i</span><span class="kb-key">o</span><span class="kb-key">p</span>
+                </div>
+                <div class="kb-row">
+                  <span class="kb-key">a</span><span class="kb-key">s</span><span class="kb-key">d</span><span class="kb-key">f</span><span class="kb-key">g</span><span class="kb-key">h</span><span class="kb-key">j</span><span class="kb-key">k</span><span class="kb-key">l</span><span class="kb-key">ñ</span>
+                </div>
+                <div class="kb-row">
+                  <span class="kb-key wide">⇧</span><span class="kb-key">z</span><span class="kb-key">x</span><span class="kb-key">c</span><span class="kb-key">v</span><span class="kb-key">b</span><span class="kb-key">n</span><span class="kb-key">m</span><span class="kb-key wide">⌫</span>
+                </div>
+                <div class="kb-row">
+                  <span class="kb-key wide">?123</span><span class="kb-key">@</span><span class="kb-key space">español</span><span class="kb-key">.</span><span class="kb-key action">→</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- ===============================================================
+         CONTROLES DE PRUEBA (FUERA DEL TELÉFONO — NO SON PARTE DE LA APP)
+         =============================================================== -->
+    <aside class="studio-panel" aria-label="Controles de vista previa del mockup">
+      <div class="studio-heading">
+        <span class="studio-eyebrow">Propuesta Login · v2</span>
+        <h1 class="studio-title">Regi Bazar 2026</h1>
+        <p class="studio-sub">Toca los campos, escribe y presiona <strong>Entrar</strong> para probar el relieve 3D y las microanimaciones.</p>
+      </div>
+
+      <div class="studio-group">
+        <span class="studio-group-label">Dispositivo</span>
+        <div class="studio-segment">
+          <button type="button" class="studio-seg-btn active" id="sizePixel">Pixel 9 Pro XL</button>
+          <button type="button" class="studio-seg-btn" id="sizeCompact">Compacto 360</button>
+        </div>
+      </div>
+
+      <div class="studio-group">
+        <span class="studio-group-label">Tema</span>
+        <div class="studio-segment">
+          <button type="button" class="studio-seg-btn active" id="themeLight">Claro</button>
+          <button type="button" class="studio-seg-btn" id="themeDark">Oscuro</button>
+        </div>
+      </div>
+
+      <div class="studio-group">
+        <span class="studio-group-label">Simular escenarios</span>
+        <div class="studio-actions">
+          <button type="button" class="studio-chip" id="toggleKeyboard">Teclado</button>
+          <button type="button" class="studio-chip" id="triggerError">Ver error</button>
+          <button type="button" class="studio-chip" id="toggleMotion">Mov. reducido</button>
+          <button type="button" class="studio-chip" id="resetBtn">Reiniciar</button>
+          <button type="button" class="studio-chip span-2" id="runDemo">Probar flujo completo</button>
+        </div>
+      </div>
+
+      <div class="studio-group">
+        <span class="studio-group-label">Paleta aplicada</span>
+        <div class="studio-swatches" aria-label="Paleta oficial de 5 colores pastel">
+          <span class="swatch" style="background:#ff99c8" title="--baby-pink #ff99c8"></span>
+          <span class="swatch" style="background:#fcf6bd" title="--lemon-chiffon #fcf6bd"></span>
+          <span class="swatch" style="background:#d0f4de" title="--frosted-mint #d0f4de"></span>
+          <span class="swatch" style="background:#a9def9" title="--icy-blue #a9def9"></span>
+          <span class="swatch" style="background:#e4c1f9" title="--mauve #e4c1f9"></span>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    const phoneFrame = document.getElementById('phoneFrame');
+    const appScreen = document.getElementById('appScreen');
+    const logoWrap = document.getElementById('logoWrap');
+    const loginForm = document.getElementById('loginForm');
+    const emailBlock = document.getElementById('emailBlock');
+    const passwordBlock = document.getElementById('passwordBlock');
+    const emailInput = document.getElementById('emailInput');
+    const passwordInput = document.getElementById('passwordInput');
+    const eyeToggle = document.getElementById('eyeToggle');
+    const eyeIcon = document.getElementById('eyeIcon');
+    const errorSlot = document.getElementById('errorSlot');
+    const errorText = document.getElementById('errorText');
+    const submitBtn = document.getElementById('submitBtn');
+    const ctaWrap = document.getElementById('ctaWrap');
+    const ctaContent = document.getElementById('ctaContent');
+    const sparkLayer = document.getElementById('sparkLayer');
+
+    const sizePixel = document.getElementById('sizePixel');
+    const sizeCompact = document.getElementById('sizeCompact');
+    const themeLight = document.getElementById('themeLight');
+    const themeDark = document.getElementById('themeDark');
+    const toggleKeyboard = document.getElementById('toggleKeyboard');
+    const triggerErrorBtn = document.getElementById('triggerError');
+    const toggleMotion = document.getElementById('toggleMotion');
+    const resetBtn = document.getElementById('resetBtn');
+    const runDemo = document.getElementById('runDemo');
+
+    let isLoading = false;
+    let wasReady = false;
+    let demoTimers = [];
+
+    const clearDemoTimers = () => {
+      demoTimers.forEach(t => clearTimeout(t));
+      demoTimers = [];
+    };
+
+    const setCtaIdle = () => {
+      submitBtn.disabled = false;
+      submitBtn.classList.remove('is-success', 'is-pressed');
+      ctaWrap.classList.remove('is-pressed');
+      ctaContent.innerHTML = `
+        <span>Entrar</span>
+        <span class="cta-arrow" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h13"/><path d="m12.5 6.5 5.5 5.5-5.5 5.5"/>
+          </svg>
+        </span>`;
+    };
+
+    const showError = (msg, targetBlock = null) => {
+      errorText.textContent = msg;
+      errorSlot.classList.add('visible');
+      if (targetBlock) {
+        targetBlock.classList.add('has-error');
+        targetBlock.classList.remove('shake');
+        void targetBlock.offsetWidth;
+        targetBlock.classList.add('shake');
+      }
+    };
+
+    const clearError = () => {
+      errorSlot.classList.remove('visible');
+      emailBlock.classList.remove('has-error', 'shake');
+      passwordBlock.classList.remove('has-error', 'shake');
+    };
+
+    const updateReadiness = () => {
+      const emailVal = emailInput.value.trim();
+      const passVal = passwordInput.value;
+      const emailLooksValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal);
+      emailBlock.classList.toggle('is-valid', emailLooksValid);
+
+      const ready = emailVal.length > 0 && passVal.length > 0;
+      submitBtn.classList.toggle('is-ready', ready);
+
+      if (ready && !wasReady) {
+        submitBtn.classList.remove('glint');
+        void submitBtn.offsetWidth;
+        submitBtn.classList.add('glint');
+      }
+      wasReady = ready;
+    };
+
+    const fireSparks = () => {
+      if (document.body.classList.contains('reduced-motion')) return;
+      sparkLayer.innerHTML = '';
+      const colors = ['#ff99c8', '#fcf6bd', '#a9def9', '#e4c1f9', '#d0f4de', '#ff99c8'];
+      const vectors = [
+        ['-108px', '-46px'], ['-52px', '-58px'], ['54px', '-56px'],
+        ['112px', '-42px'], ['-92px', '36px'], ['96px', '38px']
+      ];
+      colors.forEach((color, idx) => {
+        const dot = document.createElement('span');
+        dot.className = 'spark pop';
+        dot.style.background = color;
+        dot.style.setProperty('--tx', vectors[idx][0]);
+        dot.style.setProperty('--ty', vectors[idx][1]);
+        sparkLayer.appendChild(dot);
+      });
+    };
+
+    // Micro-rebote 3D al tocar el logotipo
+    logoWrap.addEventListener('click', () => {
+      logoWrap.classList.remove('squish');
+      void logoWrap.offsetWidth;
+      logoWrap.classList.add('squish');
+    });
+
+    // Estados de foco y teclado
+    emailInput.addEventListener('focus', () => {
+      emailBlock.classList.add('is-focused');
+      appScreen.classList.add('focus-email');
+      appScreen.classList.remove('focus-password');
+    });
+    emailInput.addEventListener('blur', () => {
+      emailBlock.classList.remove('is-focused');
+      appScreen.classList.remove('focus-email');
+    });
+    emailInput.addEventListener('input', () => {
+      clearError();
+      updateReadiness();
+    });
+
+    passwordInput.addEventListener('focus', () => {
+      passwordBlock.classList.add('is-focused');
+      appScreen.classList.add('focus-password');
+      appScreen.classList.remove('focus-email');
+    });
+    passwordInput.addEventListener('blur', () => {
+      passwordBlock.classList.remove('is-focused');
+      appScreen.classList.remove('focus-password');
+    });
+    passwordInput.addEventListener('input', () => {
+      clearError();
+      updateReadiness();
+    });
+
+    // Mostrar/ocultar contraseña
+    eyeToggle.addEventListener('click', () => {
+      const showing = passwordInput.type === 'text';
+      passwordInput.type = showing ? 'password' : 'text';
+      eyeToggle.setAttribute('aria-pressed', String(!showing));
+      eyeToggle.setAttribute('aria-label', showing ? 'Mostrar contraseña' : 'Ocultar contraseña');
+      eyeIcon.innerHTML = showing
+        ? `<path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.8"/>`
+        : `<path d="M3.5 3.5 20.5 20.5"/><path d="M10.4 5.7A9.6 9.6 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a16.4 16.4 0 0 1-3.1 4.1"/><path d="M6.4 7.3A15.8 15.8 0 0 0 2.5 12s3.5 6.5 9.5 6.5c1.5 0 2.9-.4 4.1-1"/>`;
+    });
+
+    // Envío del formulario (mismos mensajes exactos que LoginViewModel.kt)
+    loginForm.addEventListener('submit', event => {
+      event.preventDefault();
+      if (isLoading) return;
+
+      const email = emailInput.value.trim();
+      const pass = passwordInput.value;
+
+      if (!email) {
+        showError('Ingresa tu correo', emailBlock);
+        emailInput.focus();
+        return;
+      }
+      if (!pass) {
+        showError('Ingresa tu contraseña', passwordBlock);
+        passwordInput.focus();
+        return;
+      }
+
+      clearError();
+      isLoading = true;
+      submitBtn.disabled = true;
+      ctaContent.innerHTML = `
+        <span class="loading-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span>Entrando…</span>`;
+
+      demoTimers.push(setTimeout(() => {
+        submitBtn.classList.add('is-success');
+        ctaContent.innerHTML = `
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 13l4 4L19 7"/>
+          </svg>
+          <span>¡Listo!</span>`;
+        fireSparks();
+        logoWrap.classList.remove('squish');
+        void logoWrap.offsetWidth;
+        logoWrap.classList.add('squish');
+
+        demoTimers.push(setTimeout(() => {
+          isLoading = false;
+          setCtaIdle();
+          updateReadiness();
+        }, 1200));
+      }, 900));
+    });
+
+    // Controles externos del estudio
+    sizePixel.addEventListener('click', () => {
+      phoneFrame.classList.remove('compact');
+      sizePixel.classList.add('active');
+      sizeCompact.classList.remove('active');
+    });
+
+    sizeCompact.addEventListener('click', () => {
+      phoneFrame.classList.add('compact');
+      sizeCompact.classList.add('active');
+      sizePixel.classList.remove('active');
+    });
+
+    themeLight.addEventListener('click', () => {
+      appScreen.classList.remove('theme-dark');
+      document.body.classList.remove('studio-dark');
+      themeLight.classList.add('active');
+      themeDark.classList.remove('active');
+    });
+
+    themeDark.addEventListener('click', () => {
+      appScreen.classList.add('theme-dark');
+      document.body.classList.add('studio-dark');
+      themeDark.classList.add('active');
+      themeLight.classList.remove('active');
+    });
+
+    toggleKeyboard.addEventListener('click', () => {
+      const open = appScreen.classList.toggle('keyboard-open');
+      toggleKeyboard.classList.toggle('active', open);
+    });
+
+    triggerErrorBtn.addEventListener('click', () => {
+      clearDemoTimers();
+      isLoading = false;
+      setCtaIdle();
+      emailBlock.classList.add('has-error');
+      showError('Correo o contraseña incorrectos.', passwordBlock);
+    });
+
+    toggleMotion.addEventListener('click', () => {
+      const reduced = document.body.classList.toggle('reduced-motion');
+      toggleMotion.classList.toggle('active', reduced);
+    });
+
+    resetBtn.addEventListener('click', () => {
+      clearDemoTimers();
+      isLoading = false;
+      emailInput.value = '';
+      passwordInput.value = '';
+      appScreen.classList.remove('keyboard-open', 'focus-email', 'focus-password');
+      toggleKeyboard.classList.remove('active');
+      clearError();
+      setCtaIdle();
+      updateReadiness();
+    });
+
+    runDemo.addEventListener('click', () => {
+      clearDemoTimers();
+      isLoading = false;
+      clearError();
+      setCtaIdle();
+      emailInput.value = '';
+      passwordInput.value = '';
+      updateReadiness();
+
+      appScreen.classList.add('keyboard-open');
+      toggleKeyboard.classList.add('active');
+      emailInput.focus();
+
+      const sampleEmail = 'admin@regibazar.com';
+      const samplePass = 'RegiBazar2026';
+
+      sampleEmail.split('').forEach((ch, idx) => {
+        demoTimers.push(setTimeout(() => {
+          emailInput.value += ch;
+          updateReadiness();
+        }, 120 + idx * 32));
+      });
+
+      const passStart = 120 + sampleEmail.length * 32 + 220;
+      demoTimers.push(setTimeout(() => passwordInput.focus(), passStart - 80));
+
+      samplePass.split('').forEach((ch, idx) => {
+        demoTimers.push(setTimeout(() => {
+          passwordInput.value += ch;
+          updateReadiness();
+        }, passStart + idx * 36));
+      });
+
+      const submitAt = passStart + samplePass.length * 36 + 380;
+      demoTimers.push(setTimeout(() => {
+        appScreen.classList.remove('keyboard-open');
+        toggleKeyboard.classList.remove('active');
+        passwordInput.blur();
+        submitBtn.classList.add('is-pressed');
+        ctaWrap.classList.add('is-pressed');
+      }, submitAt));
+
+      demoTimers.push(setTimeout(() => {
+        submitBtn.classList.remove('is-pressed');
+        ctaWrap.classList.remove('is-pressed');
+        loginForm.requestSubmit();
+      }, submitAt + 140));
+    });
+
+    // Estado inicial opcional por hash para inspección visual
+    const previewMode = window.location.hash.replace('#', '');
+    if (previewMode === 'dark') themeDark.click();
+    if (previewMode === 'keyboard') {
+      emailInput.value = 'admin@regibazar.com';
+      updateReadiness();
+      toggleKeyboard.click();
+      emailBlock.classList.add('is-focused');
+      appScreen.classList.add('focus-email');
+    }
+    if (previewMode === 'error') {
+      emailInput.value = 'admin@regibazar.com';
+      passwordInput.value = '1234';
+      updateReadiness();
+      triggerErrorBtn.click();
+    }
+  </script>
+</body>
+</html>

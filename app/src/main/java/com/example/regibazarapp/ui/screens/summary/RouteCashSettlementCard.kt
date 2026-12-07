@@ -288,7 +288,11 @@ fun RouteCashSettlementCard(
                             onClick = { activeTab = 0 },
                             shape = RoundedCornerShape(10.dp),
                             color = if (activeTab == 0) palette.accent else palette.surfaceMuted,
-                            contentColor = if (activeTab == 0) Color.White else palette.textPrimary,
+                            contentColor = if (activeTab == 0) {
+                                MaterialTheme.colorScheme.onPrimary
+                            } else {
+                                palette.textPrimary
+                            },
                             modifier = Modifier.weight(1f).height(36.dp)
                         ) {
                             Box(contentAlignment = Alignment.Center) {
@@ -299,7 +303,11 @@ fun RouteCashSettlementCard(
                             onClick = { activeTab = 1 },
                             shape = RoundedCornerShape(10.dp),
                             color = if (activeTab == 1) palette.accent else palette.surfaceMuted,
-                            contentColor = if (activeTab == 1) Color.White else palette.textPrimary,
+                            contentColor = if (activeTab == 1) {
+                                MaterialTheme.colorScheme.onPrimary
+                            } else {
+                                palette.textPrimary
+                            },
                             modifier = Modifier.weight(1f).height(36.dp)
                         ) {
                             Box(contentAlignment = Alignment.Center) {
@@ -569,7 +577,7 @@ private fun CountRow(
                 onClick = onInc,
                 shape = CircleShape,
                 color = palette.accent,
-                contentColor = Color.White,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
                 modifier = Modifier.size(28.dp)
             ) {
                 Box(contentAlignment = Alignment.Center) {

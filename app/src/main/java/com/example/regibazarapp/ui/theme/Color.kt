@@ -2,78 +2,78 @@ package com.example.regibazarapp.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-/*
- * Regi Bazar visual system.
- *
- * Product UI, 2026: light-first, restrained, warm neutrals, one muted brand
- * accent and one operational action color. No high-chroma glow, no pure
- * black or pure white surfaces.
- */
+// Paleta aprobada de Regi Bazar.
+val BabyPink = Color(0xFFFF99C8)
+val LemonChiffon = Color(0xFFFCF6BD)
+val FrostedMint = Color(0xFFD0F4DE)
+val IcyBlue = Color(0xFFA9DEF9)
+val Mauve = Color(0xFFE4C1F9)
 
-// Dark surfaces
-val DarkBackground = Color(0xFF12110F)
-val DarkSurface = Color(0xFF191713)
-val DarkSurfaceVariant = Color(0xFF24211C)
-val DarkCard = Color(0xFF1D1A16)
+val BrandInk = Color(0xFF3D3345)
+val BrandInkSecondary = Color(0xFF695C70)
 
-// Light surfaces
-val LightBackground = Color(0xFFF6F1EA)
-val LightSurface = Color(0xFFFFFBF6)
-val LightSurfaceVariant = Color(0xFFEDE4DA)
-val LightCard = Color(0xFFFFFBF6)
+// Superficies claras y oscuras.
+val DarkBackground = Color(0xFF2A2430)
+val DarkSurface = Color(0xFF362F3D)
+val DarkSurfaceVariant = Color(0xFF494052)
+val DarkCard = Color(0xFF403747)
 
-// Layer and border overlays. Kept under the old component vocabulary for
-// compatibility, but visually these are solid, quiet overlays.
-val GlassWhite = Color(0x18F6EFE6)
-val GlassBorder = Color(0x33D8CBBE)
-val GlassOverlay = Color(0x12F6EFE6)
-val GlassLight = Color(0xF2FFFBF6)
-val GlassLightBorder = Color(0x30281F1A)
-val GlassLightOverlay = Color(0x14281F1A)
+val LightBackground = LemonChiffon
+val LightSurface = Color(0xFFFFFDF8)
+val LightSurfaceVariant = Color(0xFFF1E5F7)
+val LightCard = Color(0xFFFFFDF8)
 
-// Brand and action roles
-val BrandAccent = Color(0xFF8F3D56)
-val BrandAccentPressed = Color(0xFF6F2F43)
-val BrandAccentOverlay = Color(0x338F3D56)
-val BrandAccentSoft = Color(0x1F8F3D56)
+// Bordes y capas suaves para superficies táctiles.
+val GlassWhite = Color(0x66FFFFFF)
+val GlassBorder = Color(0x335E4B6C)
+val GlassOverlay = Color(0x1FFFFFFF)
+val GlassLight = Color(0xF2FFFDF8)
+val GlassLightBorder = Color(0x2E5E4B6C)
+val GlassLightOverlay = Color(0x14FFFFFF)
 
-val ActionPrimary = Color(0xFF416F5A)
-val ActionPrimaryPressed = Color(0xFF315744)
-val ActionPrimaryOverlay = Color(0x33416F5A)
-val ActionPrimarySoft = Color(0x1F416F5A)
+// Acentos accesibles derivados de mauve y mint.
+val BrandAccent = Color(0xFF80608F)
+val BrandAccentPressed = Color(0xFF654875)
+val BrandAccentOverlay = Color(0x33E4C1F9)
+val BrandAccentSoft = Mauve
 
-// Semantic states
-val StatusPending = Color(0xFFC1843A)
-val StatusInTransit = Color(0xFF4D6F8F)
-val StatusDelivered = ActionPrimary
-val StatusFailed = Color(0xFFB54A45)
+val ActionPrimary = Color(0xFF4E785E)
+val ActionPrimaryPressed = Color(0xFF3C634A)
+val ActionPrimaryOverlay = Color(0x33D0F4DE)
+val ActionPrimarySoft = FrostedMint
 
-val StatusPendingLight = Color(0xFF9A641F)
-val StatusInTransitLight = Color(0xFF3F6383)
-val StatusDeliveredLight = ActionPrimary
-val StatusFailedLight = Color(0xFFA53E3A)
+// Estados operativos basados en la paleta aprobada.
+val StatusPending = Color(0xFF876B31)
+val StatusInTransit = Color(0xFF4D7892)
+val StatusDelivered = Color(0xFF4E785E)
+val StatusFailed = Color(0xFFB54C63)
 
-// Text
-val TextPrimary = Color(0xFFF2EEE8)
-val TextSecondary = Color(0xFFC9BFB4)
-val TextMuted = Color(0xFF91877C)
+val StatusPendingLight = Color(0xFF876B31)
+val StatusInTransitLight = Color(0xFF4D7892)
+val StatusDeliveredLight = Color(0xFF4E785E)
+val StatusFailedLight = Color(0xFFB54C63)
 
-val TextPrimaryLight = Color(0xFF251F1A)
-val TextSecondaryLight = Color(0xFF62574E)
-val TextMutedLight = Color(0xFF8A7D72)
+// Texto con contraste alto sobre fondos pastel.
+val TextPrimary = Color(0xFFFFFAFE)
+val TextSecondary = Color(0xFFD8CDDF)
+val TextMuted = Color(0xFFB5A8BE)
 
-// Content placed over filled controls
-val InkOnAccent = Color(0xFFFFFBF6)
-val InkOnAction = Color(0xFFFFFBF6)
-val InkOnWarning = Color(0xFF241B10)
+val TextPrimaryLight = BrandInk
+val TextSecondaryLight = BrandInkSecondary
+val TextMutedLight = Color(0xFF817487)
 
-// Legacy gradient roles now map to the restrained palette.
-val GradientAccentStart = Color(0xFF8F3D56)
-val GradientAccentEnd = Color(0xFFA75E6E)
+// Tinta sobre botones pastel.
+val InkOnAccent = BrandInk
+val InkOnAction = Color(0xFFFFFDF8)
+val InkOnWarning = BrandInk
+
+// Gradientes de marca.
+val GradientAccentStart = Mauve
+val GradientAccentEnd = BabyPink
 val GradientDarkStart = DarkSurfaceVariant
 val GradientDarkEnd = DarkBackground
 
-// Payment methods
+// Colores de métodos de pago.
 val CashColor = ActionPrimary
 val TransferColor = StatusInTransit
 val DepositColor = StatusPending

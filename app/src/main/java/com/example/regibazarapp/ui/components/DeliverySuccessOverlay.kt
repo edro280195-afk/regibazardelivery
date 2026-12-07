@@ -55,13 +55,13 @@ fun DeliverySuccessOverlay(
                 Box(
                     modifier = Modifier
                         .size(72.dp)
-                        .background(palette.success, CircleShape),
+                        .background(palette.successSoft, CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         Icons.Rounded.Check,
                         contentDescription = null,
-                        tint = Color(0xFFF8FAFF),
+                        tint = palette.textPrimary,
                         modifier = Modifier.size(38.dp)
                     )
                 }

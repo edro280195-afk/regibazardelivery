@@ -230,7 +230,7 @@ fun SignatureDialog(
                     shape = RoundedCornerShape(12.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = palette.accent,
-                        contentColor = Color(0xFFF8FAFF),
+                        contentColor = MaterialTheme.colorScheme.onPrimary,
                         disabledContainerColor = palette.accentPressed.copy(alpha = 0.3f)
                     )
                 ) {

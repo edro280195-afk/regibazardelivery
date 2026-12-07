@@ -5,7 +5,12 @@
     <color name="purple_700">#FF3700B3</color>
     <color name="teal_200">#FF03DAC5</color>
     <color name="teal_700">#FF018786</color>
-    <color name="black">#FF12110F</color>
+    <color name="black">#FF2A2430</color>
+    <color name="baby_pink">#FFFF99C8</color>
+    <color name="lemon_chiffon">#FFFCF6BD</color>
+    <color name="frosted_mint">#FFD0F4DE</color>
+    <color name="icy_blue">#FFA9DEF9</color>
+    <color name="mauve">#FFE4C1F9</color>
     <color name="white">#FFFFFBF6</color>
-    <color name="notification_color">#FF8F3D56</color>
+    <color name="notification_color">#FFE4C1F9</color>
 </resources>

@@ -208,15 +208,23 @@ class RouteBuilderViewModel(application: Application) : AndroidViewModel(applica
         }
     }
 
-    fun selectAllOrdersWithCoordinates() {
+    fun addVisibleOrdersWithCoordinates(orderIds: Set<Int>) {
+        if (orderIds.isEmpty()) return
+
         _uiState.update { state ->
-            state.copy(
-                selectedOrderIds = state.orders
-                    .filter { it.hasCoordinates }
-                    .map { it.id }
-                    .toSet(),
-                preview = null
-            )
+            val eligibleOrderIds = state.orders
+                .filter { order -> order.id in orderIds && order.hasCoordinates }
+                .map { order -> order.id }
+                .toSet()
+
+            if (eligibleOrderIds.isEmpty()) {
+                state
+            } else {
+                state.copy(
+                    selectedOrderIds = state.selectedOrderIds + eligibleOrderIds,
+                    preview = null
+                )
+            }
         }
     }
 

@@ -1,0 +1,1109 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fffbf8">
+  <title>Regi Bazar · Reordenamiento Interactivo (40 paradas)</title>
+  <style>
+    @font-face { font-family: "Poppins"; src: url("../app/src/main/res/font/poppins_regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+    @font-face { font-family: "Poppins"; src: url("../app/src/main/res/font/poppins_medium.ttf") format("truetype"); font-weight: 500; font-display: swap; }
+    @font-face { font-family: "Poppins"; src: url("../app/src/main/res/font/poppins_semibold.ttf") format("truetype"); font-weight: 600; font-display: swap; }
+    @font-face { font-family: "Poppins"; src: url("../app/src/main/res/font/poppins_bold.ttf") format("truetype"); font-weight: 700; font-display: swap; }
+
+    :root {
+      --baby-pink: #ff99c8;
+      --lemon-chiffon: #fcf6bd;
+      --frosted-mint: #d0f4de;
+      --icy-blue: #a9def9;
+      --mauve: #e4c1f9;
+      --ink: #342a3d;
+      --ink-sec: #6c5e78;
+      --ink-muted: #92849e;
+      --ink-mint: #1d4434;
+      --ink-amber: #5c4315;
+      --ink-blue: #23536d;
+      --ink-plum: #5b326c;
+      --ink-rose: #9d3458;
+      --font: "Poppins", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; min-height: 100%; font-family: var(--font); -webkit-font-smoothing: antialiased; }
+
+    body {
+      display: flex; align-items: center; justify-content: center; min-height: 100svh; padding: 20px 18px; color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 16%, rgba(255,153,200,0.22), transparent 36%),
+        radial-gradient(circle at 86% 18%, rgba(169,222,249,0.24), transparent 38%),
+        radial-gradient(circle at 50% 92%, rgba(228,193,249,0.22), transparent 42%),
+        radial-gradient(circle at 84% 82%, rgba(208,244,222,0.25), transparent 34%),
+        #f7f3f9;
+      transition: background 0.35s var(--ease-out);
+    }
+    body.studio-dark {
+      background:
+        radial-gradient(circle at 12% 16%, rgba(255,153,200,0.10), transparent 36%),
+        radial-gradient(circle at 86% 18%, rgba(169,222,249,0.10), transparent 38%),
+        radial-gradient(circle at 50% 92%, rgba(228,193,249,0.12), transparent 42%),
+        #18141d;
+      color: #f3edf7;
+    }
+
+    .studio-layout { display: flex; align-items: center; justify-content: center; gap: 34px; width: 100%; max-width: 940px; }
+    .studio-panel {
+      display: flex; flex-direction: column; gap: 14px; width: 288px; padding: 20px; border-radius: 26px;
+      background: rgba(255,253,250,0.84); border: 1.5px solid rgba(255,255,255,0.94);
+      box-shadow: 0 18px 40px rgba(84,62,102,0.08), inset 0 2px 0 rgba(255,255,255,0.95); backdrop-filter: blur(16px);
+    }
+    body.studio-dark .studio-panel { background: rgba(44,37,52,0.86); border-color: rgba(255,255,255,0.10); box-shadow: 0 20px 44px rgba(0,0,0,0.35); }
+    .studio-eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #8f6b9f; }
+    body.studio-dark .studio-eyebrow { color: var(--mauve); }
+    .studio-title { margin: 2px 0 0; font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
+    .studio-sub { margin: 4px 0 0; font-size: 12px; line-height: 1.45; color: var(--ink-sec); }
+    body.studio-dark .studio-sub { color: #bfb3ca; }
+    .studio-group { display: flex; flex-direction: column; gap: 7px; }
+    .studio-group-label { font-size: 11.5px; font-weight: 700; color: var(--ink-sec); }
+    body.studio-dark .studio-group-label { color: #b7aac4; }
+    .studio-segment { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; padding: 4px; border-radius: 14px; background: rgba(112,88,134,0.07); }
+    body.studio-dark .studio-segment { background: rgba(0,0,0,0.28); }
+    .studio-seg-btn { height: 32px; border: 0; border-radius: 10px; background: transparent; color: var(--ink-sec); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+    body.studio-dark .studio-seg-btn { color: #bfb3ca; }
+    .studio-seg-btn.active { background: #fff; color: var(--ink); font-weight: 700; box-shadow: 0 3px 10px rgba(74,52,92,0.10); }
+    body.studio-dark .studio-seg-btn.active { background: #483d55; color: #fffafd; }
+    .studio-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .studio-chip {
+      display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 5px 8px;
+      border: 1.5px solid rgba(114,88,136,0.12); border-radius: 13px; background: rgba(255,255,255,0.90);
+      color: var(--ink); font: inherit; font-size: 11.5px; font-weight: 600; cursor: pointer;
+    }
+    .studio-chip.span-2 { grid-column: span 2; background: linear-gradient(135deg, rgba(208,244,222,0.82), rgba(169,222,249,0.62)); border-color: rgba(94,166,131,0.34); font-weight: 700; color: var(--ink-mint); }
+    body.studio-dark .studio-chip { background: rgba(255,255,255,0.07); border-color: rgba(255,255,255,0.10); color: #f4eef8; }
+    body.studio-dark .studio-chip.span-2 { background: rgba(208,244,222,0.22); color: var(--frosted-mint); }
+    .studio-list { margin: 0; padding: 10px 12px; list-style: none; border-radius: 15px; background: rgba(228,193,249,0.14); display: flex; flex-direction: column; gap: 6px; font-size: 11.5px; line-height: 1.38; color: var(--ink-sec); }
+    body.studio-dark .studio-list { background: rgba(255,255,255,0.05); color: #c9bed4; }
+    .studio-list li { display: flex; gap: 6px; }
+    .studio-list li span.dot { color: #b04f82; font-weight: 700; }
+
+    /* Marco Pixel 9 Pro XL */
+    .phone-frame {
+      position: relative; width: 396px; height: 844px; padding: 11px; border-radius: 54px;
+      background: linear-gradient(155deg, #f3eef6 0%, #c8c0cf 26%, #ebe6ef 55%, #b1a8ba 100%);
+      box-shadow: 0 34px 70px rgba(58,43,74,0.22), 0 10px 24px rgba(58,43,74,0.12), inset 0 2px 2px rgba(255,255,255,0.95);
+      flex-shrink: 0; transition: width 0.36s var(--ease-out), height 0.36s var(--ease-out), border-radius 0.36s var(--ease-out);
+    }
+    body.studio-dark .phone-frame { background: linear-gradient(155deg, #544d5d 0%, #2c2633 32%, #443d4d 62%, #211c27 100%); box-shadow: 0 36px 76px rgba(0,0,0,0.55); }
+    .phone-frame.compact { width: 360px; height: 744px; border-radius: 48px; }
+    .phone-frame::before, .phone-frame::after { content: ""; position: absolute; right: -3.5px; width: 3.5px; border-radius: 0 3px 3px 0; background: linear-gradient(180deg, #dcd5e3, #a99fb4); }
+    .phone-frame::before { top: 158px; height: 48px; }
+    .phone-frame::after { top: 224px; height: 78px; }
+    .phone-bezel-inner { position: relative; width: 100%; height: 100%; padding: 3px; border-radius: 44px; background: #1b171f; overflow: hidden; }
+    .phone-frame.compact .phone-bezel-inner { border-radius: 38px; }
+
+    .app-screen {
+      position: relative; display: flex; flex-direction: column; width: 100%; height: 100%;
+      border-radius: 41px; overflow: hidden; background: #fffbf8; color: var(--ink); isolation: isolate;
+      transition: background 0.32s ease, color 0.32s ease;
+    }
+    .phone-frame.compact .app-screen { border-radius: 35px; }
+
+    .sky-bg { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; background: #fffbf8; }
+    .aurora { position: absolute; border-radius: 50%; filter: blur(48px); }
+    .au-pink { top: -90px; left: -65px; width: 255px; height: 245px; background: radial-gradient(circle, rgba(255,153,200,0.42), transparent 72%); }
+    .au-blue { top: -75px; right: -75px; width: 265px; height: 250px; background: radial-gradient(circle, rgba(169,222,249,0.48), transparent 72%); }
+    .au-mauve { top: 80px; left: 48%; width: 270px; height: 220px; transform: translateX(-50%); background: radial-gradient(circle, rgba(228,193,249,0.34), transparent 72%); }
+    .au-lemon { top: 230px; left: -55px; width: 250px; height: 220px; background: radial-gradient(circle, rgba(252,246,189,0.48), transparent 72%); }
+    .au-mint { bottom: 70px; right: -60px; width: 240px; height: 220px; background: radial-gradient(circle, rgba(208,244,222,0.42), transparent 72%); }
+
+    .android-status { position: relative; z-index: 10; display: flex; align-items: center; justify-content: space-between; height: 40px; padding: 9px 22px 0; flex-shrink: 0; font-size: 13px; font-weight: 700; color: #463a52; user-select: none; }
+    .camera-dot { position: absolute; top: 11px; left: 50%; width: 17px; height: 17px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(circle at 38% 36%, #393442 0%, #16131a 55%, #0c0a0f 100%); }
+    .status-icons { display: flex; align-items: center; gap: 6px; }
+
+    /* Header */
+    .detail-header { position: relative; z-index: 10; display: flex; align-items: center; gap: 10px; padding: 6px 16px 8px; flex-shrink: 0; }
+    .tactile-icon-btn {
+      position: relative; display: flex; align-items: center; justify-content: center; width: 42px; height: 42px; flex-shrink: 0;
+      border: 1.5px solid rgba(255,255,255,0.94); border-radius: 15px; background: linear-gradient(180deg, #fff 0%, #f9f5fc 100%);
+      color: var(--ink); cursor: pointer;
+      box-shadow: 0 3px 0 rgba(182,154,204,0.34), 0 7px 14px rgba(130,102,155,0.12), inset 0 2px 1px rgba(255,255,255,0.96);
+      transition: transform 0.14s var(--ease-spring);
+    }
+    .tactile-icon-btn:active { transform: translateY(2.5px); }
+    .tactile-icon-btn svg { width: 19px; height: 19px; }
+    .header-center { flex: 1 1 auto; min-width: 0; }
+    .header-route-name { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .header-route-sub { display: flex; align-items: center; gap: 6px; margin-top: 2px; font-size: 11px; font-weight: 600; color: var(--ink-sec); white-space: nowrap; }
+    .live-pill { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; padding: 1.5px 7.5px; border-radius: 999px; white-space: nowrap; background: rgba(228,193,249,0.52); color: var(--ink-plum); font-size: 10px; font-weight: 700; }
+    .live-dot { width: 5.5px; height: 5.5px; border-radius: 50%; background: #36c483; animation: livePulse 2s ease-in-out infinite; }
+
+    /* Barra superior fija del modo Reorder Studio */
+    .reorder-studio-top {
+      display: none; position: relative; z-index: 10; flex-direction: column; gap: 8px;
+      padding: 0 16px 8px; flex-shrink: 0;
+    }
+    .app-screen.reorder-mode .reorder-studio-top { display: flex; }
+    .app-screen.reorder-mode .normal-only { display: none !important; }
+
+    .reorder-search-well {
+      display: flex; align-items: center; gap: 8px; height: 42px; padding: 0 8px 0 12px;
+      border-radius: 16px; border: 1.4px solid rgba(190,160,212,0.28); background: rgba(255,255,255,0.92);
+      box-shadow: inset 0 2px 5px rgba(96,70,120,0.08);
+    }
+    .reorder-search-well input { flex: 1 1 auto; min-width: 0; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: 12.5px; font-weight: 600; outline: none; }
+    .reorder-search-well input::placeholder { color: var(--ink-muted); font-weight: 500; }
+    .search-clear-btn {
+      display: none; align-items: center; justify-content: center; width: 26px; height: 26px; border: 0;
+      border-radius: 999px; background: rgba(154,126,178,0.16); color: var(--ink-sec); font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .search-clear-btn.visible { display: flex; }
+
+    /* Saltador rápido por bloques (1-10, 11-20, 21-30, 31-40) */
+    .range-strip {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+    }
+    .range-pill {
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      height: 30px; padding: 0 6px; border-radius: 11px;
+      border: 1.3px solid rgba(190,160,212,0.26); background: rgba(255,255,255,0.88);
+      color: var(--ink-sec); font: inherit; font-size: 11px; font-weight: 700; cursor: pointer;
+      box-shadow: 0 2px 0 rgba(182,158,204,0.20);
+      transition: transform 0.12s var(--ease-spring), background 0.18s ease;
+    }
+    .range-pill:active { transform: translateY(1.5px); }
+    .range-pill.active {
+      background: linear-gradient(145deg, #dff3fe, #a9def9);
+      border-color: rgba(255,255,255,0.94); color: var(--ink-blue);
+      box-shadow: 0 2.5px 0 rgba(114,178,214,0.44);
+    }
+
+    .screen-scroll { position: relative; z-index: 2; flex: 1 1 auto; overflow-y: auto; overflow-x: hidden; padding: 2px 16px 104px; display: flex; flex-direction: column; gap: 10px; scrollbar-width: none; }
+    .screen-scroll::-webkit-scrollbar { display: none; }
+
+    /* Vista normal (para alternar y comparar) */
+    .cockpit-card {
+      flex-shrink: 0; padding: 14px; border-radius: 25px;
+      background: linear-gradient(180deg, rgba(255,254,252,0.98) 0%, #fffdf9 55%, #fcf8ff 100%);
+      border: 1.5px solid rgba(255,255,255,0.96);
+      box-shadow: 0 5px 0 rgba(190,166,208,0.32), 0 16px 30px rgba(126,96,152,0.12), inset 0 2.5px 1px rgba(255,255,255,0.98);
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .cockpit-top { display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; }
+    .progress-groove { display: flex; height: 10.5px; padding: 1.5px; border-radius: 999px; background: #f0eaf5; box-shadow: inset 0 2px 4px rgba(84,62,108,0.12); overflow: hidden; }
+    .progress-fill-ok { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #98e5bc 0%, #5ec794 100%); }
+    .ledger-well {
+      display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; padding: 10px 8px; border-radius: 18px;
+      background: #f7f2fb; border: 1px solid rgba(190,160,212,0.20);
+      box-shadow: inset 0 2.5px 6px rgba(96,70,120,0.075), inset 0 -1.5px 2px rgba(255,255,255,0.96); text-align: center;
+    }
+    .ledger-cell { display: flex; flex-direction: column; align-items: center; gap: 1px; position: relative; }
+    .ledger-cell:not(:last-child)::after { content: ""; position: absolute; right: -3px; top: 5px; bottom: 5px; width: 1px; background: rgba(154,126,178,0.20); }
+    .ledger-lbl { font-size: 10px; font-weight: 600; color: var(--ink-sec); }
+    .ledger-val { font-size: 15.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .ledger-val.due { color: #87631d; }
+    .ledger-val.col { color: #246c4d; }
+    .ledger-val.fund { color: var(--ink-plum); }
+    .ledger-mini { font-size: 9.5px; font-weight: 600; color: var(--ink-muted); }
+
+    .stops-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 2px 0; flex-shrink: 0; }
+    .stops-heading { font-size: 11.5px; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase; color: var(--ink-sec); white-space: nowrap; }
+    .mini-toggle {
+      display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; height: 30px; padding: 0 11px; border-radius: 11px;
+      border: 1.3px solid rgba(255,255,255,0.92); background: linear-gradient(145deg, #f3dcfe, #e4c1f9); color: var(--ink-plum);
+      font: inherit; font-size: 11px; font-weight: 700; cursor: pointer; box-shadow: 0 2.5px 0 rgba(176,132,206,0.44);
+    }
+
+    .stops-stack { display: flex; flex-direction: column; gap: 8px; flex-shrink: 0; }
+
+    .stop-card {
+      position: relative; border-radius: 22px;
+      background: linear-gradient(180deg, rgba(255,254,252,0.99) 0%, #fffdf9 60%, #fcf8ff 100%);
+      border: 1.5px solid rgba(255,255,255,0.96);
+      box-shadow: 0 4px 0 rgba(190,166,208,0.28), 0 10px 20px rgba(126,96,152,0.10), inset 0 2px 1px rgba(255,255,255,0.98);
+    }
+    .stop-card.is-next { border-color: rgba(228,193,249,0.92); box-shadow: 0 4.5px 0 rgba(186,142,216,0.42), 0 12px 24px rgba(154,108,186,0.14); }
+    .stop-head { display: flex; align-items: center; gap: 10px; padding: 11px 12px; }
+    .stop-num-pillow { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; flex-shrink: 0; border-radius: 12px; border: 1px solid rgba(255,255,255,0.90); font-size: 13.5px; font-weight: 700; }
+    .stop-num-pillow.next { background: linear-gradient(145deg, #ffd4e9 0%, #e4c1f9 100%); color: var(--ink-plum); box-shadow: 0 3px 0 rgba(202,138,198,0.50); }
+    .stop-num-pillow.pending { background: linear-gradient(145deg, #d7effe 0%, #a9def9 100%); color: var(--ink-blue); box-shadow: 0 3px 0 rgba(114,178,214,0.46); }
+    .stop-num-pillow.delivered { background: linear-gradient(145deg, #dcf8e8 0%, #b5ebd0 100%); color: var(--ink-mint); box-shadow: 0 3px 0 rgba(114,192,150,0.46); }
+    .stop-main { flex: 1 1 auto; min-width: 0; }
+    .stop-client { margin: 0; font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .stop-address { margin-top: 1px; font-size: 11.5px; color: var(--ink-sec); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pay-pill { padding: 3.5px 8.5px; border-radius: 10px; font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .pay-pill.due { background: rgba(252,246,189,0.92); color: #6e5114; }
+    .pay-pill.paid { background: rgba(208,244,222,0.82); color: var(--ink-mint); }
+
+    /* =====================================================================
+       REORDER STUDIO — TARJETA COMPACTA + PILL DE SALTO #27 ▾ + DRAG ⋮⋮
+       ===================================================================== */
+    .reorder-row {
+      display: flex; align-items: center; gap: 10px;
+      padding: 8.5px 10px; border-radius: 19px;
+      background: linear-gradient(180deg, rgba(255,254,252,0.99) 0%, #fcf8ff 100%);
+      border: 1.4px solid rgba(255,255,255,0.96);
+      box-shadow: 0 3px 0 rgba(190,166,208,0.26), 0 7px 14px rgba(126,96,152,0.08), inset 0 1.5px 1px #fff;
+      transition: transform 0.2s var(--ease-spring), box-shadow 0.2s ease, border-color 0.2s ease, background 0.25s ease;
+      user-select: none;
+    }
+    .reorder-row.is-moved {
+      border-color: rgba(114,200,158,0.86);
+      background: linear-gradient(135deg, #ffffff 0%, #f1fdf6 58%, #eef9ff 100%);
+      box-shadow: 0 3.5px 0 rgba(104,186,144,0.44), 0 10px 20px rgba(88,172,128,0.16);
+    }
+    .reorder-row.just-teleported {
+      animation: teleportGlow 0.9s var(--ease-out);
+    }
+    .reorder-row.is-dragging {
+      transform: scale(1.03);
+      z-index: 20;
+      border-color: rgba(255,153,200,0.95);
+      box-shadow: 0 18px 34px rgba(154,102,182,0.28), 0 0 0 4px rgba(228,193,249,0.36);
+      background: #ffffff;
+    }
+    .reorder-row.drag-over {
+      border-top: 3px solid #c372e8;
+    }
+
+    /* Botón #27 ▾ tappable para saltar a cualquier posición en 1 segundo */
+    .jump-pos-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 2px;
+      min-width: 52px; height: 38px; padding: 0 7px; flex-shrink: 0;
+      border: 1.3px solid rgba(255,255,255,0.92); border-radius: 13px;
+      background: linear-gradient(145deg, #f3dcfe 0%, #e4c1f9 100%);
+      color: var(--ink-plum); font: inherit; font-size: 13px; font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      box-shadow: 0 3px 0 rgba(178,132,210,0.48), inset 0 1.5px 1px rgba(255,255,255,0.92);
+      transition: transform 0.13s var(--ease-spring);
+    }
+    .jump-pos-btn:active { transform: translateY(2.5px); }
+    .jump-pos-btn.done {
+      background: linear-gradient(145deg, #dcf8e8, #b5ebd0); color: var(--ink-mint);
+      box-shadow: 0 3px 0 rgba(114,192,150,0.44);
+    }
+    .jump-pos-btn.moved-num {
+      background: linear-gradient(145deg, #d7f8e6 0%, #a9def9 100%);
+      color: var(--ink-mint);
+      box-shadow: 0 3px 0 rgba(98,176,144,0.48);
+    }
+
+    .reorder-info { flex: 1 1 auto; min-width: 0; }
+    .reorder-name-row { display: flex; align-items: center; gap: 6px; }
+    .reorder-name { font-size: 13.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .moved-pill {
+      padding: 1.5px 6.5px; border-radius: 7px; flex-shrink: 0;
+      background: rgba(208,244,222,0.92); color: var(--ink-mint);
+      font-size: 10px; font-weight: 700; white-space: nowrap;
+    }
+    .reorder-sub { font-size: 11px; color: var(--ink-sec); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Manija táctil de arrastre ⋮⋮ */
+    .drag-handle {
+      display: flex; align-items: center; justify-content: center;
+      width: 38px; height: 38px; flex-shrink: 0;
+      border-radius: 12px; background: #f3edf8; color: #847494;
+      cursor: grab; touch-action: none;
+    }
+    .drag-handle:active { cursor: grabbing; background: rgba(228,193,249,0.56); color: var(--ink-plum); }
+
+    /* Dock inferior */
+    .bottom-dock {
+      position: absolute; left: 0; right: 0; bottom: 0; z-index: 15;
+      padding: 12px 16px 20px;
+      background: linear-gradient(180deg, rgba(255,251,248,0) 0%, rgba(255,251,248,0.94) 26%, #fffbf8 100%);
+    }
+    .dock-bubble-wrap { position: relative; padding-bottom: 5px; }
+    .dock-bubble-pedestal { position: absolute; left: 0; right: 0; bottom: 0; height: 50px; border-radius: 19px; background: linear-gradient(90deg, #74c29a, #69ba90); box-shadow: 0 12px 24px rgba(88,172,128,0.32); }
+    .dock-bubble-btn {
+      position: relative; z-index: 2; width: 100%; height: 50px; padding: 0 16px;
+      border: 1.5px solid rgba(132,204,166,0.52); border-radius: 19px;
+      background: linear-gradient(180deg, #def9ea 0%, #c8f2da 50%, #a6e6c4 100%);
+      box-shadow: inset 0 2.5px 1px rgba(255,255,255,0.94), inset 0 -4px 7px rgba(74,160,114,0.22);
+      color: var(--ink-mint); font: inherit; font-size: 14px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      cursor: pointer; overflow: hidden; transition: transform 0.14s var(--ease-spring);
+    }
+    .dock-bubble-btn::before { content: ""; position: absolute; top: 3px; left: 16px; right: 16px; height: 16px; border-radius: 13px; background: linear-gradient(180deg, rgba(255,255,255,0.58), transparent); pointer-events: none; }
+    .dock-bubble-btn:active { transform: translateY(4px); }
+    .dock-pill-tag { padding: 2px 8px; border-radius: 999px; background: rgba(29,68,52,0.12); font-size: 11px; font-weight: 700; }
+
+    .reorder-save-dock { display: none; grid-template-columns: auto 1fr; gap: 10px; align-items: end; }
+    .app-screen.reorder-mode .reorder-save-dock { display: grid; }
+    .app-screen.reorder-mode .normal-dock { display: none; }
+
+    .undo-btn {
+      height: 50px; margin-bottom: 5px; padding: 0 15px; border-radius: 18px;
+      border: 1.4px solid rgba(190,160,212,0.34); background: linear-gradient(180deg, #faf6fd, #f0e7f7);
+      color: var(--ink); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+      box-shadow: 0 3.5px 0 rgba(182,154,204,0.34);
+      transition: transform 0.12s var(--ease-spring), opacity 0.2s ease;
+    }
+    .undo-btn:active:not(:disabled) { transform: translateY(2.5px); }
+    .undo-btn:disabled { opacity: 0.45; cursor: default; }
+
+    /* =====================================================================
+       POSITION JUMP SHEET («MOVER #27 → #2 EN 1 SEGUNDO»)
+       ===================================================================== */
+    .sheet-scrim { position: absolute; inset: 0; z-index: 30; background: rgba(34,24,44,0.38); backdrop-filter: blur(4px); display: flex; align-items: flex-end; opacity: 0; pointer-events: none; transition: opacity 0.24s ease; }
+    .sheet-scrim.open { opacity: 1; pointer-events: auto; }
+    .bottom-sheet {
+      width: 100%; padding: 12px 18px 22px; border-radius: 34px 34px 0 0;
+      background: linear-gradient(180deg, #fffefc 0%, #fcf8ff 100%); border-top: 2px solid #fff;
+      box-shadow: 0 -18px 42px rgba(56,38,74,0.22); transform: translateY(100%);
+      transition: transform 0.30s var(--ease-out); max-height: 86%; overflow-y: auto;
+    }
+    .sheet-scrim.open .bottom-sheet { transform: translateY(0); }
+    .sheet-handle { width: 40px; height: 4.5px; margin: 0 auto 12px; border-radius: 999px; background: rgba(132,108,154,0.26); }
+    .sheet-title { margin: 0 0 2px; font-size: 17px; font-weight: 700; letter-spacing: -0.02em; }
+    .sheet-subtitle { margin: 0 0 12px; font-size: 12px; color: var(--ink-sec); }
+
+    /* Toggle Insertar vs Intercambiar */
+    .mode-switch-well {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 5px;
+      padding: 4px; border-radius: 15px; margin-bottom: 12px;
+      background: #f3edf8; border: 1px solid rgba(190,160,212,0.22);
+      box-shadow: inset 0 2px 4px rgba(96,70,120,0.08);
+    }
+    .mode-sw-btn {
+      height: 33px; border: 0; border-radius: 11px; background: transparent;
+      color: var(--ink-sec); font: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .mode-sw-btn.active {
+      background: #ffffff; color: var(--ink-plum);
+      box-shadow: 0 2.5px 8px rgba(114,82,144,0.14);
+    }
+
+    .quick-jumps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .qj-btn {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      height: 52px; border-radius: 16px; border: 1.4px solid rgba(255,255,255,0.94);
+      font: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer;
+      transition: transform 0.13s var(--ease-spring);
+    }
+    .qj-btn:active { transform: translateY(2.5px); }
+    .qj-btn small { font-size: 10px; opacity: 0.78; font-weight: 600; }
+    .qj-btn.top { background: linear-gradient(150deg, #f5e2ff, #e4c1f9); color: var(--ink-plum); box-shadow: 0 3px 0 rgba(178,132,210,0.46); }
+    .qj-btn.next { background: linear-gradient(150deg, #dff3fe, #a9def9); color: var(--ink-blue); box-shadow: 0 3px 0 rgba(114,178,214,0.46); }
+    .qj-btn.end { background: linear-gradient(150deg, #fffbe2, #fcf6bd); color: #6e5114; box-shadow: 0 3px 0 rgba(204,185,112,0.48); }
+
+    .stepper-well {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 7px 10px; border-radius: 20px; background: #f6f0fa;
+      border: 1.4px solid rgba(190,160,212,0.24);
+      box-shadow: inset 0 2.5px 6px rgba(96,70,120,0.08), inset 0 -1.5px 2px rgba(255,255,255,0.96);
+      margin-bottom: 11px;
+    }
+    .step-circle {
+      width: 42px; height: 42px; border-radius: 14px; border: 1.3px solid rgba(255,255,255,0.94);
+      background: linear-gradient(180deg, #fff, #f8f2fc); color: var(--ink);
+      font: inherit; font-size: 20px; font-weight: 700; cursor: pointer;
+      box-shadow: 0 3px 0 rgba(182,154,204,0.34);
+    }
+    .step-circle:active { transform: translateY(2px); }
+    .step-input-wrap { display: flex; flex-direction: column; align-items: center; }
+    .step-input-lbl { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-sec); }
+    .step-num-input {
+      width: 84px; border: 0; background: transparent; text-align: center;
+      font: inherit; font-size: 25px; font-weight: 700; color: var(--ink-plum); outline: none;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .jump-slider {
+      -webkit-appearance: none; appearance: none;
+      width: 100%; height: 10px; border-radius: 999px; margin: 2px 0 12px;
+      background: linear-gradient(90deg, #ff99c8 0%, #e4c1f9 36%, #a9def9 72%, #d0f4de 100%);
+      outline: none; box-shadow: inset 0 1.5px 3px rgba(80,58,100,0.16);
+    }
+    .jump-slider::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none;
+      width: 26px; height: 26px; border-radius: 50%;
+      background: #ffffff; border: 3px solid #c07be8;
+      box-shadow: 0 4px 10px rgba(132,84,168,0.32); cursor: pointer;
+    }
+
+    /* Vista previa en vivo de vecinas */
+    .neighbor-preview {
+      display: flex; flex-direction: column; gap: 5.5px;
+      padding: 10px 12px; border-radius: 18px; margin-bottom: 13px;
+      background: #f8f4fb; border: 1px solid rgba(190,160,212,0.22);
+    }
+    .nb-row {
+      display: flex; align-items: center; gap: 8px; font-size: 11.5px; color: var(--ink-sec); font-weight: 500;
+    }
+    .nb-row.target {
+      padding: 6.5px 10px; border-radius: 12px;
+      background: linear-gradient(135deg, rgba(208,244,222,0.78), rgba(169,222,249,0.48));
+      color: var(--ink); font-weight: 700; font-size: 12px;
+      border: 1px solid rgba(114,192,150,0.45);
+    }
+    .nb-row.swap-other {
+      padding: 6.5px 10px; border-radius: 12px;
+      background: linear-gradient(135deg, rgba(228,193,249,0.44), rgba(255,153,200,0.30));
+      color: var(--ink); font-weight: 700; font-size: 12px;
+      border: 1px solid rgba(190,142,216,0.45);
+    }
+    .nb-num { min-width: 30px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+    .nav-pill { position: absolute; left: 0; right: 0; bottom: 6px; z-index: 16; display: flex; justify-content: center; pointer-events: none; }
+    .nav-pill span { width: 112px; height: 4.5px; border-radius: 999px; background: rgba(68,54,82,0.22); }
+    .app-toast { position: absolute; left: 16px; right: 16px; bottom: 86px; z-index: 40; padding: 10px 14px; border-radius: 15px; background: #342a3d; color: #fffafd; font-size: 12.5px; font-weight: 600; box-shadow: 0 12px 28px rgba(34,24,44,0.28); opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity 0.22s ease, transform 0.24s var(--ease-out); }
+    .app-toast.show { opacity: 1; transform: translateY(0); }
+
+    /* Dark Mode */
+    .app-screen.theme-dark { background: #251f2b; color: #fffafd; }
+    .app-screen.theme-dark .sky-bg { background: #251f2b; }
+    .app-screen.theme-dark .au-pink { background: radial-gradient(circle, rgba(255,153,200,0.18), transparent 72%); }
+    .app-screen.theme-dark .au-blue { background: radial-gradient(circle, rgba(169,222,249,0.18), transparent 72%); }
+    .app-screen.theme-dark .au-mauve { background: radial-gradient(circle, rgba(228,193,249,0.20), transparent 72%); }
+    .app-screen.theme-dark .au-lemon { background: radial-gradient(circle, rgba(252,246,189,0.10), transparent 72%); }
+    .app-screen.theme-dark .au-mint { background: radial-gradient(circle, rgba(208,244,222,0.12), transparent 72%); }
+    .app-screen.theme-dark .android-status { color: #ece4f4; }
+    .app-screen.theme-dark .tactile-icon-btn { background: linear-gradient(180deg, #3b3346, #312a3a); border-color: rgba(255,255,255,0.12); color: #fffafd; box-shadow: 0 3px 0 rgba(16,12,22,0.58); }
+    .app-screen.theme-dark .live-pill { background: rgba(228,193,249,0.24); color: var(--mauve); }
+    .app-screen.theme-dark .header-route-sub, .app-screen.theme-dark .reorder-sub, .app-screen.theme-dark .sheet-subtitle, .app-screen.theme-dark .nb-row, .app-screen.theme-dark .step-input-lbl { color: #c4b7d2; }
+    .app-screen.theme-dark .reorder-search-well { background: #2d2536; border-color: rgba(255,255,255,0.12); }
+    .app-screen.theme-dark .reorder-search-well input { color: #fffafd; }
+    .app-screen.theme-dark .range-pill { background: #342c3e; border-color: rgba(255,255,255,0.10); color: #cec2db; box-shadow: 0 2px 0 rgba(12,8,18,0.50); }
+    .app-screen.theme-dark .range-pill.active { background: linear-gradient(145deg, #3c5468, #2e4559); border-color: rgba(169,222,249,0.44); color: #d9f3ff; }
+    .app-screen.theme-dark .cockpit-card, .app-screen.theme-dark .stop-card, .app-screen.theme-dark .reorder-row { background: linear-gradient(180deg, #362e40, #2f2738); border-color: rgba(255,255,255,0.11); box-shadow: 0 3.5px 0 rgba(12,8,18,0.55); }
+    .app-screen.theme-dark .reorder-row.is-moved { background: linear-gradient(135deg, #2d3e3a, #2d3748); border-color: rgba(169,222,249,0.50); }
+    .app-screen.theme-dark .moved-pill { background: rgba(208,244,222,0.22); color: var(--frosted-mint); }
+    .app-screen.theme-dark .drag-handle { background: #282130; color: #b7aac4; }
+    .app-screen.theme-dark .undo-btn { background: #3b3246; border-color: rgba(255,255,255,0.14); color: #fffafd; box-shadow: 0 3px 0 rgba(12,8,18,0.55); }
+    .app-screen.theme-dark .bottom-dock { background: linear-gradient(180deg, rgba(37,31,43,0) 0%, rgba(37,31,43,0.94) 28%, #251f2b 100%); }
+    .app-screen.theme-dark .bottom-sheet { background: linear-gradient(180deg, #362e40, #2c2534); border-top-color: rgba(255,255,255,0.14); color: #fffafd; }
+    .app-screen.theme-dark .mode-switch-well { background: #261f2e; border-color: rgba(255,255,255,0.10); }
+    .app-screen.theme-dark .mode-sw-btn { color: #bfb2cc; }
+    .app-screen.theme-dark .mode-sw-btn.active { background: #463a55; color: #fffafd; }
+    .app-screen.theme-dark .stepper-well, .app-screen.theme-dark .neighbor-preview { background: #282130; border-color: rgba(255,255,255,0.10); }
+    .app-screen.theme-dark .step-circle { background: #3e344b; border-color: rgba(255,255,255,0.14); color: #fffafd; box-shadow: 0 3px 0 rgba(0,0,0,0.45); }
+    .app-screen.theme-dark .step-num-input { color: var(--mauve); }
+    .app-screen.theme-dark .nb-row.target { background: rgba(208,244,222,0.18); border-color: rgba(208,244,222,0.38); color: #fffafd; }
+    .app-screen.theme-dark .nb-row.swap-other { background: rgba(228,193,249,0.20); border-color: rgba(228,193,249,0.40); color: #fffafd; }
+    .app-screen.theme-dark .nav-pill span { background: rgba(255,250,254,0.28); }
+
+    @keyframes livePulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.22); opacity: 0.72; } }
+    @keyframes teleportGlow {
+      0% { box-shadow: 0 0 0 0 rgba(104,202,153,0.75); transform: scale(1.03); }
+      60% { box-shadow: 0 0 0 10px rgba(104,202,153,0); transform: scale(1); }
+      100% { box-shadow: 0 3.5px 0 rgba(104,186,144,0.44); }
+    }
+    @media (max-width: 820px) { .studio-layout { flex-direction: column-reverse; gap: 18px; } .studio-panel { width: min(100%, 396px); } }
+  </style>
+</head>
+<body>
+  <div class="studio-layout">
+    <main class="phone-frame" id="phoneFrame" aria-label="Vista previa interactiva de Reordenamiento para 40 paradas">
+      <div class="phone-bezel-inner">
+        <div class="app-screen reorder-mode" id="appScreen">
+          <div class="sky-bg" aria-hidden="true">
+            <div class="aurora au-pink"></div><div class="aurora au-blue"></div>
+            <div class="aurora au-mauve"></div><div class="aurora au-lemon"></div><div class="aurora au-mint"></div>
+          </div>
+
+          <div class="android-status" aria-hidden="true">
+            <span>13:08</span><div class="camera-dot"></div>
+            <div class="status-icons">
+              <svg width="15" height="12" viewBox="0 0 15 12" fill="currentColor"><rect x="0" y="7" width="2.4" height="5" rx="1"/><rect x="4" y="5" width="2.4" height="7" rx="1"/><rect x="8" y="2.5" width="2.4" height="9.5" rx="1"/><rect x="12" y="0" width="2.4" height="12" rx="1"/></svg>
+              <svg width="15" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M1.5 4.2a9.8 9.8 0 0 1 13 0"/><path d="M4.3 7.1a5.8 5.8 0 0 1 7.4 0"/><circle cx="8" cy="10.2" r="1.2" fill="currentColor" stroke="none"/></svg>
+              <svg width="21" height="11" viewBox="0 0 22 12" fill="none"><rect x="0.8" y="1.2" width="18" height="9.6" rx="3" stroke="currentColor" stroke-width="1.5"/><rect x="2.8" y="3.2" width="13.2" height="5.6" rx="1.4" fill="currentColor"/><path d="M20.5 4.2v3.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            </div>
+          </div>
+
+          <!-- Header adaptativo -->
+          <header class="detail-header">
+            <button type="button" class="tactile-icon-btn" id="backOrCancelBtn" aria-label="Volver">
+              <svg id="backIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
+            <div class="header-center">
+              <h1 class="header-route-name" id="headerTitle">Reordenar paradas</h1>
+              <div class="header-route-sub" id="headerSub">
+                <span class="live-pill">40 paradas</span>
+                <span>Toca # o arrastra ⋮⋮</span>
+              </div>
+            </div>
+            <button type="button" class="tactile-icon-btn" id="headerRightBtn" title="Optimizar por GPS">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z"/></svg>
+            </button>
+          </header>
+
+          <!-- Controles exclusivos de Reorder Studio (para 40+ paradas!) -->
+          <div class="reorder-studio-top">
+            <div class="reorder-search-well">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8b7d99" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <input id="reorderSearch" type="search" placeholder="Busca #27, Patricia, Centro…">
+              <button type="button" class="search-clear-btn" id="clearSearchBtn" aria-label="Limpiar búsqueda">×</button>
+            </div>
+            <div class="range-strip" id="rangeStrip" aria-label="Saltar rápido a bloque">
+              <button type="button" class="range-pill active" data-range="1">1–10</button>
+              <button type="button" class="range-pill" data-range="11">11–20</button>
+              <button type="button" class="range-pill" data-range="21">21–30</button>
+              <button type="button" class="range-pill" data-range="31">31–40</button>
+            </div>
+          </div>
+
+          <div class="screen-scroll" id="screenScroll">
+            <section class="cockpit-card normal-only">
+              <div class="cockpit-top">
+                <strong>2 de 40 paradas · 5%</strong>
+                <span style="color:var(--ink-sec);font-weight:600">38 pendientes</span>
+              </div>
+              <div class="progress-groove"><div class="progress-fill-ok" style="width:10%"></div></div>
+              <div class="ledger-well">
+                <div class="ledger-cell"><span class="ledger-lbl">Por cobrar</span><span class="ledger-val due">$16,840</span><span class="ledger-mini">en calle</span></div>
+                <div class="ledger-cell"><span class="ledger-lbl">Cobrado</span><span class="ledger-val col">$1,820</span><span class="ledger-mini">Ef. y Tr.</span></div>
+                <div class="ledger-cell"><span class="ledger-lbl">Caja</span><span class="ledger-val fund">$500</span><span class="ledger-mini">-$180 gastos</span></div>
+              </div>
+            </section>
+
+            <div class="stops-toolbar normal-only">
+              <span class="stops-heading">40 paradas</span>
+              <button type="button" class="mini-toggle" id="enterReorderBtn">Reordenar</button>
+            </div>
+
+            <div class="stops-stack" id="stopsStack"></div>
+          </div>
+
+          <!-- Dock inferior -->
+          <div class="bottom-dock">
+            <div class="dock-bubble-wrap normal-dock">
+              <div class="dock-bubble-pedestal"></div>
+              <button type="button" class="dock-bubble-btn" id="openDriverBtn">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v14l11-7-11-7Z"/></svg>
+                <span>Continuar reparto</span>
+                <span class="dock-pill-tag">Parada #2</span>
+              </button>
+            </div>
+
+            <div class="reorder-save-dock">
+              <button type="button" class="undo-btn" id="undoBtn" disabled>Deshacer</button>
+              <div class="dock-bubble-wrap">
+                <div class="dock-bubble-pedestal"></div>
+                <button type="button" class="dock-bubble-btn" id="saveOrderBtn">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg>
+                  <span id="saveOrderText" style="white-space:nowrap">Guardar orden</span>
+                  <span class="dock-pill-tag" id="saveOrderBadge" style="display:none"></span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="app-toast" id="appToast" role="status"></div>
+          <div class="sheet-scrim" id="sheetScrim"><div class="bottom-sheet" id="bottomSheet" role="dialog" aria-modal="true"></div></div>
+          <div class="nav-pill" aria-hidden="true"><span></span></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Panel externo de pruebas -->
+    <aside class="studio-panel" aria-label="Controles del estudio de reordenamiento">
+      <div>
+        <span class="studio-eyebrow">Reordenamiento Rápido · 40 Paradas</span>
+        <h2 class="studio-title">Mover #27 → #2 en 1 seg</h2>
+        <p class="studio-sub">Diseñado para rutas grandes sin subir 25 veces con flechitas: combina bloques rápidos, salto directo con vista previa y arrastre táctil.</p>
+      </div>
+
+      <div class="studio-group">
+        <span class="studio-group-label">Dispositivo</span>
+        <div class="studio-segment">
+          <button type="button" class="studio-seg-btn active" id="sizePixel">Pixel 9 Pro XL</button>
+          <button type="button" class="studio-seg-btn" id="sizeCompact">Compacto 360</button>
+        </div>
+      </div>
+
+      <div class="studio-group">
+        <span class="studio-group-label">Tema</span>
+        <div class="studio-segment">
+          <button type="button" class="studio-seg-btn active" id="themeLight">Claro</button>
+          <button type="button" class="studio-seg-btn" id="themeDark">Oscuro</button>
+        </div>
+      </div>
+
+      <div class="studio-group">
+        <span class="studio-group-label">Probar escenario de 40 paradas</span>
+        <div class="studio-actions">
+          <button type="button" class="studio-chip span-2" id="demoJump27">Abrir salto en #27 → #2</button>
+          <button type="button" class="studio-chip" id="demoSwapBtn">Modo intercambiar</button>
+          <button type="button" class="studio-chip" id="resetOrderBtn">Reiniciar lista</button>
+        </div>
+      </div>
+
+      <div class="studio-group">
+        <span class="studio-group-label">Cómo se siente en el celular</span>
+        <ul class="studio-list">
+          <li><span class="dot">1.</span><span><strong>Bloques 1–10 · 21–30 · 31–40</strong> o buscador: ubicas la #27 sin scrollear eternamente.</span></li>
+          <li><span class="dot">2.</span><span><strong>Toca #27 ▾</strong>: elige <em>Insertar</em> o <em>Intercambiar</em>, usa atajos (Inicio/Siguiente/Final), escribe #2 o desliza viendo tus vecinas en vivo.</span></li>
+          <li><span class="dot">3.</span><span><strong>Arrastra ⋮⋮</strong> para ajustes finos y toca <strong>Guardar orden</strong> una sola vez (con <strong>Deshacer</strong> paso a paso).</span></li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    const sampleNames = [
+      ['Sofía Martínez', 'Col. Madero · Guerrero 214', 0, 'Delivered'],
+      ['María Guadalupe López', 'Col. Centro · Mina 1820', 450, 'Next'],
+      ['Karla Patricia Vega', 'Col. Jardín · Colón 904', 890, 'Pending'],
+      ['Ana Rosa Treviño', 'Col. Viveros · Nogal 12 (Tanda)', 0, 'Pending'],
+      ['Verónica Salas', 'Col. Campestre · Tulipanes 301', 620, 'Pending'],
+      ['Brenda Esquivel', 'Col. Reservas Territoriales', 380, 'Pending'],
+      ['Lucía Hernández', 'Col. Juárez · Reforma 512', 510, 'Pending'],
+      ['Paola Domínguez', 'Col. Solidaridad · Sector 2', 740, 'Pending'],
+      ['Diana Garza', 'Col. Hidalgo · Bravo 88', 290, 'Pending'],
+      ['Estefanía Cruz', 'Col. Guerrero · Morelos 412', 460, 'Pending'],
+      ['Nadia Flores', 'Col. Victoria · Victoria 90', 520, 'Pending'],
+      ['Marisol Ríos', 'Col. San Rafael · Pino 34', 610, 'Pending'],
+      ['Alejandra Morales', 'Col. Infonavit · Andador 7', 350, 'Pending'],
+      ['Gabriela Castillo', 'Col. Mirador · Vista Sol 19', 490, 'Pending'],
+      ['Daniela Mendoza', 'Col. Las Torres · Norte 210', 830, 'Pending'],
+      ['Fernanda Ortiz', 'Col. Villas de San Miguel', 410, 'Pending'],
+      ['Valeria Navarro', 'Col. La Fe · Cedros 77', 270, 'Pending'],
+      ['Andrea Aguilar', 'Col. Los Fresnos · Encino 5', 560, 'Pending'],
+      ['Camila Ramos', 'Col. Buenavista · Sur 144', 640, 'Pending'],
+      ['Mónica Reyes', 'Col. Concordia · 15 de Sept.', 320, 'Pending'],
+      ['Claudia Herrera', 'Col. Los Encinos · Lote 9', 780, 'Pending'],
+      ['Adriana Vargas', 'Col. Nueva Era · Palma 82', 440, 'Pending'],
+      ['Liliana Medina', 'Col. Santa Cecilia · #601', 590, 'Pending'],
+      ['Yesenia Castro', 'Col. Palmares · Olivo 43', 310, 'Pending'],
+      ['Mayra Guzmán', 'Col. El Nogal · Privada 3', 670, 'Pending'],
+      ['Fabiola Ponce', 'Col. Los Aztecas · Tula 18', 390, 'Pending'],
+      ['Patricia Luna', 'Col. Centro · Av. Matamoros 308', 950, 'Pending'],
+      ['Rocío Delgado', 'Col. Roma · Chiapas 120', 480, 'Pending'],
+      ['Ximena Paredes', 'Col. Los Alamos · #405', 530, 'Pending'],
+      ['Yolanda Peña', 'Col. Las Palmas · Sur 92', 420, 'Pending'],
+      ['Perla Ibarra', 'Col. Anáhuac · Oaxaca 44', 510, 'Pending'],
+      ['Tania Lozano', 'Col. San José · Sauce 118', 360, 'Pending'],
+      ['Citlali Romero', 'Col. Voluntad · Calle 4 #21', 640, 'Pending'],
+      ['Giselle Fuentes', 'Col. Independencia · 5 de Feb.', 430, 'Pending'],
+      ['Norma Villarreal', 'Col. Lomas del Río · #812', 710, 'Pending'],
+      ['Erika Benítez', 'Col. Mirasierra · Nube 14', 280, 'Pending'],
+      ['Berenice Soto', 'Col. Ojo Caliente · Este 65', 550, 'Pending'],
+      ['Karen Alvarado', 'Col. Villas de Oradel · #33', 490, 'Pending'],
+      ['Wendy Maldonado', 'Col. Blanca Navidad · Sur 9', 370, 'Pending'],
+      ['Silvia Cárdenas', 'Col. La Joya · Diamante 102', 820, 'Pending']
+    ];
+
+    const buildInitialStops = () => sampleNames.map((x, idx) => ({
+      id: 100 + idx + 1,
+      initialPos: idx + 1,
+      client: x[0],
+      address: x[1],
+      due: x[2],
+      status: x[3]
+    }));
+
+    let stops = buildInitialStops();
+    let undoStack = [];
+    let explicitlyMovedIds = new Set();
+    let reorderMode = true;
+    let searchText = '';
+    let activeRange = 1;
+    let lastTeleportId = null;
+    let dragSourceIndex = null;
+
+    const appScreen = document.getElementById('appScreen');
+    const phoneFrame = document.getElementById('phoneFrame');
+    const stopsStack = document.getElementById('stopsStack');
+    const screenScroll = document.getElementById('screenScroll');
+    const reorderSearch = document.getElementById('reorderSearch');
+    const clearSearchBtn = document.getElementById('clearSearchBtn');
+    const rangeStrip = document.getElementById('rangeStrip');
+    const undoBtn = document.getElementById('undoBtn');
+    const saveOrderText = document.getElementById('saveOrderText');
+    const saveOrderBadge = document.getElementById('saveOrderBadge');
+    const sheetScrim = document.getElementById('sheetScrim');
+
+    const scrollRowIntoList = (el, smooth = true, center = false) => {
+      if (!el) return;
+      const top = center
+        ? Math.max(0, el.offsetTop - (screenScroll.clientHeight / 2) + (el.offsetHeight / 2))
+        : Math.max(0, el.offsetTop - 4);
+      screenScroll.scrollTo({ top, behavior: smooth ? 'smooth' : 'auto' });
+    };
+    const bottomSheet = document.getElementById('bottomSheet');
+    const appToast = document.getElementById('appToast');
+
+    let toastTimer = null;
+    const showToast = (msg) => {
+      appToast.textContent = msg;
+      appToast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => appToast.classList.remove('show'), 2400);
+    };
+    const money = (n) => n ? '$' + n.toLocaleString('es-MX') : 'Pagado';
+
+    const pushUndoSnapshot = () => {
+      undoStack.push({
+        stops: stops.map(s => ({ ...s })),
+        moved: new Set(explicitlyMovedIds)
+      });
+    };
+
+    const getPendingOpsCount = () => {
+      const hasOrderDiff = stops.some((s, idx) => s.initialPos !== idx + 1);
+      return hasOrderDiff ? Math.max(1, undoStack.length) : 0;
+    };
+
+    const updateHeaderAndDock = () => {
+      const ops = getPendingOpsCount();
+      undoBtn.disabled = undoStack.length === 0;
+      saveOrderText.textContent = 'Guardar orden';
+      if (ops > 0) {
+        saveOrderBadge.style.display = 'inline-flex';
+        saveOrderBadge.textContent = String(ops);
+      } else {
+        saveOrderBadge.style.display = 'none';
+      }
+      clearSearchBtn.classList.toggle('visible', searchText.trim().length > 0);
+
+      if (reorderMode) {
+        document.getElementById('headerTitle').textContent = 'Reordenar paradas';
+        document.getElementById('headerSub').innerHTML = `<span class="live-pill">${stops.length} paradas</span><span>Toca # o arrastra ⋮⋮</span>`;
+        document.getElementById('backIcon').innerHTML = `<path d="M18 6 6 18M6 6l12 12"/>`;
+      } else {
+        document.getElementById('headerTitle').textContent = 'Ruta Norte · Mañana';
+        document.getElementById('headerSub').innerHTML = `<span class="live-pill"><span class="live-dot"></span>En curso</span><span>#48 · ${stops.length} paradas</span>`;
+        document.getElementById('backIcon').innerHTML = `<path d="m15 18-6-6 6-6"/>`;
+      }
+    };
+
+    const syncRangeHighlight = (pos1Based) => {
+      const bucket = pos1Based <= 10 ? 1 : pos1Based <= 20 ? 11 : pos1Based <= 30 ? 21 : 31;
+      activeRange = bucket;
+      rangeStrip.querySelectorAll('.range-pill').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.range) === bucket);
+      });
+    };
+
+    const renderList = () => {
+      updateHeaderAndDock();
+      const q = searchText.trim().toLowerCase().replace(/^#/, '');
+
+      if (!reorderMode) {
+        stopsStack.innerHTML = stops.slice(0, 10).map((s, idx) => `
+          <article class="stop-card ${idx === 1 ? 'is-next' : ''}">
+            <div class="stop-head">
+              <div class="stop-num-pillow ${s.status === 'Delivered' ? 'delivered' : idx === 1 ? 'next' : 'pending'}">${s.status === 'Delivered' ? '✓' : idx + 1}</div>
+              <div class="stop-main">
+                <div class="stop-name-row"><h3 class="stop-client">${s.client}</h3></div>
+                <div class="stop-address">${s.address}</div>
+              </div>
+              <span class="pay-pill ${s.due ? 'due' : 'paid'}">${money(s.due)}</span>
+            </div>
+          </article>
+        `).join('');
+        return;
+      }
+
+      const rows = stops
+        .map((s, idx) => ({ s, pos: idx + 1, idx }))
+        .filter(({ s, pos }) => !q || String(pos) === q || s.client.toLowerCase().includes(q) || s.address.toLowerCase().includes(q));
+
+      stopsStack.innerHTML = rows.map(({ s, pos, idx }) => {
+        const isExplicitlyMoved = explicitlyMovedIds.has(s.id) && s.initialPos !== pos;
+        const just = lastTeleportId === s.id;
+        return `
+          <div class="reorder-row ${isExplicitlyMoved ? 'is-moved' : ''} ${just ? 'just-teleported' : ''}" data-idx="${idx}" data-pos="${pos}" data-id="${s.id}" draggable="true">
+            <button type="button" class="jump-pos-btn ${s.status === 'Delivered' ? 'done' : isExplicitlyMoved ? 'moved-num' : ''}" data-jump="${s.id}" title="Toca para mover a cualquier posición">
+              <span>#${pos}</span>
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="reorder-info" data-jump="${s.id}" style="cursor:pointer">
+              <div class="reorder-name-row">
+                <span class="reorder-name">${s.client}</span>
+                ${isExplicitlyMoved ? `<span class="moved-pill">antes #${s.initialPos}</span>` : ''}
+              </div>
+              <div class="reorder-sub">${money(s.due)} · ${s.address}</div>
+            </div>
+            <div class="drag-handle" aria-label="Arrastrar para mover" title="Arrastra arriba o abajo">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                <circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/>
+                <circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/>
+                <circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/>
+              </svg>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      stopsStack.querySelectorAll('[data-jump]').forEach(el => {
+        el.addEventListener('click', () => openJumpSheet(Number(el.dataset.jump)));
+      });
+
+      stopsStack.querySelectorAll('.reorder-row').forEach(row => {
+        row.addEventListener('dragstart', (e) => {
+          dragSourceIndex = Number(row.dataset.idx);
+          row.classList.add('is-dragging');
+          e.dataTransfer.effectAllowed = 'move';
+        });
+        row.addEventListener('dragend', () => {
+          row.classList.remove('is-dragging');
+          stopsStack.querySelectorAll('.reorder-row').forEach(r => r.classList.remove('drag-over'));
+        });
+        row.addEventListener('dragover', (e) => { e.preventDefault(); row.classList.add('drag-over'); });
+        row.addEventListener('dragleave', () => row.classList.remove('drag-over'));
+        row.addEventListener('drop', (e) => {
+          e.preventDefault();
+          const targetIdx = Number(row.dataset.idx);
+          if (dragSourceIndex === null || dragSourceIndex === targetIdx) return;
+          pushUndoSnapshot();
+          const [movedItem] = stops.splice(dragSourceIndex, 1);
+          stops.splice(targetIdx, 0, movedItem);
+          explicitlyMovedIds.add(movedItem.id);
+          lastTeleportId = movedItem.id;
+          dragSourceIndex = null;
+          renderList();
+          showToast(`${movedItem.client} ahora en #${targetIdx + 1}`);
+        });
+      });
+    };
+
+    const applyMove = (stopId, targetPos1Based, mode = 'insert') => {
+      const fromIdx = stops.findIndex(x => x.id === stopId);
+      if (fromIdx < 0) return;
+      const clampedIdx = Math.max(0, Math.min(stops.length - 1, targetPos1Based - 1));
+      if (fromIdx === clampedIdx) return;
+
+      pushUndoSnapshot();
+      let movedItem;
+      if (mode === 'swap') {
+        const other = stops[clampedIdx];
+        movedItem = stops[fromIdx];
+        stops[clampedIdx] = movedItem;
+        stops[fromIdx] = other;
+        explicitlyMovedIds.add(movedItem.id);
+        explicitlyMovedIds.add(other.id);
+        showToast(`Intercambiado #${fromIdx + 1} ${movedItem.client} ↔ #${clampedIdx + 1} ${other.client}`);
+      } else {
+        [movedItem] = stops.splice(fromIdx, 1);
+        stops.splice(clampedIdx, 0, movedItem);
+        explicitlyMovedIds.add(movedItem.id);
+        showToast(`${movedItem.client} saltó de #${fromIdx + 1} → #${clampedIdx + 1}`);
+      }
+
+      lastTeleportId = movedItem.id;
+      searchText = '';
+      reorderSearch.value = '';
+      syncRangeHighlight(clampedIdx + 1);
+      renderList();
+
+      const el = stopsStack.querySelector(`[data-id="${movedItem.id}"]`);
+      scrollRowIntoList(el, true, true);
+    };
+
+    const openJumpSheet = (stopId, suggestedPos = null, initialMode = 'insert') => {
+      const currentIdx = stops.findIndex(x => x.id === stopId);
+      if (currentIdx < 0) return;
+      const stop = stops[currentIdx];
+      const currentPos = currentIdx + 1;
+      const nextActivePos = Math.min(stops.length, (stops.findIndex(s => s.status !== 'Delivered') + 1) || 1);
+      let targetPos = suggestedPos ?? currentPos;
+      let moveMode = initialMode;
+
+      const others = stops.filter(x => x.id !== stopId);
+
+      const renderPreviewHtml = (pos, mode) => {
+        if (mode === 'swap') {
+          const other = stops[pos - 1];
+          if (!other || other.id === stop.id) {
+            return `<div class="nb-row target"><span class="nb-num">#${pos}</span><span>Elige otra posición para intercambiar con ${stop.client}</span></div>`;
+          }
+          return `
+            <div class="nb-row target"><span class="nb-num">#${pos}</span><span>↑ ${stop.client} pasa a #${pos}</span></div>
+            <div class="nb-row swap-other"><span class="nb-num">#${currentPos}</span><span>↓ ${other.client} baja a #${currentPos}</span></div>
+            <div class="nb-row"><span class="nb-num">✓</span><span>Las otras ${stops.length - 2} paradas conservan su número</span></div>
+          `;
+        }
+        const insertIdx = Math.max(0, Math.min(others.length, pos - 1));
+        const before = insertIdx > 0 ? others[insertIdx - 1] : null;
+        const after = insertIdx < others.length ? others[insertIdx] : null;
+        return `
+          ${before ? `<div class="nb-row"><span class="nb-num">#${pos - 1}</span><span>↑ Antes: ${before.client}</span></div>` : `<div class="nb-row"><span class="nb-num">⤒</span><span>Quedará como la primera parada de la ruta</span></div>`}
+          <div class="nb-row target"><span class="nb-num">#${pos}</span><span>● ${stop.client} (aquí)</span></div>
+          ${after ? `<div class="nb-row"><span class="nb-num">#${pos + 1}</span><span>↓ Después: ${after.client}</span></div>` : `<div class="nb-row"><span class="nb-num">⤓</span><span>Quedará al final de la ruta</span></div>`}
+        `;
+      };
+
+      bottomSheet.innerHTML = `
+        <div class="sheet-handle"></div>
+        <h3 class="sheet-title">Mover parada #${currentPos}</h3>
+        <p class="sheet-subtitle">${stop.client} · ${stop.address}</p>
+
+        <div class="mode-switch-well" role="tablist">
+          <button type="button" class="mode-sw-btn ${moveMode === 'insert' ? 'active' : ''}" data-mode="insert">Insertar (recorre)</button>
+          <button type="button" class="mode-sw-btn ${moveMode === 'swap' ? 'active' : ''}" data-mode="swap">Intercambiar 1 ↔ 1</button>
+        </div>
+
+        <div class="quick-jumps">
+          <button type="button" class="qj-btn top" data-qj="1"><span>⤒ Al inicio</span><small>Posición #1</small></button>
+          <button type="button" class="qj-btn next" data-qj="${nextActivePos}"><span>★ Siguiente</span><small>Posición #${nextActivePos}</small></button>
+          <button type="button" class="qj-btn end" data-qj="${stops.length}"><span>⤓ Al final</span><small>Posición #${stops.length}</small></button>
+        </div>
+
+        <div class="stepper-well">
+          <button type="button" class="step-circle" id="stepMinus">−</button>
+          <div class="step-input-wrap">
+            <span class="step-input-lbl">Posición destino (1–${stops.length})</span>
+            <input type="number" class="step-num-input" id="posNumInput" min="1" max="${stops.length}" value="${targetPos}">
+          </div>
+          <button type="button" class="step-circle" id="stepPlus">+</button>
+        </div>
+
+        <input type="range" class="jump-slider" id="posSlider" min="1" max="${stops.length}" value="${targetPos}">
+
+        <div class="neighbor-preview" id="neighborPreview">${renderPreviewHtml(targetPos, moveMode)}</div>
+
+        <div class="dock-bubble-wrap">
+          <div class="dock-bubble-pedestal"></div>
+          <button type="button" class="dock-bubble-btn" id="confirmJumpBtn">
+            <span id="confirmJumpLabel"></span>
+          </button>
+        </div>
+      `;
+      sheetScrim.classList.add('open');
+
+      const numInput = document.getElementById('posNumInput');
+      const slider = document.getElementById('posSlider');
+      const preview = document.getElementById('neighborPreview');
+      const confirmLbl = document.getElementById('confirmJumpLabel');
+
+      const syncTarget = (val) => {
+        targetPos = Math.max(1, Math.min(stops.length, parseInt(val, 10) || 1));
+        numInput.value = targetPos;
+        slider.value = targetPos;
+        preview.innerHTML = renderPreviewHtml(targetPos, moveMode);
+        if (targetPos === currentPos) {
+          confirmLbl.textContent = `Mantener en posición #${targetPos}`;
+        } else if (moveMode === 'swap') {
+          confirmLbl.textContent = `Intercambiar #${currentPos} ↔ #${targetPos}`;
+        } else {
+          confirmLbl.textContent = `Mover de #${currentPos} → #${targetPos}`;
+        }
+      };
+
+      syncTarget(targetPos);
+      slider.addEventListener('input', () => syncTarget(slider.value));
+      numInput.addEventListener('input', () => {
+        const parsed = parseInt(numInput.value, 10);
+        if (!isNaN(parsed)) {
+          targetPos = Math.max(1, Math.min(stops.length, parsed));
+          slider.value = targetPos;
+          preview.innerHTML = renderPreviewHtml(targetPos, moveMode);
+          confirmLbl.textContent = moveMode === 'swap'
+            ? `Intercambiar #${currentPos} ↔ #${targetPos}`
+            : `Mover de #${currentPos} → #${targetPos}`;
+        }
+      });
+      document.getElementById('stepMinus').addEventListener('click', () => syncTarget(targetPos - 1));
+      document.getElementById('stepPlus').addEventListener('click', () => syncTarget(targetPos + 1));
+
+      bottomSheet.querySelectorAll('[data-mode]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          moveMode = btn.dataset.mode;
+          bottomSheet.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('active', b === btn));
+          syncTarget(targetPos);
+        });
+      });
+
+      bottomSheet.querySelectorAll('[data-qj]').forEach(b => {
+        b.addEventListener('click', () => syncTarget(Number(b.dataset.qj)));
+      });
+
+      document.getElementById('confirmJumpBtn').addEventListener('click', () => {
+        sheetScrim.classList.remove('open');
+        if (targetPos !== currentPos) applyMove(stopId, targetPos, moveMode);
+      });
+    };
+
+    // Saltar rápido a bloque 1-10, 11-20, 21-30, 31-40
+    rangeStrip.querySelectorAll('.range-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const startPos = Number(btn.dataset.range);
+        searchText = '';
+        reorderSearch.value = '';
+        syncRangeHighlight(startPos);
+        renderList();
+        const targetRow = stopsStack.querySelector(`[data-pos="${startPos}"]`);
+        scrollRowIntoList(targetRow, true, false);
+      });
+    });
+
+    sheetScrim.addEventListener('click', e => { if (e.target === sheetScrim) sheetScrim.classList.remove('open'); });
+    reorderSearch.addEventListener('input', () => { searchText = reorderSearch.value; renderList(); });
+    clearSearchBtn.addEventListener('click', () => { searchText = ''; reorderSearch.value = ''; renderList(); });
+
+    const setMode = (isReorder) => {
+      reorderMode = isReorder;
+      appScreen.classList.toggle('reorder-mode', isReorder);
+      renderList();
+    };
+
+    document.getElementById('backOrCancelBtn').addEventListener('click', () => {
+      if (reorderMode) setMode(false);
+      else showToast('Regresando a Lista de Rutas');
+    });
+    document.getElementById('enterReorderBtn').addEventListener('click', () => setMode(true));
+    document.getElementById('headerRightBtn').addEventListener('click', () => showToast('Optimizando las 40 paradas automáticamente por calles…'));
+    undoBtn.addEventListener('click', () => {
+      if (!undoStack.length) return;
+      const prev = undoStack.pop();
+      stops = prev.stops;
+      explicitlyMovedIds = prev.moved;
+      lastTeleportId = null;
+      renderList();
+      showToast('Último movimiento deshecho');
+    });
+    document.getElementById('saveOrderBtn').addEventListener('click', () => {
+      const ops = getPendingOpsCount();
+      stops = stops.map((s, idx) => ({ ...s, initialPos: idx + 1 }));
+      undoStack = [];
+      explicitlyMovedIds = new Set();
+      lastTeleportId = null;
+      renderList();
+      showToast(ops ? `Orden de 40 paradas guardado en 1 solo envío` : 'El orden ya está guardado');
+    });
+
+    // Studio panel
+    document.getElementById('sizePixel').addEventListener('click', e => { phoneFrame.classList.remove('compact'); e.target.classList.add('active'); document.getElementById('sizeCompact').classList.remove('active'); });
+    document.getElementById('sizeCompact').addEventListener('click', e => { phoneFrame.classList.add('compact'); e.target.classList.add('active'); document.getElementById('sizePixel').classList.remove('active'); });
+    document.getElementById('themeLight').addEventListener('click', e => { appScreen.classList.remove('theme-dark'); document.body.classList.remove('studio-dark'); e.target.classList.add('active'); document.getElementById('themeDark').classList.remove('active'); });
+    document.getElementById('themeDark').addEventListener('click', e => { appScreen.classList.add('theme-dark'); document.body.classList.add('studio-dark'); e.target.classList.add('active'); document.getElementById('themeLight').classList.remove('active'); });
+    document.getElementById('resetOrderBtn').addEventListener('click', () => {
+      stops = buildInitialStops(); undoStack = []; explicitlyMovedIds = new Set(); lastTeleportId = null;
+      searchText = ''; reorderSearch.value = ''; syncRangeHighlight(1); renderList();
+      screenScroll.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    document.getElementById('demoJump27').addEventListener('click', () => {
+      setMode(true);
+      const stop27 = stops[26] || stops[stops.length - 1];
+      openJumpSheet(stop27.id, 2, 'insert');
+    });
+    document.getElementById('demoSwapBtn').addEventListener('click', () => {
+      setMode(true);
+      const stop27 = stops[26] || stops[stops.length - 1];
+      openJumpSheet(stop27.id, 2, 'swap');
+    });
+
+    renderList();
+
+    const hash = window.location.hash.replace('#', '');
+    if (hash === 'jump27') {
+      openJumpSheet(stops[26].id, 2, 'insert');
+    } else if (hash === 'swap27') {
+      openJumpSheet(stops[26].id, 2, 'swap');
+    } else if (hash === 'moved') {
+      applyMove(stops[26].id, 2, 'insert');
+    } else if (hash === 'range21') {
+      syncRangeHighlight(21);
+      const el = stopsStack.querySelector('[data-pos="21"]');
+      scrollRowIntoList(el, false, false);
+    } else if (hash === 'dark') {
+      document.getElementById('themeDark').click();
+      openJumpSheet(stops[26].id, 2, 'insert');
+    }
+  </script>
+</body>
+</html>

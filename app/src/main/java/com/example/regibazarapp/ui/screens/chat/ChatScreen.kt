@@ -157,7 +157,7 @@ fun ChatScreen(
                         .align(Alignment.BottomCenter)
                         .padding(16.dp),
                     containerColor = palette.error,
-                    contentColor = Color(0xFFF8FAFF)
+                    contentColor = MaterialTheme.colorScheme.onError
                 ) {
                     Text(error, style = MaterialTheme.typography.bodySmall)
                 }
@@ -285,13 +285,17 @@ private fun ChatComposer(
                 modifier = Modifier.size(52.dp),
                 shape = RoundedCornerShape(16.dp),
                 color = if (inputText.isNotBlank()) palette.accent else palette.surfaceMuted,
-                contentColor = if (inputText.isNotBlank()) Color(0xFFF8FAFF) else palette.textSecondary
+                contentColor = if (inputText.isNotBlank()) {
+                    MaterialTheme.colorScheme.onPrimary
+                } else {
+                    palette.textSecondary
+                }
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     if (isSending) {
                         CircularProgressIndicator(
                             modifier = Modifier.size(20.dp),
-                            color = Color(0xFFF8FAFF),
+                            color = MaterialTheme.colorScheme.onPrimary,
                             strokeWidth = 2.dp
                         )
                     } else {
@@ -430,7 +434,7 @@ private fun MessageBubble(
                 bottomEnd = if (isDriver) 6.dp else 18.dp
             ),
             color = if (isDriver) palette.accent else palette.surface,
-            contentColor = if (isDriver) Color(0xFFF8FAFF) else palette.textPrimary,
+            contentColor = if (isDriver) MaterialTheme.colorScheme.onPrimary else palette.textPrimary,
             shadowElevation = if (isDriver) 0.dp else 2.dp,
             modifier = Modifier.widthIn(max = 292.dp)
         ) {
@@ -438,13 +442,17 @@ private fun MessageBubble(
                 Text(
                     text = message.text,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = if (isDriver) Color(0xFFF8FAFF) else palette.textPrimary
+                    color = if (isDriver) MaterialTheme.colorScheme.onPrimary else palette.textPrimary
                 )
                 Spacer(Modifier.height(3.dp))
                 Text(
                     text = timeText,
                     style = MaterialTheme.typography.labelSmall,
-                    color = if (isDriver) Color(0xCCF8FAFF) else palette.textSecondary,
+                    color = if (isDriver) {
+                        MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.8f)
+                    } else {
+                        palette.textSecondary
+                    },
                     modifier = Modifier.align(Alignment.End)
                 )
             }

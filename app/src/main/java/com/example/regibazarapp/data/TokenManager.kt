@@ -97,28 +97,29 @@ class TokenManager(private val context: Context) {
     fun getJwtTokenSync(): String? =
         encryptedPrefs.getString(JWT_KEY, null)
 
-    // ─── Credenciales Encripadas & Biometría ─────────────────────
+    // ─── Correo de acceso ─────────────────────────────────────────────
 
-    suspend fun saveCredentials(email: String, password: String) = withContext(Dispatchers.IO) {
-        encryptedPrefs.edit().run {
-            putString(EMAIL_KEY, email)
-            putString(PASSWORD_KEY, password)
-            apply()
-        }
+    suspend fun saveLoginEmail(email: String) = withContext(Dispatchers.IO) {
+        encryptedPrefs.edit()
+            .putString(EMAIL_KEY, email)
+            .remove(PASSWORD_KEY)
+            .remove(USE_BIOMETRICS_KEY)
+            .apply()
+    }
+
+    suspend fun clearLegacyBiometricCredentials() = withContext(Dispatchers.IO) {
+        encryptedPrefs.edit()
+            .remove(PASSWORD_KEY)
+            .remove(USE_BIOMETRICS_KEY)
+            .apply()
     }
 
     fun getEmail(): String? = encryptedPrefs.getString(EMAIL_KEY, null)
-    fun getPassword(): String? = encryptedPrefs.getString(PASSWORD_KEY, null)
 
     fun clearCredentials() = encryptedPrefs.edit().run {
         remove(EMAIL_KEY)
         remove(PASSWORD_KEY)
+        remove(USE_BIOMETRICS_KEY)
         apply()
     }
-
-    suspend fun setUseBiometrics(use: Boolean) = withContext(Dispatchers.IO) {
-        encryptedPrefs.edit().putBoolean(USE_BIOMETRICS_KEY, use).apply()
-    }
-
-    fun useBiometrics(): Boolean = encryptedPrefs.getBoolean(USE_BIOMETRICS_KEY, false)
 }

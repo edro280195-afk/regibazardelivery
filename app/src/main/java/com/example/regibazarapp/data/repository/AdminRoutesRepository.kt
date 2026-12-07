@@ -13,10 +13,14 @@ import com.example.regibazarapp.data.models.PreviewRouteRequest
 import com.example.regibazarapp.data.models.PreviewRouteResponse
 import com.example.regibazarapp.data.models.RecomposeRouteRequest
 import com.example.regibazarapp.data.models.RecomposeRouteResponse
+import com.example.regibazarapp.data.models.RenameRouteRequest
+import com.example.regibazarapp.data.models.RenameRouteResponse
 import com.example.regibazarapp.data.models.RouteListDto
 import com.example.regibazarapp.data.models.RoutePackageRequirementDto
+import com.example.regibazarapp.data.models.RoutesOverviewDto
 import com.example.regibazarapp.data.models.SetClientCoordinatesRequest
 import com.example.regibazarapp.data.models.SetPackagesRequest
+import com.example.regibazarapp.data.models.UpdateDeliveryNotesRequest
 import com.example.regibazarapp.data.network.AdminApi
 import com.example.regibazarapp.data.network.NetworkModule
 import com.google.gson.Gson
@@ -53,8 +57,21 @@ class AdminRoutesRepository(
     suspend fun getRoutes(): RepositoryResult<List<RouteListDto>> =
         request { api.getRoutes() }
 
+    suspend fun getRoutesOverview(): RepositoryResult<RoutesOverviewDto> =
+        request { api.getRoutesOverview() }
+
     suspend fun getRoute(routeId: Int): RepositoryResult<RouteListDto> =
         request { api.getRoute(routeId) }
+
+    suspend fun renameRoute(routeId: Int, name: String): RepositoryResult<RenameRouteResponse> =
+        request { api.renameRoute(routeId, RenameRouteRequest(name.trim())) }
+
+    suspend fun updateDeliveryNotes(
+        routeId: Int,
+        deliveryId: Int,
+        notes: String?
+    ): RepositoryResult<Unit> =
+        requestUnit { api.updateDeliveryNotes(routeId, deliveryId, UpdateDeliveryNotesRequest(notes)) }
 
     suspend fun getOrders(): RepositoryResult<List<OrderSummaryDto>> =
         request { api.getOrders() }

@@ -408,15 +408,15 @@ fun ExpenseDialog(
                     shape = RoundedCornerShape(14.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = palette.accent,
-                        contentColor = Color(0xFFF8FAFF),
+                        contentColor = MaterialTheme.colorScheme.onPrimary,
                         disabledContainerColor = palette.accent.copy(alpha = 0.3f),
-                        disabledContentColor = Color(0xFFF8FAFF).copy(alpha = 0.4f)
+                        disabledContentColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.4f)
                     )
                 ) {
                     if (isSubmitting) {
                         CircularProgressIndicator(
                             modifier = Modifier.size(20.dp),
-                            color = Color(0xFFF8FAFF),
+                            color = MaterialTheme.colorScheme.onPrimary,
                             strokeWidth = 2.dp
                         )
                         Spacer(modifier = Modifier.width(8.dp))

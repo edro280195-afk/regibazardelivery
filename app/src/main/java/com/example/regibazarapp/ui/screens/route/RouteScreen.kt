@@ -455,7 +455,10 @@ fun RouteScreen(
                         showRouteCompleteDialog = false
                         onNavigateToSummary()
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = palette.accent, contentColor = Color.White),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = palette.accent,
+                        contentColor = MaterialTheme.colorScheme.onPrimary
+                    ),
                     shape = RoundedCornerShape(16.dp),
                     modifier = Modifier.fillMaxWidth().height(48.dp)
                 ) {
@@ -1486,7 +1489,7 @@ private fun FailReasonDialog(onConfirm: (String) -> Unit, onDismiss: () -> Unit)
                 enabled = selectedReason.isNotEmpty() && (selectedReason != "Otro" || customReason.isNotEmpty()),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = palette.error,
-                    contentColor = Color(0xFFF8FAFF)
+                    contentColor = MaterialTheme.colorScheme.onError
                 )
             ) { Text("Reportar falla") }
         },
